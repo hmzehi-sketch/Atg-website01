@@ -325,38 +325,6 @@
     }
     .btn-logout:hover { background: rgba(224,90,90,0.08); }
 
-    /* ADMIN TABS */
-    .admin-tab {
-      padding: 9px 20px; background: transparent;
-      border: none; border-bottom: 2px solid transparent;
-      color: var(--text-muted); font-size: 12px; font-weight: 600;
-      cursor: pointer; font-family: inherit; letter-spacing: .04em;
-      transition: all .15s;
-    }
-    .admin-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
-    .admin-tab:hover { color: var(--white); }
-
-    /* REPORT SOURCE BUTTONS */
-    .report-src-btn {
-      padding: 8px 16px; border: 1.5px solid rgba(255,255,255,0.12);
-      border-radius: 20px; background: transparent;
-      color: var(--text-muted); font-size: 12px; font-weight: 600;
-      cursor: pointer; font-family: inherit; transition: all .15s;
-    }
-    .report-src-btn:hover { border-color: var(--gold); color: var(--white); }
-    .report-src-btn.active { background: var(--gold); border-color: var(--gold); color: var(--black); }
-
-    /* REPORT TABLE */
-    .rpt-table { width:100%; border-collapse:collapse; font-size:11px; }
-    .rpt-table th { background:rgba(255,255,255,0.06); color:var(--text-muted); padding:8px 10px; text-align:left; white-space:nowrap; font-weight:600; position:sticky; top:0; }
-    .rpt-table td { padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.05); color:var(--white); white-space:nowrap; }
-    .rpt-table tr:hover td { background:rgba(255,255,255,0.03); }
-
-    /* STAT CARDS */
-    .rpt-stat { background:rgba(200,150,10,0.08); border:1px solid rgba(200,150,10,0.2); border-radius:8px; padding:10px 14px; min-width:110px; }
-    .rpt-stat-val { font-size:20px; font-weight:700; color:var(--gold-light); }
-    .rpt-stat-lbl { font-size:10px; color:var(--text-muted); margin-top:2px; }
-
     html { scroll-behavior: smooth; }
     body {
       background: var(--black);
@@ -495,6 +463,28 @@
       transition: all 0.2s; font-family: inherit;
     }
     .btn-outline:hover { background: rgba(201,168,76,0.08); }
+
+    /* CATALOG CTA */
+    .btn-cat {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--black); padding: 12px 28px; font-size: 13px; font-weight: 700;
+      letter-spacing: 0.5px; text-transform: uppercase; font-family: inherit;
+      box-shadow: 0 6px 22px rgba(201,168,76,0.28); transition: transform .2s, box-shadow .2s;
+    }
+    .btn-cat:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(201,168,76,0.42); }
+    .btn-cat svg { width: 18px; height: 18px; flex: none; }
+    .cat-banner {
+      max-width: 1000px; width: calc(100% - 32px); box-sizing: border-box; margin: 40px auto 0; padding: 26px 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap;
+      background: linear-gradient(120deg, var(--black-2), var(--black-3, var(--black-2)));
+      border: 0.5px solid var(--gold); border-left: 4px solid var(--gold);
+    }
+    .cat-banner h3 { font-size: 22px; font-weight: 500; margin: 0 0 6px; color: #fff; }
+    .cat-banner h3 span { color: var(--gold); }
+    .cat-banner p { margin: 0; font-size: 14px; color: var(--text-muted); line-height: 1.7; max-width: 560px; }
+    .cat-banner .btn-cat { white-space: nowrap; }
+    @media (max-width: 640px) { .cat-banner { padding: 22px 20px; text-align: center; justify-content: center; } .cat-banner .btn-cat { width: 100%; justify-content: center; } }
 
     /* STATS */
     .stats {
@@ -681,6 +671,7 @@
     <a onclick="goTo('products')" id="nl-2">Products</a>
     <a onclick="goTo('services')" id="nl-3">Services</a>
     <a onclick="goTo('contact')" id="nl-4">Contact</a>
+    <a href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang" id="nl-5">Catalog</a>
   </div>
   <div class="nav-right">
     <div class="lang-btn">
@@ -742,111 +733,38 @@
 <div class="admin-panel" id="admin-panel">
   <div class="admin-header">
     <div>
-      <div class="admin-title">Admin <span>Panel</span></div>
+      <div class="admin-title">User <span>Management</span></div>
       <div style="font-size:11px;color:var(--text-muted);margin-top:3px;letter-spacing:1px;text-transform:uppercase;">ATG Member Portal — Admin</div>
     </div>
     <button class="btn-close-admin" onclick="closeAdmin()">&#8592; Back to Site</button>
   </div>
-
-  <!-- TABS -->
-  <div style="display:flex;gap:6px;padding:0 20px;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.07);padding-bottom:0;">
-    <button class="admin-tab active" id="tab-users" onclick="switchAdminTab('users')">👥 Users</button>
-    <button class="admin-tab" id="tab-reports" onclick="switchAdminTab('reports')">📊 Reports</button>
-  </div>
-
-  <!-- TAB: USERS -->
-  <div id="admin-tab-users">
-    <div class="users-grid" id="users-grid"></div>
-    <div class="add-user-form">
-      <h3>Add <span>New Member</span></h3>
-      <div class="add-form-grid">
-        <div class="add-form-field">
-          <label>Full Name</label>
-          <input type="text" id="nu-name" placeholder="Name" />
-        </div>
-        <div class="add-form-field">
-          <label>Role</label>
-          <select id="nu-role">
-            <option value="agent">Field Agent</option>
-            <option value="supervisor">Supervisor</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
-        <div class="add-form-field">
-          <label>Username</label>
-          <input type="text" id="nu-user" placeholder="username" />
-        </div>
-        <div class="add-form-field">
-          <label>Password</label>
-          <input type="password" id="nu-pass" placeholder="password" />
-        </div>
+  <div class="users-grid" id="users-grid"></div>
+  <div class="add-user-form">
+    <h3>Add <span>New Member</span></h3>
+    <div class="add-form-grid">
+      <div class="add-form-field">
+        <label>Full Name</label>
+        <input type="text" id="nu-name" placeholder="Name" />
       </div>
-      <div style="margin:12px 0 16px;padding:12px 14px;background:rgba(200,150,10,0.07);border:1px solid rgba(200,150,10,0.2);border-radius:8px;">
-        <div style="font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">App Access</div>
-        <div style="display:flex;flex-wrap:wrap;gap:14px;">
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
-            <input type="checkbox" checked disabled style="accent-color:var(--gold);width:14px;height:14px;"/>
-            📋 Field Research <span style="font-size:9px;color:var(--gold);">(default)</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
-            <input type="checkbox" checked disabled style="accent-color:var(--gold);width:14px;height:14px;"/>
-            🗺️ Route Optimizer <span style="font-size:9px;color:var(--gold);">(default)</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
-            <input type="checkbox" id="nu-rd" style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
-            📊 Price Research
-          </label>
-        </div>
+      <div class="add-form-field">
+        <label>Role</label>
+        <select id="nu-role">
+          <option value="agent">Field Agent</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="admin">Admin</option>
+        </select>
       </div>
-      <button class="btn-add-user" onclick="addUser()">+ Add Member</button>
-      <div class="add-user-msg" id="add-msg"></div>
-    </div>
-  </div>
-
-  <!-- TAB: REPORTS -->
-  <div id="admin-tab-reports" style="display:none;padding:0 20px 30px;">
-
-    <!-- فرم انتخاب -->
-    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-      <button class="report-src-btn active" id="rsb-price" onclick="setReportSource('price',this)">📊 Price Research</button>
-      <button class="report-src-btn" id="rsb-field" onclick="setReportSource('field',this)">📋 Field Research</button>
-      <button class="report-src-btn" id="rsb-route" onclick="setReportSource('route',this)">🗺️ Route Optimizer</button>
-    </div>
-
-    <!-- فیلترها -->
-    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end;">
-      <div style="flex:1;min-width:130px;">
-        <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;">From</div>
-        <input type="date" id="rpt-from" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:7px;color:#fff;font-size:12px;font-family:inherit;"/>
+      <div class="add-form-field">
+        <label>Username</label>
+        <input type="text" id="nu-user" placeholder="username" />
       </div>
-      <div style="flex:1;min-width:130px;">
-        <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;">To</div>
-        <input type="date" id="rpt-to" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:7px;color:#fff;font-size:12px;font-family:inherit;"/>
-      </div>
-      <div style="flex:1;min-width:130px;">
-        <div style="font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;">Visitor</div>
-        <input type="text" id="rpt-visitor" placeholder="All visitors" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:7px;color:#fff;font-size:12px;font-family:inherit;"/>
-      </div>
-      <button onclick="loadReport()" style="padding:8px 18px;background:var(--gold);color:var(--dark);border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">🔍 Load</button>
-    </div>
-
-    <!-- خلاصه آمار -->
-    <div id="rpt-stats" style="display:none;display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;"></div>
-
-    <!-- جدول -->
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;">
-      <div style="padding:11px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.07);">
-        <span style="font-size:12px;font-weight:600;color:#fff;">
-          <span id="rpt-count" style="background:var(--gold);color:var(--dark);padding:2px 8px;border-radius:10px;font-size:11px;margin-left:8px;">0</span>
-          Records
-        </span>
-        <button onclick="exportReport()" style="padding:6px 14px;background:rgba(200,150,10,0.2);border:1px solid rgba(200,150,10,0.4);color:var(--gold-light);font-size:11px;font-weight:600;border-radius:6px;cursor:pointer;font-family:inherit;">⬇ Export Excel</button>
-      </div>
-      <div id="rpt-body" style="overflow-x:auto;max-height:400px;overflow-y:auto;">
-        <div style="text-align:center;padding:32px;color:var(--text-muted);font-size:13px;">Select a source and click Load</div>
+      <div class="add-form-field">
+        <label>Password</label>
+        <input type="password" id="nu-pass" placeholder="password" />
       </div>
     </div>
-
+    <button class="btn-add-user" onclick="addUser()">+ Add Member</button>
+    <div class="add-user-msg" id="add-msg"></div>
   </div>
 </div>
 
@@ -869,6 +787,7 @@
   <div class="hero-cta">
     <button class="btn-primary" id="hero-btn1" onclick="goTo('contact')">Partner With Us</button>
     <button class="btn-outline" id="hero-btn2" onclick="goTo('products')">View Products</button>
+    <a class="btn-cat" id="hero-cat" href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="hero-cat-t">Digital Catalog</span></a>
   </div>
 </section>
 
@@ -898,6 +817,13 @@
     <button class="carousel-btn next" onclick="slide(1)" aria-label="Next">&#8594;</button>
   </div>
   <div class="carousel-dots" id="carousel-dots"></div>
+  <div class="cat-banner">
+    <div>
+      <h3 id="cat-title">ATG <span>Digital Catalog</span></h3>
+      <p id="cat-desc">Flip through our product catalog, compare prices by quantity, calculate your order and send a pro-forma quotation on WhatsApp.</p>
+    </div>
+    <a class="btn-cat" id="cat-btn" href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="cat-btn-t">Open Catalog</span></a>
+  </div>
 </div>
 
 <!-- ABOUT -->
@@ -965,21 +891,13 @@
       </a>
     </div>
     <div>
-      <form class="contact-form" name="atg-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" onsubmit="handleContactSubmit(event)">
-        <input type="hidden" name="form-name" value="atg-contact" />
-        <input type="hidden" name="bot-field" style="display:none" />
-        <input type="text" name="name" id="cf-name" placeholder="Your Name / اسمك" required />
-        <input type="text" name="company" id="cf-company" placeholder="Company / الشركة" />
-        <input type="email" name="email" id="cf-email" placeholder="Email / البريد الإلكتروني" required />
-        <textarea rows="4" name="message" id="cf-msg" placeholder="Message / الرسالة" required></textarea>
-        <button type="submit" class="btn-primary" id="cf-submit" style="padding:12px;width:100%;">Send Message ↗</button>
-        <div id="cf-success" style="display:none;padding:12px;background:rgba(13,110,74,0.15);border:0.5px solid #1D9E75;color:#1D9E75;font-size:13px;text-align:center;">
-          ✅ Message sent! We'll get back to you soon.
-        </div>
-        <div id="cf-error" style="display:none;padding:12px;background:rgba(224,90,90,0.1);border:0.5px solid #e05a5a;color:#e05a5a;font-size:13px;text-align:center;">
-          ❌ Something went wrong. Please try again.
-        </div>
-      </form>
+      <div class="contact-form">
+        <input type="text" id="cf-name" placeholder="Your Name / اسمك" />
+        <input type="text" id="cf-company" placeholder="Company / الشركة" />
+        <input type="email" id="cf-email" placeholder="Email / البريد الإلكتروني" />
+        <textarea rows="4" id="cf-msg" placeholder="Message / الرسالة"></textarea>
+        <button class="btn-primary" id="cf-submit" style="padding:12px;width:100%;">Send Message ↗</button>
+      </div>
     </div>
   </div>
 </section>
@@ -1006,7 +924,7 @@
     en: {
       dir:'ltr',
       'nav-name':'Advanced Trading Gateways','nav-sub':'FMCG Distribution · Oman','nav-cta':'Get in Touch',
-      navLinks:['About','Products','Services','Contact'],
+      navLinks:['About','Products','Services','Contact','Catalog'],
       'hero-tag':'FMCG Distribution · Sultanate of Oman',
       heroH1:'Your Gateway to <span>Premium</span> FMCG Distribution',
       'hero-sub':'بوابات التجاره المتقدمه',
@@ -1038,7 +956,7 @@
     ar: {
       dir:'rtl',
       'nav-name':'بوابات التجاره المتقدمه','nav-sub':'توزيع المنتجات · عُمان','nav-cta':'تواصل معنا',
-      navLinks:['من نحن','المنتجات','خدماتنا','اتصل بنا'],
+      navLinks:['من نحن','المنتجات','خدماتنا','اتصل بنا','الكتالوج'],
       'hero-tag':'توزيع المنتجات الاستهلاكية · سلطنة عُمان',
       heroH1:'بوابتك نحو توزيع <span>متميز</span> للمنتجات الاستهلاكية',
       'hero-sub':'Advanced Trading Gateways',
@@ -1170,10 +1088,15 @@
       if (el) el.textContent = d[k];
     });
 
-    [1,2,3,4].forEach(i => {
+    [1,2,3,4,5].forEach(i => {
       const el = document.getElementById('nl-'+i);
       if (el) el.textContent = d.navLinks[i-1];
     });
+    const ar_ = (l === 'ar'), setT = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
+    setT('cat-btn-t', ar_ ? 'افتح الكتالوج' : 'Open Catalog');
+    setT('hero-cat-t', ar_ ? 'الكتالوج الرقمي' : 'Digital Catalog');
+    setT('cat-title', ar_ ? 'كتالوج <span>ATG الرقمي</span>' : 'ATG <span>Digital Catalog</span>');
+    setT('cat-desc', ar_ ? 'تصفّح كتالوج منتجاتنا، وقارن الأسعار حسب الكمية، واحسب طلبك وأرسل عرض سعر مبدئي عبر واتساب.' : 'Flip through our product catalog, compare prices by quantity, calculate your order and send a pro-forma quotation on WhatsApp.');
 
     const pts = document.querySelectorAll('#about-points .about-point span');
     d.aboutPoints.forEach((t, i) => { if (pts[i]) pts[i].textContent = t; });
@@ -1316,8 +1239,7 @@
       // ذخیره session
       sessionStorage.setItem('atg_session', JSON.stringify({
         id: user.id, name: user.name,
-        username: user.username, role: user.role,
-        rd_access: user.rd_access || false
+        username: user.username, role: user.role
       }));
 
       closeLogin();
@@ -1360,17 +1282,6 @@
       </a>
     `;
 
-    // Price Research — فقط اگر admin دسترسی داده باشد
-    if (user.rd_access === true || user.role === 'admin') {
-      html += `
-        <a class="app-card" href="atg_price_research.html" target="_blank">
-          <span class="app-card-icon">📊</span>
-          <div class="app-card-name">Price Research</div>
-          <div class="app-card-desc">تحقیقات قیمت بازار<br>و بررسی رقبا</div>
-        </a>
-      `;
-    }
-
     // فقط admin پنل مدیریت دارد
     if (user.role === 'admin') {
       html += `
@@ -1400,131 +1311,10 @@
   // ADMIN PANEL
   function openAdmin() {
     document.getElementById('admin-panel').classList.add('open');
-    switchAdminTab('users');
     renderUsers();
   }
   function closeAdmin() {
     document.getElementById('admin-panel').classList.remove('open');
-  }
-
-  function switchAdminTab(tab) {
-    document.getElementById('admin-tab-users').style.display  = tab === 'users'   ? '' : 'none';
-    document.getElementById('admin-tab-reports').style.display = tab === 'reports' ? '' : 'none';
-    document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
-  }
-
-  // ── REPORTS ──────────────────────────────────────────────────
-  let currentReportSource = 'price';
-  let reportData = [];
-
-  const SB_URL_IDX  = 'https://spvkshylftshggunpnoa.supabase.co';
-  const SB_KEY_IDX  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
-
-  const REPORT_TABLES = {
-    price: 'atg_price_research',
-    field: 'atg_visits',
-    route: 'atg_visits'
-  };
-
-  const REPORT_COLS = {
-    price: ['visit_date','visitor','country','city','store','store_type','product','brand','origin','size','unit','carton','retail','wholesale','supplier_price','promo','shelf_position','demand','stock','opportunity_score','importer','phone','decision','priority','followup_date','notes'],
-    field: ['created_at','visitor_name','city','store_name','store_type','product_name','brand','shelf_status','notes'],
-    route: ['created_at','visitor_name','city','store_name','store_type','product_name','brand','shelf_status','notes']
-  };
-
-  function setReportSource(src, btn) {
-    currentReportSource = src;
-    document.querySelectorAll('.report-src-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    reportData = [];
-    document.getElementById('rpt-body').innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:13px;">Click Load to fetch data</div>';
-    document.getElementById('rpt-count').textContent = '0';
-    document.getElementById('rpt-stats').style.display = 'none';
-  }
-
-  async function loadReport() {
-    const body = document.getElementById('rpt-body');
-    body.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:13px;">⏳ Loading...</div>';
-
-    const table = REPORT_TABLES[currentReportSource];
-    const from  = document.getElementById('rpt-from').value;
-    const to    = document.getElementById('rpt-to').value;
-    const visitor = document.getElementById('rpt-visitor').value.trim();
-
-    let url = `${SB_URL_IDX}/rest/v1/${table}?select=*&order=created_at.desc`;
-    if (from)    url += `&created_at=gte.${from}T00:00:00`;
-    if (to)      url += `&created_at=lte.${to}T23:59:59`;
-    if (visitor) {
-      const vCol = currentReportSource === 'price' ? 'visitor' : 'visitor_name';
-      url += `&${vCol}=ilike.*${encodeURIComponent(visitor)}*`;
-    }
-
-    try {
-      const res = await fetch(url, {
-        headers: { 'apikey': SB_KEY_IDX, 'Authorization': 'Bearer ' + SB_KEY_IDX }
-      });
-      reportData = await res.json();
-      if (!Array.isArray(reportData)) { reportData = []; }
-      renderReportTable();
-    } catch(e) {
-      body.innerHTML = '<div style="text-align:center;padding:32px;color:#e05a5a;font-size:13px;">❌ Error loading data</div>';
-    }
-  }
-
-  function renderReportTable() {
-    const body = document.getElementById('rpt-body');
-    document.getElementById('rpt-count').textContent = reportData.length;
-
-    if (!reportData.length) {
-      body.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:13px;">No records found</div>';
-      return;
-    }
-
-    // آمار خلاصه
-    if (currentReportSource === 'price') {
-      const uniqueVisitors = [...new Set(reportData.map(r=>r.visitor).filter(Boolean))].length;
-      const uniqueStores   = [...new Set(reportData.map(r=>r.store).filter(Boolean))].length;
-      const uniqueProducts = [...new Set(reportData.map(r=>r.product).filter(Boolean))].length;
-      const stats = document.getElementById('rpt-stats');
-      stats.style.display = 'flex';
-      stats.innerHTML = `
-        <div class="rpt-stat"><div class="rpt-stat-val">${reportData.length}</div><div class="rpt-stat-lbl">Total Records</div></div>
-        <div class="rpt-stat"><div class="rpt-stat-val">${uniqueVisitors}</div><div class="rpt-stat-lbl">Visitors</div></div>
-        <div class="rpt-stat"><div class="rpt-stat-val">${uniqueStores}</div><div class="rpt-stat-lbl">Stores</div></div>
-        <div class="rpt-stat"><div class="rpt-stat-val">${uniqueProducts}</div><div class="rpt-stat-lbl">Products</div></div>
-      `;
-    }
-
-    // جدول — ستون‌ها از کلیدهای اولین رکورد
-    const cols = Object.keys(reportData[0]).filter(k => k !== 'id');
-    const ths = cols.map(c => `<th>${c}</th>`).join('');
-    const rows = reportData.map(r =>
-      '<tr>' + cols.map(c => `<td>${r[c] !== null && r[c] !== undefined ? String(r[c]).substring(0,60) : ''}</td>`).join('') + '</tr>'
-    ).join('');
-
-    body.innerHTML = `<table class="rpt-table"><thead><tr>${ths}</tr></thead><tbody>${rows}</tbody></table>`;
-  }
-
-  async function exportReport() {
-    if (!reportData.length) { alert('No data to export'); return; }
-    if (typeof XLSX === 'undefined') {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-      s.onload = () => doExportReport();
-      document.head.appendChild(s);
-    } else { doExportReport(); }
-  }
-
-  function doExportReport() {
-    const cols = Object.keys(reportData[0]).filter(k => k !== 'id');
-    const rows = reportData.map(r => cols.map(c => r[c]));
-    const ws = XLSX.utils.aoa_to_sheet([cols, ...rows]);
-    ws['!cols'] = cols.map(() => ({ wch: 18 }));
-    const wb = XLSX.utils.book_new();
-    const sheetName = currentReportSource === 'price' ? 'Price Research' : currentReportSource === 'field' ? 'Field Research' : 'Route Visits';
-    XLSX.utils.book_append_sheet(wb, ws, sheetName);
-    XLSX.writeFile(wb, `ATG_${sheetName.replace(' ','_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
   }
 
   async function renderUsers() {
@@ -1533,9 +1323,7 @@
     try {
       const res = await sbFetch('atg_users?select=*&order=created_at.asc');
       const users = await res.json();
-      if (!Array.isArray(users) || !users.length) { grid.innerHTML = '<p style="color:var(--text-muted);font-size:13px">No members yet.</p>'; return; }
-      // rd_access ممکنه هنوز در دیتابیس نباشد — با null/undefined کنار میاییم
-      const hasRdCol = users[0].hasOwnProperty('rd_access');
+      if (!users.length) { grid.innerHTML = '<p style="color:var(--text-muted);font-size:13px">No members yet.</p>'; return; }
       grid.innerHTML = users.map(u => `
         <div class="user-card">
           <div class="user-card-info">
@@ -1543,36 +1331,11 @@
             <div class="u-role">${u.role}</div>
             <div class="u-un">@${u.username}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            ${hasRdCol ? `
-            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:10px;color:var(--text-muted);font-weight:600;letter-spacing:.04em;" title="Price Research access">
-              <input type="checkbox" ${u.rd_access ? 'checked' : ''} onchange="toggleRdAccess('${u.id}', this.checked)"
-                style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
-              R&amp;D
-            </label>` : ''}
-            ${u.username !== 'admin' ? `<button class="btn-del-user" onclick="delUser('${u.id}')" title="Remove">&#10005;</button>` : '<div style="width:28px"></div>'}
-          </div>
+          ${u.username !== 'admin' ? `<button class="btn-del-user" onclick="delUser('${u.id}')" title="Remove">&#10005;</button>` : '<div style="width:28px"></div>'}
         </div>
       `).join('');
     } catch(e) {
       grid.innerHTML = '<p style="color:#e05a5a;font-size:13px">Error loading users.</p>';
-    }
-  }
-
-  async function toggleRdAccess(id, value) {
-    try {
-      await fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + id, {
-        method: 'PATCH',
-        headers: {
-          'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify({ rd_access: value })
-      });
-    } catch(e) {
-      console.error('toggleRdAccess error:', e);
     }
   }
 
@@ -1581,7 +1344,6 @@
     const username = document.getElementById('nu-user').value.trim();
     const password = document.getElementById('nu-pass').value.trim();
     const role = document.getElementById('nu-role').value;
-    const rd_access = document.getElementById('nu-rd').checked;
     const msg = document.getElementById('add-msg');
     msg.className = 'add-user-msg';
 
@@ -1594,13 +1356,12 @@
       const res = await sbFetch('atg_users', {
         method: 'POST',
         prefer: 'return=minimal',
-        body: JSON.stringify({ name, username, password, role, rd_access })
+        body: JSON.stringify({ name, username, password, role })
       });
       if (res.status === 201) {
         document.getElementById('nu-name').value = '';
         document.getElementById('nu-user').value = '';
         document.getElementById('nu-pass').value = '';
-        document.getElementById('nu-rd').checked = false;
         msg.textContent = `Member "${name}" added successfully.`;
         msg.className = 'add-user-msg ok';
         renderUsers();
@@ -1623,39 +1384,6 @@
     renderUsers();
   }
 
-
-  // ── CONTACT FORM ──
-  async function handleContactSubmit(e) {
-    e.preventDefault();
-    const btn = document.getElementById('cf-submit');
-    const success = document.getElementById('cf-success');
-    const error = document.getElementById('cf-error');
-    btn.textContent = 'Sending...';
-    btn.disabled = true;
-    success.style.display = 'none';
-    error.style.display = 'none';
-
-    const form = e.target;
-    const data = new FormData(form);
-
-    try {
-      const res = await fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(data).toString()
-      });
-      if (res.ok) {
-        success.style.display = 'block';
-        form.reset();
-      } else {
-        error.style.display = 'block';
-      }
-    } catch(err) {
-      error.style.display = 'block';
-    }
-    btn.textContent = 'Send Message ↗';
-    btn.disabled = false;
-  }
 </script>
 </body>
 </html>
