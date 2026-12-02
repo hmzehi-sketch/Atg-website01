@@ -381,6 +381,14 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
     <div class="card">
       <div class="ch"><div class="ci">👤</div><div><div class="ct" id="t-s2-title">مسئولین و تماس</div><div class="cs" id="t-s2-sub">مسئول اصلی · مسئول خرید</div></div></div>
       <div class="cb">
+        <div class="contact-block" style="background:rgba(232,169,30,.12);border:1px solid rgba(232,169,30,.45);">
+          <div class="cb-title" style="color:var(--atg-navy);" id="t-contact-block">فردی که با او صحبت کردیم</div>
+          <div class="fr">
+            <div class="f"><label id="t-contact-name">نام</label><input type="text" id="f-contact-name" data-t="contact-name-ph"/></div>
+            <div class="f"><label id="t-contact-phone">موبایل</label><input type="tel" id="f-contact-phone" placeholder="+968 XXXX XXXX" dir="ltr"/></div>
+          </div>
+          <div class="f"><label id="t-contact-role">سمت</label><input type="text" id="f-contact-role" data-t="contact-role-ph"/></div>
+        </div>
         <div class="contact-block" style="background:var(--atg-navy);">
           <div class="cb-title" style="color:var(--atg-gold-light);" id="t-owner-block">مسئول اصلی / صاحب</div>
           <div class="fr">
@@ -389,7 +397,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
           </div>
         </div>
         <div class="contact-block" style="background:rgba(26,58,110,.07);border:1px solid rgba(26,58,110,.15);">
-          <div class="cb-title" style="color:var(--atg-blue);" id="t-buyer-block">مسئول خرید</div>
+          <div class="cb-title" style="color:var(--atg-blue);" id="t-buyer-block">مسئول خرید نهایی</div>
           <div class="fr">
             <div class="f"><label id="t-buyer-name">نام</label><input type="text" id="f-buyer-name" data-t="buyer-name-ph"/></div>
             <div class="f"><label id="t-buyer-phone">موبایل</label><input type="tel" id="f-buyer-phone" placeholder="+968 XXXX XXXX" dir="ltr"/></div>
@@ -541,7 +549,15 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
     <div class="card">
       <div class="ch"><div class="ci">📝</div><div><div class="ct" id="t-s6-title">یادداشت و پیگیری</div><div class="cs" id="t-s6-sub">جمع‌بندی و اقدامات</div></div></div>
       <div class="cb">
-        <div class="f"><label id="t-note-label">خلاصه مذاکره</label><textarea id="f-notes" data-t="note-ph"></textarea></div>
+        <div class="f"><label id="t-note-label">گفتگو و خلاصه مذاکره</label><textarea id="f-notes" data-t="note-ph"></textarea></div>
+        <div class="f"><label id="t-outcome-label">نتیجه / خروجی جلسه</label>
+          <select id="f-outcome">
+            <option value="" id="t-oc0">انتخاب</option>
+            <option id="t-oc1">سفارش قطعی شد</option><option id="t-oc2">علاقه‌مند، نیاز به پیگیری</option>
+            <option id="t-oc3">درخواست نمونه / لیست قیمت</option><option id="t-oc4">نیاز به تأیید مدیر بالاتر</option>
+            <option id="t-oc5">علاقه‌ای نداشت</option><option id="t-oc6">سایر</option>
+          </select>
+        </div>
         <div class="f"><label id="t-str-label">نقاط قوت</label><textarea id="f-strengths" style="min-height:60px" data-t="str-ph"></textarea></div>
         <div class="f"><label id="t-risk-label">ریسک‌ها</label><textarea id="f-risks" style="min-height:60px" data-t="risk-ph"></textarea></div>
         <div class="f"><label id="t-todo-label">اقدامات پیگیری</label>
@@ -549,7 +565,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
           <div class="th" id="t-todo-hint">Enter بزنید</div>
         </div>
         <div class="fr">
-          <div class="f"><label id="t-follow-label">تاریخ پیگیری</label><input type="date" id="f-followup"/></div>
+          <div class="f"><label id="t-follow-label">تاریخ قدم بعدی</label><input type="date" id="f-followup"/></div>
           <div class="f"><label id="t-prio-label">اولویت</label>
             <select id="f-priority">
               <option value="" id="t-pr0">انتخاب</option>
@@ -558,6 +574,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
             </select>
           </div>
         </div>
+        <div class="f"><label id="t-nextowner-label">مسئول قدم بعدی</label><input type="text" id="f-nextowner" data-t="nextowner-ph"/></div>
         <div class="f"><label id="t-agent-label">کارشناس ATG</label><input type="text" id="f-agent" data-t="agent-ph"/></div>
       </div>
     </div>
@@ -607,8 +624,9 @@ const T = {
     "t-cancel":"انصراف","t-next":"بعدی →",
     "ni1":"بخش ۱ از ۶","ni2":"بخش ۲ از ۶","ni3":"بخش ۳ از ۶","ni4":"بخش ۴ از ۶","ni5":"بخش ۵ از ۶","ni6":"بخش ۶ از ۶",
     "t-s2-title":"مسئولین و تماس","t-s2-sub":"مسئول اصلی · مسئول خرید",
+    "t-contact-block":"فردی که با او صحبت کردیم","t-contact-name":"نام","t-contact-phone":"موبایل","t-contact-role":"سمت","contact-name-ph":"نام فرد مقابل","contact-role-ph":"مثلاً مدیر فروش","t-outcome-label":"نتیجه / خروجی جلسه","t-oc0":"انتخاب","t-oc1":"سفارش قطعی شد","t-oc2":"علاقه‌مند، نیاز به پیگیری","t-oc3":"درخواست نمونه / لیست قیمت","t-oc4":"نیاز به تأیید مدیر بالاتر","t-oc5":"علاقه‌ای نداشت","t-oc6":"سایر","t-nextowner-label":"مسئول قدم بعدی","nextowner-ph":"نام فرد مسئول در ATG",
     "t-owner-block":"مسئول اصلی / صاحب","t-owner-name":"نام","t-owner-phone":"موبایل",
-    "t-buyer-block":"مسئول خرید","t-buyer-name":"نام","t-buyer-phone":"موبایل","t-buyer-email":"ایمیل",
+    "t-buyer-block":"مسئول خرید نهایی","t-buyer-name":"نام","t-buyer-phone":"موبایل","t-buyer-email":"ایمیل",
     "owner-name-ph":"نام مدیر","buyer-name-ph":"نام مسئول خرید",
     "t-wa-label":"واتساپ / تلگرام",
     "t-lang-label":"زبان ترجیحی","t-lang-ar":"عربی","t-lang-en":"انگلیسی","t-lang-both":"هر دو","t-lang-ur":"اردو","t-lang-other":"سایر",
@@ -634,11 +652,11 @@ const T = {
     "t-rival-label":"رقبا","t-barrier-label":"موانع","t-br1":"رابطه قدیمی","t-br2":"قرارداد انحصاری","t-br3":"نیاز به اعتماد","t-br4":"قیمت رقبا","t-br5":"مانعی نیست",
     "t-next-label":"قدم بعدی","t-ns0":"انتخاب","t-ns1":"ارسال نمونه","t-ns2":"جلسه دوم","t-ns3":"لیست قیمت","t-ns4":"سفارش آزمایشی","t-ns5":"انتظار","t-ns6":"بایگانی",
     "t-s6-title":"یادداشت و پیگیری","t-s6-sub":"جمع‌بندی و اقدامات",
-    "t-note-label":"خلاصه مذاکره","note-ph":"چه صحبتی شد؟",
+    "t-note-label":"گفتگو و خلاصه مذاکره","note-ph":"چه صحبتی شد؟",
     "t-str-label":"نقاط قوت","str-ph":"مثال: موجودی خوب...",
     "t-risk-label":"ریسک‌ها","risk-ph":"مثال: رابطه با رقیب...",
     "t-todo-label":"اقدامات پیگیری","t-todo-hint":"اقدام + Enter",
-    "t-follow-label":"تاریخ پیگیری","t-prio-label":"اولویت",
+    "t-follow-label":"تاریخ قدم بعدی","t-prio-label":"اولویت",
     "t-pr0":"انتخاب","t-pr1":"🔴 فوری","t-pr2":"🟠 مهم","t-pr3":"🟡 عادی","t-pr4":"⚪ بایگانی",
     "t-agent-label":"کارشناس ATG","agent-ph":"نام شما",
     "t-save":"✓ ذخیره",
@@ -665,8 +683,9 @@ const T = {
     "t-cancel":"إلغاء","t-next":"التالي →",
     "ni1":"القسم ١ من ٦","ni2":"القسم ٢ من ٦","ni3":"القسم ٣ من ٦","ni4":"القسم ٤ من ٦","ni5":"القسم ٥ من ٦","ni6":"القسم ٦ من ٦",
     "t-s2-title":"المسؤولون والتواصل","t-s2-sub":"مسؤول رئيسي · مسؤول المشتريات",
+    "t-contact-block":"الشخص الذي تحدثنا معه","t-contact-name":"الاسم","t-contact-phone":"الجوال","t-contact-role":"المنصب","contact-name-ph":"اسم الشخص","contact-role-ph":"مثال: مدير المبيعات","t-outcome-label":"نتيجة الاجتماع","t-oc0":"اختر","t-oc1":"تم تأكيد الطلب","t-oc2":"مهتم، يحتاج متابعة","t-oc3":"طلب عينة / قائمة أسعار","t-oc4":"بحاجة لموافقة الإدارة","t-oc5":"غير مهتم","t-oc6":"أخرى","t-nextowner-label":"المسؤول عن الخطوة التالية","nextowner-ph":"اسم المسؤول في ATG",
     "t-owner-block":"المالك / المدير","t-owner-name":"الاسم","t-owner-phone":"الجوال",
-    "t-buyer-block":"مسؤول المشتريات","t-buyer-name":"الاسم","t-buyer-phone":"الجوال","t-buyer-email":"البريد الإلكتروني",
+    "t-buyer-block":"مسؤول الشراء النهائي","t-buyer-name":"الاسم","t-buyer-phone":"الجوال","t-buyer-email":"البريد الإلكتروني",
     "owner-name-ph":"اسم المدير","buyer-name-ph":"اسم المشتري",
     "t-wa-label":"واتساب / تيليغرام",
     "t-lang-label":"اللغة المفضّلة","t-lang-ar":"العربية","t-lang-en":"الإنجليزية","t-lang-both":"كلتيهما","t-lang-ur":"الأردية","t-lang-other":"أخرى",
@@ -693,11 +712,11 @@ const T = {
     "t-br1":"علاقة قديمة مع المورّد","t-br2":"عقد حصري","t-br3":"الحاجة إلى الثقة","t-br4":"أسعار المنافسين أقل","t-br5":"لا عوائق",
     "t-next-label":"الخطوة التالية","t-ns0":"اختر","t-ns1":"إرسال عيّنة","t-ns2":"اجتماع ثانٍ","t-ns3":"قائمة أسعار ATG","t-ns4":"طلب تجريبي","t-ns5":"انتظار القرار","t-ns6":"أرشفة",
     "t-s6-title":"الملاحظات والمتابعة","t-s6-sub":"ملخص وإجراءات",
-    "t-note-label":"ملخص المفاوضات","note-ph":"ماذا تمت مناقشته؟",
+    "t-note-label":"الحوار وملخص المفاوضات","note-ph":"ماذا تمت مناقشته؟",
     "t-str-label":"نقاط القوة","str-ph":"مثال: مخزون جيد...",
     "t-risk-label":"المخاطر","risk-ph":"مثال: علاقة مع منافس...",
     "t-todo-label":"إجراءات المتابعة","t-todo-hint":"إجراء + Enter",
-    "t-follow-label":"تاريخ المتابعة","t-prio-label":"الأولوية",
+    "t-follow-label":"تاريخ الخطوة التالية","t-prio-label":"الأولوية",
     "t-pr0":"اختر","t-pr1":"🔴 عاجل","t-pr2":"🟠 مهم","t-pr3":"🟡 عادي","t-pr4":"⚪ أرشيف",
     "t-agent-label":"موظف ATG","agent-ph":"اسمك",
     "t-save":"✓ حفظ",
@@ -724,8 +743,9 @@ const T = {
     "t-cancel":"Cancel","t-next":"Next →",
     "ni1":"Step 1 of 6","ni2":"Step 2 of 6","ni3":"Step 3 of 6","ni4":"Step 4 of 6","ni5":"Step 5 of 6","ni6":"Step 6 of 6",
     "t-s2-title":"Contacts","t-s2-sub":"Owner · Purchasing Manager",
+    "t-contact-block":"Person we spoke with","t-contact-name":"Name","t-contact-phone":"Mobile","t-contact-role":"Job title","contact-name-ph":"Contact name","contact-role-ph":"e.g. Sales manager","t-outcome-label":"Meeting outcome","t-oc0":"Select","t-oc1":"Order confirmed","t-oc2":"Interested – follow up","t-oc3":"Requested sample / price list","t-oc4":"Needs management approval","t-oc5":"Not interested","t-oc6":"Other","t-nextowner-label":"Next-step owner","nextowner-ph":"Responsible person at ATG",
     "t-owner-block":"Owner / Manager","t-owner-name":"Name","t-owner-phone":"Mobile",
-    "t-buyer-block":"Purchasing Manager","t-buyer-name":"Name","t-buyer-phone":"Mobile","t-buyer-email":"Email",
+    "t-buyer-block":"Final purchasing manager","t-buyer-name":"Name","t-buyer-phone":"Mobile","t-buyer-email":"Email",
     "owner-name-ph":"Manager name","buyer-name-ph":"Buyer name",
     "t-wa-label":"WhatsApp / Telegram",
     "t-lang-label":"Preferred Language","t-lang-ar":"Arabic","t-lang-en":"English","t-lang-both":"Both","t-lang-ur":"Urdu","t-lang-other":"Other",
@@ -752,11 +772,11 @@ const T = {
     "t-br1":"Long relationship with current supplier","t-br2":"Exclusive contract","t-br3":"Trust needed","t-br4":"Competitors cheaper","t-br5":"No barriers",
     "t-next-label":"Next Step","t-ns0":"Select","t-ns1":"Send sample","t-ns2":"Second meeting","t-ns3":"ATG price list","t-ns4":"Trial order","t-ns5":"Awaiting decision","t-ns6":"Archive",
     "t-s6-title":"Notes & Follow-up","t-s6-sub":"Summary & Actions",
-    "t-note-label":"Meeting Summary","note-ph":"What was discussed?",
+    "t-note-label":"Conversation & meeting summary","note-ph":"What was discussed?",
     "t-str-label":"Strengths","str-ph":"e.g. Good stock, strong network...",
     "t-risk-label":"Risks","risk-ph":"e.g. Strong relationship with rival...",
     "t-todo-label":"Follow-up Actions","t-todo-hint":"Action + Enter",
-    "t-follow-label":"Follow-up Date","t-prio-label":"Priority",
+    "t-follow-label":"Next-step date","t-prio-label":"Priority",
     "t-pr0":"Select","t-pr1":"🔴 Urgent","t-pr2":"🟠 Important","t-pr3":"🟡 Normal","t-pr4":"⚪ Archive",
     "t-agent-label":"ATG Agent","agent-ph":"Your name",
     "t-save":"✓ Save Report",
@@ -1061,6 +1081,26 @@ function getChk(contId) {
 // ── v() ──
 function v(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; }
 
+// ── snake_case (DB / form) → camelCase (list & export) ──
+function fromRow(r) {
+  const s = x => (x === null || x === undefined) ? "" : x;
+  return {
+    id: r.id, city: s(r.city), date: s(r.date), time: s(r.time), company: s(r.company),
+    area: s(r.area) || s(r.district), type: s(r.type), lat: s(r.lat), lng: s(r.lng), acc: s(r.acc),
+    gmapLink: s(r.gmap_link), photos: r.photos || 0,
+    contactName: s(r.contact_name), contactPhone: s(r.contact_phone), contactRole: s(r.contact_role),
+    ownerName: s(r.owner_name), ownerPhone: s(r.owner_phone),
+    buyerName: s(r.buyer_name), buyerPhone: s(r.buyer_phone), buyerEmail: s(r.buyer_email),
+    whatsapp: s(r.whatsapp), langPref: s(r.lang_pref), callTime: s(r.call_time),
+    volume: s(r.volume), supCount: s(r.sup_count), products: s(r.products), categories: s(r.categories), brands: s(r.brands),
+    delivery: s(r.delivery), payment: s(r.payment), minOrder: s(r.min_order), problems: s(r.problems), shortage: s(r.shortage),
+    readiness: r.readiness || 0, marketScore: r.market_score || 0, rivals: s(r.rivals), barriers: s(r.barriers),
+    nextStep: s(r.next_step), notes: s(r.notes), outcome: s(r.outcome), strengths: s(r.strengths), risks: s(r.risks),
+    todos: s(r.todos), followup: s(r.followup), nextOwner: s(r.next_owner), priority: s(r.priority),
+    agent: s(r.agent), lang: s(r.record_lang) || "fa"
+  };
+}
+
 // ── SAVE ──
 function saveRecord() {
   if (!v("f-company")) {
@@ -1070,7 +1110,7 @@ function saveRecord() {
   const dateVal = _currentDate || new Date().toLocaleDateString("en-CA");
   const timeVal = _currentTime || new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
   const gmapLink = gpsData ? "https://www.google.com/maps?q=" + gpsData.lat + "," + gpsData.lng : "";
-  const sess = (() => { try { return JSON.parse(sessionStorage.getItem("atg_session") || "null"); } catch(e) { return null; } })();
+  const sess = (() => { try { const a = JSON.parse(sessionStorage.getItem("atg_session") || "null"); if (a) return a; const x = JSON.parse(localStorage.getItem("atg_session_x") || "null"); return x && x.exp > Date.now() ? x : null; } catch(e) { return null; } })();
 
   const rec = {
     city: city,
@@ -1084,6 +1124,9 @@ function saveRecord() {
     acc: gpsData ? String(gpsData.acc) : "",
     gmap_link: gmapLink,
     photos: photos.length,
+    contact_name: v("f-contact-name"),
+    contact_phone: v("f-contact-phone"),
+    contact_role: v("f-contact-role"),
     owner_name: v("f-owner-name"),
     owner_phone: v("f-owner-phone"),
     buyer_name: v("f-buyer-name"),
@@ -1091,7 +1134,7 @@ function saveRecord() {
     buyer_email: v("f-buyer-email"),
     whatsapp: v("f-whatsapp"),
     lang_pref: v("f-lang"),
-    call_time: v("f-call-time"),
+    call_time: v("f-calltime"),
     volume: v("f-volume"),
     sup_count: v("f-sup-count"),
     products: getTags("products-wrap").join(", "),
@@ -1108,10 +1151,12 @@ function saveRecord() {
     barriers: getChk("step-5"),
     next_step: v("f-nextstep"),
     notes: v("f-notes"),
+    outcome: v("f-outcome"),
     strengths: v("f-strengths"),
     risks: v("f-risks"),
     todos: getTags("todos-wrap").join(", "),
     followup: v("f-followup"),
+    next_owner: v("f-nextowner"),
     priority: v("f-priority"),
     agent: v("f-agent") || (sess ? sess.name : ""),
     record_lang: lang,
@@ -1119,7 +1164,7 @@ function saveRecord() {
   };
 
   // ذخیره local
-  records.push({...rec, id: Date.now(), lang});
+  records.push(fromRow({...rec, id: Date.now(), record_lang: lang}));
   localStorage.setItem("atg_rec2", JSON.stringify(records));
 
   // ذخیره Supabase
@@ -1189,7 +1234,7 @@ function renderList() {
     const sc = ms >= 4 ? "sh" : ms === 3 ? "sm" : ms > 0 ? "sl" : "sm";
     return `<div class="ri">
       <div class="rcb">${r.city}</div>
-      <div class="rinfo"><div class="rname">${r.company}</div><div class="rmeta">${r.date} · ${r.type || r.area || "—"} · ${r.agent || "—"}</div></div>
+      <div class="rinfo"><div class="rname">${r.company}</div><div class="rmeta">${r.date} · ${r.type || r.area || "—"} · ${r.agent || "—"}</div>${(r.contactName || r.nextStep) ? `<div class="rmeta">${r.contactName ? "👤 " + r.contactName + (r.contactPhone ? " · " + r.contactPhone : "") : ""}${r.nextStep ? " · ➜ " + r.nextStep + (r.followup ? " (" + r.followup + ")" : "") + (r.nextOwner ? " — " + r.nextOwner : "") : ""}</div>` : ""}</div>
       <div class="rscore ${sc}">⭐ ${ms || "—"}/5</div>
       <button class="rdel" onclick="event.stopPropagation();delRec(${i})" title="del">×</button>
     </div>`;
@@ -1229,30 +1274,7 @@ async function syncFromServer() {
     }
 
     // تبدیل فرمت Supabase به فرمت local
-    records = rows.map(r => ({
-      id: r.id,
-      city: r.city || "",
-      date: r.date || "",
-      time: r.time || "",
-      company: r.company || "",
-      area: r.area || r.district || "",
-      type: r.type || "",
-      lat: r.lat || "",
-      lng: r.lng || "",
-      gmapLink: r.gmap_link || "",
-      ownerName: r.owner_name || "",
-      ownerPhone: r.owner_phone || "",
-      buyerName: r.buyer_name || "",
-      buyerPhone: r.buyer_phone || "",
-      volume: r.volume || "",
-      delivery: r.delivery || "",
-      marketScore: r.market_score || 0,
-      readiness: r.readiness || 0,
-      nextStep: r.next_step || "",
-      notes: r.notes || "",
-      agent: r.agent || "",
-      lang: r.record_lang || "fa"
-    }));
+    records = rows.map(fromRow);
 
     try { localStorage.setItem("atg_rec2", JSON.stringify(records)); } catch(e) {}
     renderList();
@@ -1268,24 +1290,32 @@ async function syncFromServer() {
 function exportExcel() {
   if (!records.length) { alert(lang === "en" ? "No records" : "لا توجد سجلات"); return; }
   const headers = ["ID","City","Date","Time","Company","Area","Type","Latitude","Longitude","Accuracy(m)","Google Maps Link","Photos",
-    "Owner Name","Owner Phone","Buyer Name","Buyer Phone","Buyer Email","WhatsApp","Language","Call Time",
+    "Contact Person Name","Contact Person Phone","Contact Person Role","Owner Name","Owner Phone","Final Purchasing Manager","Purchasing Manager Phone","Purchasing Manager Email","WhatsApp","Language","Call Time",
     "Monthly Volume(OMR)","Num Suppliers","Required Products","FMCG Categories","Current Brands",
     "Delivery Time","Payment","Min Order","Problems","Stock Shortages",
     "Readiness(/5)","Market Score(/5)","Competitors","Barriers","Next Step",
-    "Meeting Notes","Strengths","Risks","To-Do Actions","Follow-up Date","Priority","ATG Agent"];
+    "Conversation / Meeting Summary","Meeting Outcome","Strengths","Risks","To-Do Actions","Next-step Date","Next-step Owner","Priority","ATG Agent"];
   const rows = records.map(r => [
     r.id, r.city, r.date, r.time, r.company, r.area, r.type, r.lat, r.lng, r.acc, r.gmapLink, r.photos,
-    r.ownerName, r.ownerPhone, r.buyerName, r.buyerPhone, r.buyerEmail, r.whatsapp, r.langPref, r.callTime,
+    r.contactName, r.contactPhone, r.contactRole, r.ownerName, r.ownerPhone, r.buyerName, r.buyerPhone, r.buyerEmail, r.whatsapp, r.langPref, r.callTime,
     r.volume, r.supCount, r.products, r.categories, r.brands,
     r.delivery, r.payment, r.minOrder, r.problems, r.shortage,
     r.readiness, r.marketScore, r.rivals, r.barriers, r.nextStep,
-    r.notes, r.strengths, r.risks, r.todos, r.followup, r.priority, r.agent
+    r.notes, r.outcome, r.strengths, r.risks, r.todos, r.followup, r.nextOwner, r.priority, r.agent
   ]);
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-  const wc = [10,10,12,8,30,18,18,12,12,10,40,8,22,16,22,16,25,16,12,14,16,12,35,30,30,16,14,18,35,30,10,10,30,30,25,40,30,30,35,12,18,20];
+  const wc = [10,10,12,8,30,18,18,12,12,10,40,8,22,16,16,22,16,22,16,25,16,12,14,16,12,35,30,30,16,14,18,35,30,10,10,30,30,25,40,22,30,30,35,12,18,16,20];
   ws["!cols"] = wc.map(w => ({wch:w}));
   XLSX.utils.book_append_sheet(wb, ws, "Visits");
+  // Follow-up sheet: only visits that have a next step or a date, soonest date first (no date → last)
+  const fuHead = ["#","Company","Contact person","Phone","What we said","Next step","Next-step date","Responsible"];
+  const fuList = records.filter(r => r.nextStep || r.followup)
+    .sort((a, b) => (a.followup ? 0 : 1) - (b.followup ? 0 : 1) || String(a.followup).localeCompare(String(b.followup)));
+  const fuRows = fuList.map((r, i) => [i + 1, r.company, [r.contactName, r.contactRole].filter(Boolean).join(" – "), r.contactPhone, r.notes, r.nextStep, r.followup, r.nextOwner]);
+  const wl = XLSX.utils.aoa_to_sheet([fuHead, ...fuRows]);
+  wl["!cols"] = [5,28,24,17,70,26,16,14].map(w => ({wch:w}));
+  XLSX.utils.book_append_sheet(wb, wl, "Follow-up");
   // Summary sheet
   const niz = records.filter(r => r.city.includes("نزوی") || r.city.includes("نزوى") || r.city === "Nizwa");
   const soh = records.filter(r => r.city.includes("صحار") || r.city === "Sohar / صحار");
@@ -1335,6 +1365,16 @@ function exportGeoJSON() {
 // ── INIT ──
 setLang("fa");
 renderList();
+</script>
+<script>
+/* Export is restricted to admins (UI-level; see note in docs). Session comes from the login on index.html. */
+(function(){
+ function sess(){try{var s=JSON.parse(sessionStorage.getItem('atg_session')||'null');if(s)return s;var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now())return x}catch(e){}return null}
+ var s=sess();window.ATG_IS_ADMIN=!!(s&&s.role==='admin');
+ if(window.ATG_IS_ADMIN)return;
+ var st=document.createElement('style');st.textContent='[onclick*="exportExcel"],[onclick*="exportGeoJSON"],[onclick*="exportReport"]{display:none!important}';document.head.appendChild(st);
+ ['exportExcel','exportGeoJSON','exportReport'].forEach(function(n){window[n]=function(){alert('Export is available to administrators only.\nالتصدير متاح للمسؤول فقط.\nخروجی فقط برای ادمین باز است.')}});
+})();
 </script>
 </body>
 </html>
