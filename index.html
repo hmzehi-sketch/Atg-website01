@@ -1354,6 +1354,7 @@
         username: user.username, role: user.role,
         rd_access: user.rd_access || false
       }));
+      try { localStorage.setItem('atg_session_x', JSON.stringify({ id: user.id, name: user.name, username: user.username, role: user.role, rd_access: user.rd_access || false, exp: Date.now() + 12*60*60*1000 })); } catch(e) {}
 
       closeLogin();
       submitBtn.textContent = '→ Sign In';
@@ -1428,7 +1429,7 @@
   }
 
   function doLogout() {
-    try { sessionStorage.removeItem('atg_session'); } catch(e) {}
+    try { sessionStorage.removeItem('atg_session'); } catch(e) {} try { localStorage.removeItem('atg_session_x'); } catch(e) {}
     closeAppMenu();
   }
 
