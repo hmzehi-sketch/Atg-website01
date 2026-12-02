@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
-<title>ATG Field Research</title>
+<title>ATG Phone Visits</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
@@ -213,7 +213,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
       <button class="lb" onclick="setLang('ar')">AR</button>
       <button class="lb" onclick="setLang('en')">EN</button>
     </div>
-    <div class="hbadge" id="hdr-badge">میدانی</div>
+    <div class="hbadge" id="hdr-badge">ویزیت تلفنی</div>
   </div>
 </div>
 </header>
@@ -316,6 +316,9 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
           </div>
         </div>
         <div class="f"><label id="t-loc-label">موقعیت GPS</label>
+          <input type="url" id="f-maplink" dir="ltr" inputmode="url" placeholder="https://maps.app.goo.gl/..." style="width:100%;padding:10px 12px;border:1.5px solid var(--atg-border);border-radius:8px;font-size:13px;color:var(--atg-text);background:#fff;font-family:inherit;outline:none" />
+          <a id="maplink-open" href="#" target="_blank" rel="noopener" style="display:none;margin-top:6px;font-size:12px">🗺️ Google Maps</a>
+          <div style="display:none">
           <div class="loc-box">
             <button class="loc-btn" onclick="getLocation()" id="loc-btn">📡 <span id="t-loc-btn">ثبت موقعیت با یک کلیک</span></button>
             <div class="loc-status" id="loc-status"></div>
@@ -347,6 +350,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
                 <button class="loc-exp-btn" onclick="copyKML()" id="t-copy-kml">📁 KML</button>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -607,7 +611,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
 const T = {
   fa:{
     dir:"rtl",lang:"fa",
-    "hdr-tagline":"توزیع FMCG · عمان","hdr-badge":"میدانی",
+    "hdr-tagline":"توزیع FMCG · عمان","hdr-badge":"ویزیت تلفنی",
     "t-records":"گزارش ثبت‌شده","t-btn-excel":"📊 اکسل","t-btn-geo":"📍 GeoJSON","t-btn-new":"+ بازدید",
     "t-empty":"هنوز بازدیدی ثبت نشده.",
     "sl1":"مکان","sl2":"تماس","sl3":"بازار","sl4":"تامین","sl5":"فرصت","sl6":"نتیجه",
@@ -617,7 +621,7 @@ const T = {
     "t-company-label":"نام شرکت / فروشگاه","company-ph":"مثال: Naeem Al Khair Trading LLC",
     "t-area-label":"منطقه","area-ph":"مثال: منطقه الهمبار",
     "t-type-label":"نوع","t-type-0":"انتخاب کنید","t-type-1":"عمده‌فروش FMCG","t-type-2":"هایپرمارکت","t-type-3":"سوپرمارکت","t-type-4":"سوق / بازار","t-type-5":"توزیع‌کننده","t-type-6":"تولیدکننده","t-type-7":"کولد استور","t-type-8":"خرده‌فروش","t-type-9":"سایر",
-    "t-loc-label":"موقعیت GPS","t-loc-btn":"ثبت موقعیت با یک کلیک",
+    "t-loc-label":"لینک گوگل مپ","t-loc-btn":"ثبت موقعیت با یک کلیک",
     "t-open-map":"باز در گوگل مپ","t-copy-coords":"📋 کپی مختصات","t-copy-wp":"🧭 Waypoint","t-copy-kml":"📁 KML",
     "t-photo-title":"عکس سردرب","t-photo-sub":"دوربین یا گالری · حداکثر ۶",
     "t-camera":"دوربین","t-camera-sub":"عکس جدید","t-gallery":"گالری","t-gallery-sub":"از حافظه",
@@ -666,7 +670,7 @@ const T = {
   },
   ar:{
     dir:"rtl",lang:"ar",
-    "hdr-tagline":"توزيع FMCG · عُمان","hdr-badge":"بحث ميداني",
+    "hdr-tagline":"توزيع FMCG · عُمان","hdr-badge":"زيارة هاتفية",
     "t-records":"تقرير مسجّل","t-btn-excel":"📊 Excel","t-btn-geo":"📍 GeoJSON","t-btn-new":"+ زيارة",
     "t-empty":"لا توجد تقارير مسجّلة بعد.",
     "sl1":"الموقع","sl2":"التواصل","sl3":"السوق","sl4":"التوريد","sl5":"الفرصة","sl6":"النتيجة",
@@ -676,7 +680,7 @@ const T = {
     "t-company-label":"اسم الشركة / المتجر","company-ph":"مثال: Naeem Al Khair Trading LLC",
     "t-area-label":"المنطقة","area-ph":"مثال: منطقة الهمبار",
     "t-type-label":"النوع","t-type-0":"اختر","t-type-1":"تاجر جملة FMCG","t-type-2":"هايبرماركت","t-type-3":"سوبرماركت","t-type-4":"سوق مركزي","t-type-5":"موزّع إقليمي","t-type-6":"مورّد / مصنّع","t-type-7":"مستودع تبريد","t-type-8":"تجزئة","t-type-9":"أخرى",
-    "t-loc-label":"إحداثيات GPS","t-loc-btn":"تسجيل الموقع بنقرة واحدة",
+    "t-loc-label":"رابط خرائط Google","t-loc-btn":"تسجيل الموقع بنقرة واحدة",
     "t-open-map":"فتح في خرائط Google","t-copy-coords":"📋 نسخ الإحداثيات","t-copy-wp":"🧭 Waypoint","t-copy-kml":"📁 KML",
     "t-photo-title":"صورة واجهة المتجر","t-photo-sub":"كاميرا أو معرض · حتى ٦ صور",
     "t-camera":"الكاميرا","t-camera-sub":"التقاط صورة","t-gallery":"المعرض","t-gallery-sub":"من الذاكرة",
@@ -726,7 +730,7 @@ const T = {
   },
   en:{
     dir:"ltr",lang:"en",
-    "hdr-tagline":"FMCG Distribution · Oman","hdr-badge":"Field Research",
+    "hdr-tagline":"FMCG Distribution · Oman","hdr-badge":"Phone Visit",
     "t-records":"visits recorded","t-btn-excel":"📊 Excel","t-btn-geo":"📍 GeoJSON","t-btn-new":"+ New Visit",
     "t-empty":"No visits recorded yet.",
     "sl1":"Location","sl2":"Contact","sl3":"Market","sl4":"Supply","sl5":"Opportunity","sl6":"Result",
@@ -736,7 +740,7 @@ const T = {
     "t-company-label":"Company / Store Name","company-ph":"e.g. Naeem Al Khair Trading LLC",
     "t-area-label":"Area","area-ph":"e.g. Al Hambar District",
     "t-type-label":"Type","t-type-0":"Select","t-type-1":"FMCG Wholesaler","t-type-2":"Hypermarket","t-type-3":"Supermarket","t-type-4":"Central Market / Souq","t-type-5":"Regional Distributor","t-type-6":"Supplier / Manufacturer","t-type-7":"Cold Store","t-type-8":"Retailer","t-type-9":"Other",
-    "t-loc-label":"GPS Location","t-loc-btn":"Get Location in One Tap",
+    "t-loc-label":"Google Maps link","t-loc-btn":"Get Location in One Tap",
     "t-open-map":"Open in Google Maps","t-copy-coords":"📋 Copy Coords","t-copy-wp":"🧭 Waypoint","t-copy-kml":"📁 KML",
     "t-photo-title":"Storefront Photos","t-photo-sub":"Camera or Gallery · Max 6",
     "t-camera":"Camera","t-camera-sub":"Take photo","t-gallery":"Gallery","t-gallery-sub":"From storage",
@@ -869,7 +873,7 @@ const DISTRICTS = {
 
 // ── STATE ──
 let records = [];
-try { records = JSON.parse(localStorage.getItem("atg_rec2") || "[]"); } catch(e) { records = []; }
+try { records = JSON.parse(localStorage.getItem("atg_rec_phone") || "[]"); } catch(e) { records = []; }
 let cur = 1, city = "nizwa", ratings = {}, photos = [];
 let gpsData = null;
 let lang = "fa";
@@ -1107,9 +1111,13 @@ function saveRecord() {
     alert(lang === "en" ? "Company name is required" : lang === "ar" ? "اسم الشركة مطلوب" : "نام شرکت الزامی است");
     goStep(1); return;
   }
+  const _ml = v("f-maplink");
+  if (_ml && !/^https?:\/\//i.test(_ml)) { alert(lang === "en" ? "Google Maps link must start with https://" : lang === "ar" ? "يجب أن يبدأ الرابط بـ https://" : "لینک گوگل مپ باید با https:// شروع شود"); goStep(1); return; }
   const dateVal = _currentDate || new Date().toLocaleDateString("en-CA");
   const timeVal = _currentTime || new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
-  const gmapLink = gpsData ? "https://www.google.com/maps?q=" + gpsData.lat + "," + gpsData.lng : "";
+  const gmapLink = v("f-maplink");
+  const _m = gmapLink.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || gmapLink.match(/[?&](?:q|ll|query)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/) || gmapLink.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  const _lat = _m ? _m[1] : "", _lng = _m ? _m[2] : "";
   const sess = (() => { try { const a = JSON.parse(sessionStorage.getItem("atg_session") || "null"); if (a) return a; const x = JSON.parse(localStorage.getItem("atg_session_x") || "null"); return x && x.exp > Date.now() ? x : null; } catch(e) { return null; } })();
 
   const rec = {
@@ -1119,9 +1127,10 @@ function saveRecord() {
     company: v("f-company"),
     area: v("f-area"),
     type: v("f-type"),
-    lat: gpsData ? gpsData.lat : "",
-    lng: gpsData ? gpsData.lng : "",
-    acc: gpsData ? String(gpsData.acc) : "",
+    lat: _lat,
+    lng: _lng,
+    acc: "",
+    visit_type: "phone",
     gmap_link: gmapLink,
     photos: photos.length,
     contact_name: v("f-contact-name"),
@@ -1138,17 +1147,17 @@ function saveRecord() {
     volume: v("f-volume"),
     sup_count: v("f-sup-count"),
     products: getTags("products-wrap").join(", "),
-    categories: getChk("step-3"),
+    categories: getChk("cats-list"),
     brands: getTags("brands-wrap").join(", "),
     delivery: v("f-delivery"),
     payment: v("f-payment"),
     min_order: v("f-minord"),
-    problems: getChk("step-4"),
+    problems: getChk("prob-list"),
     shortage: v("f-shortage"),
     readiness: ratings["rg-ready"] || 0,
     market_score: ratings["rg-mkt"] || 0,
     rivals: getTags("rivals-wrap").join(", "),
-    barriers: getChk("step-5"),
+    barriers: getChk("barrier-list"),
     next_step: v("f-nextstep"),
     notes: v("f-notes"),
     outcome: v("f-outcome"),
@@ -1165,7 +1174,7 @@ function saveRecord() {
 
   // ذخیره local
   records.push(fromRow({...rec, id: Date.now(), record_lang: lang}));
-  localStorage.setItem("atg_rec2", JSON.stringify(records));
+  localStorage.setItem("atg_rec_phone", JSON.stringify(records));
 
   // ذخیره Supabase
   fetch("https://spvkshylftshggunpnoa.supabase.co/rest/v1/atg_visits", {
@@ -1211,7 +1220,7 @@ function startNew() {
   if(co) co.value = "oman";
   const ds = document.getElementById("district-select");
   if(ds) { ds.innerHTML = '<option value="">— انتخاب محله —</option>'; selCityDrop("nizwa"); }
-  document.getElementById("loc-result").classList.remove("show");
+  document.getElementById("loc-result").classList.remove("show"); const _ml=document.getElementById("f-maplink"); if(_ml) _ml.value="";
   const mLat = document.getElementById("manual-lat"); if(mLat) mLat.value = "";
   const mLng = document.getElementById("manual-lng"); if(mLng) mLng.value = "";
   document.getElementById("loc-status").textContent = "";
@@ -1245,7 +1254,7 @@ function delRec(i) {
   const msg = lang === "en" ? "Delete this record?" : lang === "ar" ? "حذف هذا التقرير؟" : "این گزارش حذف شود؟";
   if (!confirm(msg)) return;
   records.splice(i, 1);
-  try { localStorage.setItem("atg_rec2", JSON.stringify(records)); } catch(e) {}
+  try { localStorage.setItem("atg_rec_phone", JSON.stringify(records)); } catch(e) {}
   renderList();
 }
 
@@ -1257,7 +1266,7 @@ async function syncFromServer() {
   if (btn) btn.disabled = true;
 
   try {
-    const res = await fetch("https://spvkshylftshggunpnoa.supabase.co/rest/v1/atg_visits?select=*&or=(visit_type.is.null,visit_type.neq.phone)&order=created_at.desc&limit=500", {
+    const res = await fetch("https://spvkshylftshggunpnoa.supabase.co/rest/v1/atg_visits?select=*&visit_type=eq.phone&order=created_at.desc&limit=500", {
       headers: {
         "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww",
         "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww"
@@ -1276,7 +1285,7 @@ async function syncFromServer() {
     // تبدیل فرمت Supabase به فرمت local
     records = rows.map(fromRow);
 
-    try { localStorage.setItem("atg_rec2", JSON.stringify(records)); } catch(e) {}
+    try { localStorage.setItem("atg_rec_phone", JSON.stringify(records)); } catch(e) {}
     renderList();
     if (st) st.textContent = "✅ " + records.length + " گزارش از سرور دریافت شد";
     setTimeout(() => { if (st) st.style.display = "none"; }, 3000);
@@ -1321,7 +1330,7 @@ function exportExcel() {
   const soh = records.filter(r => r.city.includes("صحار") || r.city === "Sohar / صحار");
   const avgS = arr => arr.length ? (arr.reduce((s,r)=>s+(+r.marketScore||0),0)/arr.length).toFixed(1) : "—";
   const sumData = [
-    ["ATG Field Research — Summary","",""],["Advanced Trading Gateways · atgco.om","",""],["","",""],
+    ["ATG Phone Visits — Summary","",""],["Advanced Trading Gateways · atgco.om","",""],["","",""],
     ["Metric","Nizwa","Sohar"],
     ["Total Visits", niz.length, soh.length],
     ["Avg Market Score", avgS(niz), avgS(soh)],
@@ -1333,7 +1342,7 @@ function exportExcel() {
   ws2["!cols"] = [{wch:35},{wch:12},{wch:12}];
   XLSX.utils.book_append_sheet(wb, ws2, "Summary");
   const d = new Date().toISOString().slice(0,10);
-  XLSX.writeFile(wb, "ATG_FieldResearch_" + d + ".xlsx");
+  XLSX.writeFile(wb, "ATG_PhoneVisits_" + d + ".xlsx");
 }
 
 // ── GEOJSON ──
