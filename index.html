@@ -1588,6 +1588,7 @@
                 style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
               R&amp;D
             </label>` : ''}
+            <button class="btn-del-user" style="color:var(--gold);border-color:var(--gold)" onclick="changePass('${u.id}','${String(u.username).replace(/'/g,'')}')" title="Change password">&#128273;</button>
             ${u.username !== 'admin' ? `<button class="btn-del-user" onclick="delUser('${u.id}')" title="Remove">&#10005;</button>` : '<div style="width:28px"></div>'}
           </div>
         </div>
@@ -1653,6 +1654,24 @@
       msg.textContent = 'Connection error.';
       msg.className = 'add-user-msg err';
     }
+  }
+
+  async function changePass(id, un) {
+    if (!(window.ATG_ADMIN_OK || (JSON.parse(sessionStorage.getItem('atg_session')||'{}').role === 'admin'))) { alert('Admin only.'); return; }
+    const p = prompt('New password for @' + un + ' (min 4 characters):');
+    if (p === null) return;
+    const np = p.trim();
+    if (np.length < 4) { alert('Password too short (min 4 characters).'); return; }
+    if (!confirm('Change password for @' + un + '?')) return;
+    try {
+      const r = await fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + id, {
+        method: 'PATCH',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ password: np })
+      });
+      if (!r.ok) throw new Error(r.status);
+      alert('Password changed for @' + un + '.');
+    } catch(e) { alert('Could not change password: ' + e.message); }
   }
 
   async function delUser(id) {
