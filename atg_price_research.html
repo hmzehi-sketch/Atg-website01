@@ -1045,5 +1045,15 @@ function showToast(msg){
 setLang('fa');
 loadRecords();
 </script>
+<script>
+/* Export is restricted to admins (UI-level; see note in docs). Session comes from the login on index.html. */
+(function(){
+ function sess(){try{var s=JSON.parse(sessionStorage.getItem('atg_session')||'null');if(s)return s;var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now())return x}catch(e){}return null}
+ var s=sess();window.ATG_IS_ADMIN=!!(s&&s.role==='admin');
+ if(window.ATG_IS_ADMIN)return;
+ var st=document.createElement('style');st.textContent='[onclick*="exportExcel"],[onclick*="exportGeoJSON"],[onclick*="exportReport"]{display:none!important}';document.head.appendChild(st);
+ ['exportExcel','exportGeoJSON','exportReport'].forEach(function(n){window[n]=function(){alert('Export is available to administrators only.\nالتصدير متاح للمسؤول فقط.\nخروجی فقط برای ادمین باز است.')}});
+})();
+</script>
 </body>
 </html>
