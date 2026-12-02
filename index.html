@@ -834,6 +834,7 @@
       <button class="report-src-btn active" id="rsb-price" onclick="setReportSource('price',this)">📊 Price Research</button>
       <button class="report-src-btn" id="rsb-field" onclick="setReportSource('field',this)">📋 Field Research</button>
       <button class="report-src-btn" id="rsb-quotes" onclick="setReportSource('quotes',this)">🧾 Catalog Quotes</button>
+      <button class="report-src-btn" id="rsb-phone" onclick="setReportSource('phone',this)">📞 Phone Visits</button>
       <button class="report-src-btn" id="rsb-route" onclick="setReportSource('route',this)">🗺️ Route Optimizer</button>
     </div>
 
@@ -1390,6 +1391,11 @@
         <div class="app-card-name">Field Research</div>
         <div class="app-card-desc">ثبت بازدید میدانی<br>و تحقیقات بازار</div>
       </a>
+      <a class="app-card" href="Phone_visit.html" target="_blank">
+        <span class="app-card-icon">📞</span>
+        <div class="app-card-name">Phone Visit</div>
+        <div class="app-card-desc">ثبت ویزیت تلفنی<br>با لینک گوگل مپ</div>
+      </a>
       <a class="app-card" href="atg_route_optimizer.html" target="_blank">
         <span class="app-card-icon">🗺️</span>
         <div class="app-card-name">Route Optimizer</div>
@@ -1462,6 +1468,7 @@
     price: 'atg_price_research',
     field: 'atg_visits',
     route: 'atg_visits',
+    phone: 'atg_visits',
     quotes: 'atg_quotes'
   };
 
@@ -1491,6 +1498,8 @@
     const visitor = document.getElementById('rpt-visitor').value.trim();
 
     let url = `${SB_URL_IDX}/rest/v1/${table}?select=*&order=created_at.desc`;
+    if (currentReportSource === 'phone') url += '&visit_type=eq.phone';
+    else if (currentReportSource === 'field') url += '&or=(visit_type.is.null,visit_type.neq.phone)';
     if (from)    url += `&created_at=gte.${from}T00:00:00`;
     if (to)      url += `&created_at=lte.${to}T23:59:59`;
     if (visitor) {
@@ -1560,7 +1569,7 @@
     const ws = XLSX.utils.aoa_to_sheet([cols, ...rows]);
     ws['!cols'] = cols.map(() => ({ wch: 18 }));
     const wb = XLSX.utils.book_new();
-    const sheetName = currentReportSource === 'price' ? 'Price Research' : currentReportSource === 'field' ? 'Field Research' : currentReportSource === 'quotes' ? 'Catalog Quotes' : 'Route Visits';
+    const sheetName = currentReportSource === 'price' ? 'Price Research' : currentReportSource === 'field' ? 'Field Research' : currentReportSource === 'quotes' ? 'Catalog Quotes' : currentReportSource === 'phone' ? 'Phone Visits' : 'Route Visits';
     XLSX.utils.book_append_sheet(wb, ws, sheetName);
     XLSX.writeFile(wb, `ATG_${sheetName.replace(' ','_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
   }
