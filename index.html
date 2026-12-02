@@ -824,6 +824,10 @@
             📞 Phone Visit
           </label>
           <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
+            <input type="checkbox" id="nu-app-carwash" style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
+            🚗 Car Care
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
             <input type="checkbox" id="nu-app-route" checked style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
             🗺️ Route Optimizer
           </label>
@@ -847,6 +851,7 @@
       <button class="report-src-btn" id="rsb-field" onclick="setReportSource('field',this)">📋 Field Research</button>
       <button class="report-src-btn" id="rsb-quotes" onclick="setReportSource('quotes',this)">🧾 Catalog Quotes</button>
       <button class="report-src-btn" id="rsb-phone" onclick="setReportSource('phone',this)">📞 Phone Visits</button>
+      <button class="report-src-btn" id="rsb-carwash" onclick="setReportSource('carwash',this)">🚗 Car Care</button>
       <button class="report-src-btn" id="rsb-route" onclick="setReportSource('route',this)">🗺️ Route Optimizer</button>
     </div>
 
@@ -1387,6 +1392,7 @@
   const APP_REG = [
     { key:'field', icon:'📋', name:'Field Research', desc:'ثبت بازدید میدانی<br>و تحقیقات بازار', href:'Point_of_sale.html', label:'📋 Field' },
     { key:'phone', icon:'📞', name:'Phone Visit', desc:'ثبت ویزیت تلفنی<br>با لینک گوگل مپ', href:'Phone_visit.html', label:'📞 Phone' },
+    { key:'carwash', icon:'🚗', name:'Car Care Research', desc:'کارواش‌ها و<br>تزئینات خودرو', href:'CarCare_visit.html', label:'🚗 Car Care' },
     { key:'route', icon:'🗺️', name:'Route Optimizer', desc:'برنامه‌ریزی مسیر<br>توزیع و تحویل', href:'atg_route_optimizer.html', label:'🗺️ Route' },
     { key:'price', icon:'📊', name:'Price Research', desc:'تحقیقات قیمت بازار<br>و بررسی رقبا', href:'atg_price_research.html', label:'📊 Price' }
   ];
@@ -1481,6 +1487,7 @@
     field: 'atg_visits',
     route: 'atg_visits',
     phone: 'atg_visits',
+    carwash: 'atg_visits',
     quotes: 'atg_quotes'
   };
 
@@ -1511,7 +1518,8 @@
 
     let url = `${SB_URL_IDX}/rest/v1/${table}?select=*&order=created_at.desc`;
     if (currentReportSource === 'phone') url += '&visit_type=eq.phone';
-    else if (currentReportSource === 'field') url += '&or=(visit_type.is.null,visit_type.neq.phone)';
+    else if (currentReportSource === 'carwash') url += '&visit_type=eq.carwash';
+    else if (currentReportSource === 'field') url += '&or=(visit_type.is.null,and(visit_type.neq.phone,visit_type.neq.carwash))';
     if (from)    url += `&created_at=gte.${from}T00:00:00`;
     if (to)      url += `&created_at=lte.${to}T23:59:59`;
     if (visitor) {
@@ -1581,7 +1589,7 @@
     const ws = XLSX.utils.aoa_to_sheet([cols, ...rows]);
     ws['!cols'] = cols.map(() => ({ wch: 18 }));
     const wb = XLSX.utils.book_new();
-    const sheetName = currentReportSource === 'price' ? 'Price Research' : currentReportSource === 'field' ? 'Field Research' : currentReportSource === 'quotes' ? 'Catalog Quotes' : currentReportSource === 'phone' ? 'Phone Visits' : 'Route Visits';
+    const sheetName = currentReportSource === 'price' ? 'Price Research' : currentReportSource === 'field' ? 'Field Research' : currentReportSource === 'quotes' ? 'Catalog Quotes' : currentReportSource === 'phone' ? 'Phone Visits' : currentReportSource === 'carwash' ? 'Car Care' : 'Route Visits';
     XLSX.utils.book_append_sheet(wb, ws, sheetName);
     XLSX.writeFile(wb, `ATG_${sheetName.replace(' ','_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
   }
@@ -1674,7 +1682,7 @@
     const username = document.getElementById('nu-user').value.trim();
     const password = document.getElementById('nu-pass').value.trim();
     const role = document.getElementById('nu-role').value;
-    const apps = ['field','phone','route','price'].filter(k => document.getElementById('nu-app-' + k).checked);
+    const apps = ['field','phone','carwash','route','price'].filter(k => document.getElementById('nu-app-' + k).checked);
     const rd_access = apps.includes('price');
     const msg = document.getElementById('add-msg');
     msg.className = 'add-user-msg';
@@ -1694,7 +1702,7 @@
         document.getElementById('nu-name').value = '';
         document.getElementById('nu-user').value = '';
         document.getElementById('nu-pass').value = '';
-        ['field','route'].forEach(k => document.getElementById('nu-app-' + k).checked = true); ['phone','price'].forEach(k => document.getElementById('nu-app-' + k).checked = false);
+        ['field','route'].forEach(k => document.getElementById('nu-app-' + k).checked = true); ['phone','carwash','price'].forEach(k => document.getElementById('nu-app-' + k).checked = false);
         msg.textContent = `Member "${name}" added successfully.`;
         msg.className = 'add-user-msg ok';
         renderUsers();
