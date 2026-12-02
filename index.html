@@ -808,15 +808,19 @@
         <div style="font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">App Access</div>
         <div style="display:flex;flex-wrap:wrap;gap:14px;">
           <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
-            <input type="checkbox" checked disabled style="accent-color:var(--gold);width:14px;height:14px;"/>
-            📋 Field Research <span style="font-size:9px;color:var(--gold);">(default)</span>
+            <input type="checkbox" id="nu-app-field" checked style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
+            📋 Field Research
           </label>
           <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
-            <input type="checkbox" checked disabled style="accent-color:var(--gold);width:14px;height:14px;"/>
-            🗺️ Route Optimizer <span style="font-size:9px;color:var(--gold);">(default)</span>
+            <input type="checkbox" id="nu-app-phone"  style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
+            📞 Phone Visit
           </label>
           <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
-            <input type="checkbox" id="nu-rd" style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
+            <input type="checkbox" id="nu-app-route" checked style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
+            🗺️ Route Optimizer
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
+            <input type="checkbox" id="nu-app-price"  style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
             📊 Price Research
           </label>
         </div>
@@ -1354,9 +1358,9 @@
       sessionStorage.setItem('atg_session', JSON.stringify({
         id: user.id, name: user.name,
         username: user.username, role: user.role,
-        rd_access: user.rd_access || false
+        rd_access: user.rd_access || false, apps: user.apps || null
       }));
-      try { localStorage.setItem('atg_session_x', JSON.stringify({ id: user.id, name: user.name, username: user.username, role: user.role, rd_access: user.rd_access || false, exp: Date.now() + 12*60*60*1000 })); } catch(e) {}
+      try { localStorage.setItem('atg_session_x', JSON.stringify({ id: user.id, name: user.name, username: user.username, role: user.role, rd_access: user.rd_access || false, apps: user.apps || null, exp: Date.now() + 12*60*60*1000 })); } catch(e) {}
 
       closeLogin();
       submitBtn.textContent = '→ Sign In';
@@ -1372,6 +1376,16 @@
   }
 
   // APP MENU
+  const APP_REG = [
+    { key:'field', icon:'📋', name:'Field Research', desc:'ثبت بازدید میدانی<br>و تحقیقات بازار', href:'Point_of_sale.html', label:'📋 Field' },
+    { key:'phone', icon:'📞', name:'Phone Visit', desc:'ثبت ویزیت تلفنی<br>با لینک گوگل مپ', href:'Phone_visit.html', label:'📞 Phone' },
+    { key:'route', icon:'🗺️', name:'Route Optimizer', desc:'برنامه‌ریزی مسیر<br>توزیع و تحویل', href:'atg_route_optimizer.html', label:'🗺️ Route' },
+    { key:'price', icon:'📊', name:'Price Research', desc:'تحقیقات قیمت بازار<br>و بررسی رقبا', href:'atg_price_research.html', label:'📊 Price' }
+  ];
+  function userApps(u) {
+    if (Array.isArray(u.apps)) return u.apps;
+    return ['field', 'route'].concat(u.rd_access ? ['price'] : []);
+  }
   function openAppMenu(user) {
     const menu = document.getElementById('app-menu');
     // نمایش اطلاعات کاربر
@@ -1384,35 +1398,13 @@
     const cards = document.getElementById('am-cards');
     let html = '';
 
-    // همه می‌توانند این دو را ببینند
-    html += `
-      <a class="app-card" href="Point_of_sale.html" target="_blank">
-        <span class="app-card-icon">📋</span>
-        <div class="app-card-name">Field Research</div>
-        <div class="app-card-desc">ثبت بازدید میدانی<br>و تحقیقات بازار</div>
-      </a>
-      <a class="app-card" href="Phone_visit.html" target="_blank">
-        <span class="app-card-icon">📞</span>
-        <div class="app-card-name">Phone Visit</div>
-        <div class="app-card-desc">ثبت ویزیت تلفنی<br>با لینک گوگل مپ</div>
-      </a>
-      <a class="app-card" href="atg_route_optimizer.html" target="_blank">
-        <span class="app-card-icon">🗺️</span>
-        <div class="app-card-name">Route Optimizer</div>
-        <div class="app-card-desc">برنامه‌ریزی مسیر<br>توزیع و تحویل</div>
-      </a>
-    `;
-
-    // Price Research — فقط اگر admin دسترسی داده باشد
-    if (user.rd_access === true || user.role === 'admin') {
-      html += `
-        <a class="app-card" href="atg_price_research.html" target="_blank">
-          <span class="app-card-icon">📊</span>
-          <div class="app-card-name">Price Research</div>
-          <div class="app-card-desc">تحقیقات قیمت بازار<br>و بررسی رقبا</div>
-        </a>
-      `;
-    }
+    const allowed = user.role === 'admin' ? APP_REG.map(a => a.key) : userApps(user);
+    html += APP_REG.filter(a => allowed.includes(a.key)).map(a => `
+      <a class="app-card" href="${a.href}" target="_blank">
+        <span class="app-card-icon">${a.icon}</span>
+        <div class="app-card-name">${a.name}</div>
+        <div class="app-card-desc">${a.desc}</div>
+      </a>`).join('');
 
     // فقط admin پنل مدیریت دارد
     if (user.role === 'admin') {
@@ -1429,6 +1421,18 @@
 
     cards.innerHTML = html;
     menu.classList.add('open');
+    if (!user._fresh && user.id) {
+      user._fresh = true;
+      fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + encodeURIComponent(user.id) + '&select=role,rd_access,apps', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } })
+        .then(r => r.json()).then(rows => {
+          if (!Array.isArray(rows) || !rows[0]) return;
+          const f = rows[0];
+          if (JSON.stringify([f.role, f.rd_access, f.apps]) === JSON.stringify([user.role, user.rd_access, user.apps])) return;
+          user.role = f.role; user.rd_access = f.rd_access; user.apps = f.apps;
+          try { const s = JSON.parse(sessionStorage.getItem('atg_session') || 'null'); if (s) { s.role = f.role; s.rd_access = f.rd_access; s.apps = f.apps; sessionStorage.setItem('atg_session', JSON.stringify(s)); } } catch(e) {}
+          openAppMenu(user);
+        }).catch(() => {});
+    }
   }
 
   function closeAppMenu() {
@@ -1583,6 +1587,7 @@
       if (!Array.isArray(users) || !users.length) { grid.innerHTML = '<p style="color:var(--text-muted);font-size:13px">No members yet.</p>'; return; }
       // rd_access ممکنه هنوز در دیتابیس نباشد — با null/undefined کنار میاییم
       const hasRdCol = users[0].hasOwnProperty('rd_access');
+      window._usersCache = users;
       grid.innerHTML = users.map(u => `
         <div class="user-card">
           <div class="user-card-info">
@@ -1591,12 +1596,13 @@
             <div class="u-un">@${u.username}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            ${hasRdCol ? `
-            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:10px;color:var(--text-muted);font-weight:600;letter-spacing:.04em;" title="Price Research access">
-              <input type="checkbox" ${u.rd_access ? 'checked' : ''} onchange="toggleRdAccess('${u.id}', this.checked)"
-                style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
-              R&amp;D
-            </label>` : ''}
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:260px;">
+              ${APP_REG.map(a => `
+              <label style="display:flex;align-items:center;gap:4px;cursor:${u.role==='admin'?'default':'pointer'};font-size:10px;color:var(--text-muted);font-weight:600;" title="${a.name}">
+                <input type="checkbox" ${(u.role==='admin' || userApps(u).includes(a.key)) ? 'checked' : ''} ${u.role==='admin' ? 'disabled' : ''} onchange="toggleApp('${u.id}','${a.key}',this.checked)" style="accent-color:var(--gold);width:14px;height:14px;"/>
+                ${a.label}
+              </label>`).join('')}
+            </div>
             <button class="btn-del-user" style="color:var(--gold);border-color:var(--gold)" onclick="changePass('${u.id}','${String(u.username).replace(/'/g,'')}')" title="Change password">&#128273;</button>
             ${u.username !== 'admin' ? `<button class="btn-del-user" onclick="delUser('${u.id}')" title="Remove">&#10005;</button>` : '<div style="width:28px"></div>'}
           </div>
@@ -1605,6 +1611,24 @@
     } catch(e) {
       grid.innerHTML = '<p style="color:#e05a5a;font-size:13px">Error loading users.</p>';
     }
+  }
+
+  async function toggleApp(id, key, on) {
+    const u = (window._usersCache || []).find(x => String(x.id) === String(id));
+    if (!u) return;
+    let apps = userApps(u).slice();
+    apps = on ? Array.from(new Set(apps.concat([key]))) : apps.filter(k => k !== key);
+    const body = { apps };
+    if (key === 'price') body.rd_access = on;
+    try {
+      const r = await fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + id, {
+        method: 'PATCH',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) throw new Error(r.status);
+      u.apps = apps; if (key === 'price') u.rd_access = on;
+    } catch(e) { alert('Could not update access: ' + e.message); renderUsers(); }
   }
 
   async function toggleRdAccess(id, value) {
@@ -1629,7 +1653,8 @@
     const username = document.getElementById('nu-user').value.trim();
     const password = document.getElementById('nu-pass').value.trim();
     const role = document.getElementById('nu-role').value;
-    const rd_access = document.getElementById('nu-rd').checked;
+    const apps = ['field','phone','route','price'].filter(k => document.getElementById('nu-app-' + k).checked);
+    const rd_access = apps.includes('price');
     const msg = document.getElementById('add-msg');
     msg.className = 'add-user-msg';
 
@@ -1642,13 +1667,13 @@
       const res = await sbFetch('atg_users', {
         method: 'POST',
         prefer: 'return=minimal',
-        body: JSON.stringify({ name, username, password, role, rd_access })
+        body: JSON.stringify({ name, username, password, role, rd_access, apps })
       });
       if (res.status === 201) {
         document.getElementById('nu-name').value = '';
         document.getElementById('nu-user').value = '';
         document.getElementById('nu-pass').value = '';
-        document.getElementById('nu-rd').checked = false;
+        ['field','route'].forEach(k => document.getElementById('nu-app-' + k).checked = true); ['phone','price'].forEach(k => document.getElementById('nu-app-' + k).checked = false);
         msg.textContent = `Member "${name}" added successfully.`;
         msg.className = 'add-user-msg ok';
         renderUsers();
