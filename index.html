@@ -833,6 +833,7 @@
     <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
       <button class="report-src-btn active" id="rsb-price" onclick="setReportSource('price',this)">📊 Price Research</button>
       <button class="report-src-btn" id="rsb-field" onclick="setReportSource('field',this)">📋 Field Research</button>
+      <button class="report-src-btn" id="rsb-quotes" onclick="setReportSource('quotes',this)">🧾 Catalog Quotes</button>
       <button class="report-src-btn" id="rsb-route" onclick="setReportSource('route',this)">🗺️ Route Optimizer</button>
     </div>
 
@@ -1460,7 +1461,8 @@
   const REPORT_TABLES = {
     price: 'atg_price_research',
     field: 'atg_visits',
-    route: 'atg_visits'
+    route: 'atg_visits',
+    quotes: 'atg_quotes'
   };
 
   const REPORT_COLS = {
@@ -1492,7 +1494,7 @@
     if (from)    url += `&created_at=gte.${from}T00:00:00`;
     if (to)      url += `&created_at=lte.${to}T23:59:59`;
     if (visitor) {
-      const vCol = currentReportSource === 'price' ? 'visitor' : 'visitor_name';
+      const vCol = currentReportSource === 'price' ? 'visitor' : currentReportSource === 'quotes' ? 'customer_name' : 'visitor_name';
       url += `&${vCol}=ilike.*${encodeURIComponent(visitor)}*`;
     }
 
@@ -1558,7 +1560,7 @@
     const ws = XLSX.utils.aoa_to_sheet([cols, ...rows]);
     ws['!cols'] = cols.map(() => ({ wch: 18 }));
     const wb = XLSX.utils.book_new();
-    const sheetName = currentReportSource === 'price' ? 'Price Research' : currentReportSource === 'field' ? 'Field Research' : 'Route Visits';
+    const sheetName = currentReportSource === 'price' ? 'Price Research' : currentReportSource === 'field' ? 'Field Research' : currentReportSource === 'quotes' ? 'Catalog Quotes' : 'Route Visits';
     XLSX.utils.book_append_sheet(wb, ws, sheetName);
     XLSX.writeFile(wb, `ATG_${sheetName.replace(' ','_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
   }
