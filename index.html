@@ -167,9 +167,17 @@
       border: 0.5px solid var(--black-4);
       padding: 1.2rem;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
     }
+    .acc-btn { background: transparent; border: 0.5px solid var(--gold); color: var(--gold); font-size: 11px; font-weight: 600; padding: 6px 10px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+    .acc-btn:hover { background: rgba(200,150,10,0.1); }
+    .acc-panel { display: none; flex-basis: 100%; margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--black-4); }
+    .acc-panel.open { display: block; }
+    .acc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    .acc-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--black-3, rgba(255,255,255,0.04)); border: 0.5px solid var(--black-4); cursor: pointer; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .acc-item:has(input:checked) { border-color: var(--gold); color: var(--white); }
     .user-card-info .u-name { font-size: 14px; font-weight: 600; color: var(--white); }
     .user-card-info .u-role {
       font-size: 10px; color: var(--gold);
@@ -1596,21 +1604,34 @@
             <div class="u-un">@${u.username}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:260px;">
-              ${APP_REG.map(a => `
-              <label style="display:flex;align-items:center;gap:4px;cursor:${u.role==='admin'?'default':'pointer'};font-size:10px;color:var(--text-muted);font-weight:600;" title="${a.name}">
-                <input type="checkbox" ${(u.role==='admin' || userApps(u).includes(a.key)) ? 'checked' : ''} ${u.role==='admin' ? 'disabled' : ''} onchange="toggleApp('${u.id}','${a.key}',this.checked)" style="accent-color:var(--gold);width:14px;height:14px;"/>
-                ${a.label}
-              </label>`).join('')}
-            </div>
+            <button class="acc-btn" id="accb-${u.id}" onclick="toggleAcc('${u.id}')">Apps (${u.role==='admin'?APP_REG.length:userApps(u).length}/${APP_REG.length}) &#9662;</button>
             <button class="btn-del-user" style="color:var(--gold);border-color:var(--gold)" onclick="changePass('${u.id}','${String(u.username).replace(/'/g,'')}')" title="Change password">&#128273;</button>
             ${u.username !== 'admin' ? `<button class="btn-del-user" onclick="delUser('${u.id}')" title="Remove">&#10005;</button>` : '<div style="width:28px"></div>'}
+          </div>
+          <div class="acc-panel" id="accp-${u.id}">
+            <div style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">${u.role==='admin' ? 'Admin has access to all apps' : 'Apps available to this user'}</div>
+            <div class="acc-list">
+              ${APP_REG.map(a => `
+              <label class="acc-item" style="${u.role==='admin'?'cursor:default;opacity:.7':''}">
+                <input type="checkbox" ${(u.role==='admin' || userApps(u).includes(a.key)) ? 'checked' : ''} ${u.role==='admin' ? 'disabled' : ''} onchange="toggleApp('${u.id}','${a.key}',this.checked)" style="accent-color:var(--gold);width:15px;height:15px;"/>
+                <span>${a.icon} ${a.name}</span>
+              </label>`).join('')}
+            </div>
           </div>
         </div>
       `).join('');
     } catch(e) {
       grid.innerHTML = '<p style="color:#e05a5a;font-size:13px">Error loading users.</p>';
     }
+  }
+
+  function toggleAcc(id) {
+    const p = document.getElementById('accp-' + id);
+    if (p) p.classList.toggle('open');
+  }
+  function refreshAccBtn(u) {
+    const b = document.getElementById('accb-' + u.id);
+    if (b) b.innerHTML = 'Apps (' + userApps(u).length + '/' + APP_REG.length + ') &#9662;';
   }
 
   async function toggleApp(id, key, on) {
@@ -1627,7 +1648,7 @@
         body: JSON.stringify(body)
       });
       if (!r.ok) throw new Error(r.status);
-      u.apps = apps; if (key === 'price') u.rd_access = on;
+      u.apps = apps; if (key === 'price') u.rd_access = on; refreshAccBtn(u);
     } catch(e) { alert('Could not update access: ' + e.message); renderUsers(); }
   }
 
