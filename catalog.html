@@ -735,6 +735,8 @@ async function uploadQuote(pdf){
  const r=await fetch(SB_URL+'/storage/v1/object/quotes/'+path,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/pdf','x-upsert':'false'},body:pdf});
  if(!r.ok)throw new Error('upload '+r.status);
  return SB_URL+'/storage/v1/object/public/quotes/'+path}
+async function logQuote(link,kind){try{const pb=payBreak(),it=invoiceData().map(x=>x.n+' x '+x.qx+' = '+x.t+(x.pl&&x.pl.length?' ['+x.pl.join(' ')+']':'')).join('\n');
+ await fetch(SB_URL+'/rest/v1/atg_quotes',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({customer_name:CUST.name.trim(),customer_phone:CUST.phone.trim(),lang:lang,total_omr:r3(pb.c+pb.d15+pb.d30),cash_omr:pb.c,days15_omr:pb.d15,days30_omr:pb.d30,items:it,pdf_url:link,sent_via:kind})})}catch(e){console.error(e)}}
 const QCACHE={k:'',link:''};
 async function invoiceAction(kind){
  const s=t(),ar=lang==='ar',wa=(kind==='wa'||kind==='wc');if(!invoiceData().length){alert(s.waEmpty);return}
@@ -747,7 +749,7 @@ async function invoiceAction(kind){
   const pdf=await makePdfBlob(cv);
   if(kind==='pdf'){dlBlob(pdf,base+'.pdf');return}
   const key=JSON.stringify([state,CUST,lang]);let link=QCACHE.k===key?QCACHE.link:null;
-  if(!link){try{link=await uploadQuote(pdf);QCACHE.k=key;QCACHE.link=link}catch(e){console.error(e)}}
+  if(!link){try{link=await uploadQuote(pdf);QCACHE.k=key;QCACHE.link=link;logQuote(link,kind)}catch(e){console.error(e)}}
   if(!link){dlBlob(pdf,base+'.pdf');alert(ar?'تعذّر رفع الملف. تم حفظ PDF على جهازك؛ أرفقه يدويًا في واتساب.':'Could not upload the file. The PDF was saved to your device — attach it manually in WhatsApp.')}
   sendWa(link,win,kind==='wc'?'copy':'atg');
  }catch(e){console.error(e);sendWa(null,win,kind==='wc'?'copy':'atg')}
