@@ -30,7 +30,7 @@ td.d{color:var(--mut)}tr.hol td{opacity:.45}tr.tot td{background:#0f141d;font-we
 tr.wk td{background:#1a2230;color:var(--gold);font-weight:700}
 input.i{width:70px;background:var(--inp);color:#ffe9a8;border:1px solid #5a4a14;border-radius:6px;padding:4px;text-align:center;direction:ltr}
 input.t{width:54px;background:transparent;color:var(--mut);border:1px dashed var(--line);border-radius:6px;padding:3px;text-align:center;direction:ltr}
-.g{color:var(--ok)}.r{color:var(--bad)}.w{color:var(--warn)}
+.sm{padding:4px 9px;font-size:11px;margin:0 2px}.dn{background:linear-gradient(#e5645a,#b8423a);color:#fff;box-shadow:0 3px 0 #7a2620,0 6px 12px rgba(0,0,0,.35)}input:disabled{opacity:.55;cursor:not-allowed}.g{color:var(--ok)}.r{color:var(--bad)}.w{color:var(--warn)}
 .charts{display:grid;gap:12px;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;padding-bottom:6px}
 @media(max-width:1150px){.charts{position:static;max-height:none}}
 svg text{font-family:Tahoma,Arial;fill:#8b97ab;font-size:10px}.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:4px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px;vertical-align:middle}
@@ -51,7 +51,7 @@ const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR
 const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 function sess(){try{var s=JSON.parse(sessionStorage.getItem('atg_session')||'null');if(s)return s;var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now())return x}catch(e){}return null}
 const S=sess();if(!S){location.href='index.html'}
-const MGR=S&&(S.role==='admin'||S.role==='sales_manager');
+const ADM=S&&S.role==='admin';const MGR=S&&(S.role==='admin'||S.role==='sales_manager');
 const T=[["2026-12-05", "شنبه", 12, 7, 315], ["2026-12-06", "یکشنبه", 24, 14, 630], ["2026-12-07", "دوشنبه", 23, 14, 630], ["2026-12-08", "سه‌شنبه", 23, 14, 630], ["2026-12-09", "چهارشنبه", 23, 14, 630], ["2026-12-10", "پنج‌شنبه", 23, 14, 630], ["2026-12-11", "جمعه", 0, 0, 0], ["2026-12-12", "شنبه", 12, 7, 315], ["2026-12-13", "یکشنبه", 24, 14, 630], ["2026-12-14", "دوشنبه", 23, 14, 630], ["2026-12-15", "سه‌شنبه", 23, 14, 630], ["2026-12-16", "چهارشنبه", 23, 14, 630], ["2026-12-17", "پنج‌شنبه", 23, 14, 630], ["2026-12-18", "جمعه", 0, 0, 0], ["2026-12-19", "شنبه", 12, 7, 315], ["2026-12-20", "یکشنبه", 24, 14, 630], ["2026-12-21", "دوشنبه", 23, 14, 630], ["2026-12-22", "سه‌شنبه", 23, 14, 630], ["2026-12-23", "چهارشنبه", 23, 14, 630], ["2026-12-24", "پنج‌شنبه", 23, 14, 630], ["2026-12-25", "جمعه", 0, 0, 0], ["2026-12-26", "شنبه", 12, 7, 315], ["2026-12-27", "یکشنبه", 24, 14, 630], ["2026-12-28", "دوشنبه", 23, 14, 630], ["2026-12-29", "سه‌شنبه", 23, 14, 630], ["2026-12-30", "چهارشنبه", 23, 14, 630], ["2026-12-31", "پنج‌شنبه", 24, 14, 630]]; // [date,dow,visits,success,sales]
 const P=[{k:'nitel',n:'نیتل',q:22,x:1,p:1.04,c:'#5b9bd5'},{k:'fluffy',n:'Fluffy',q:2,x:0,p:5.67,c:'#d4a843'},{k:'coal',n:'ذغال COCOZAR',q:1,x:0,p:7,c:'#8d6e63'},{k:'detergent',n:'شوینده پریمیوم',q:1,x:0,p:3.717,c:'#3fb68b'}];
 let cur=S?S.username:'',curName=S?S.name:'',D={},ALL=[],tim={};
@@ -71,19 +71,29 @@ function calc(){ // returns rows with computed
   const nx=rows.slice(i+1).find(x=>!x.hol);o.next=o.cum==null?null:+Math.min(Math.max(0,TJ-cA),(nx?nx.tj:0)+o.cum).toFixed(3);
   o.st=o.s!=null&&o.v!=null&&o.s>o.v?'تعداد ویزیت را بررسی کن':o.cum==null?'ثبت روزهای قبل ناقص است':o.cum>0?'کسری تجمعی':'طبق برنامه'});
  return rows}
+function act(o){if(o.hol)return '';const d=o.date,r=D[d]||{},has=['visits','success','sales','nitel','fluffy','coal','detergent'].some(k=>r[k]!=null);
+ if(r.submitted_at)return `<span class="g">✓ ثبت شد</span>`+(ADM?` <button class="sec sm" onclick="unl('${d}')">اصلاح</button><button class="sm dn" onclick="del('${d}')">پاک</button>`:' 🔒');
+ return `<button class="sm" onclick="sub('${d}')">ثبت</button>`+(ADM&&has?`<button class="sm dn" onclick="del('${d}')">پاک</button>`:'')}
+async function sub(d){const r=D[d]||{};if(r.visits==null||r.success==null||r.sales==null){alert('مراجعه، ویزیت موفق و فروش را وارد کنید (روز بدون فروش = ۰)');return}
+ if(+r.success>+r.visits){alert('ویزیت موفق نمی‌تواند بیشتر از مراجعه باشد');return}
+ if(!confirm('ثبت نهایی روز '+d+'؟ بعد از ثبت فقط ادمین می‌تواند اصلاح یا پاک کند.'))return;
+ clearTimeout(tim[d]);r.submitted_at=new Date().toISOString();r.submitted_by=S.username;render();await save(d)}
+async function unl(d){if(!ADM||!confirm('این روز برای اصلاح باز شود؟'))return;clearTimeout(tim[d]);D[d].submitted_at=null;D[d].submitted_by=null;render();await save(d)}
+async function del(d){if(!ADM||!confirm('اطلاعات روز '+d+' برای '+curName+' پاک شود؟ این کار قابل بازگشت نیست.'))return;clearTimeout(tim[d]);
+ try{const x=await fetch(`${SB}/rest/v1/atg_sales_days?visitor=eq.${encodeURIComponent(cur)}&day=eq.${d}`,{method:'DELETE',headers:H});if(!x.ok)throw 0;delete D[d];st('✓ پاک شد','var(--ok)');render()}catch(e){st('پاک نشد! اتصال را بررسی کنید','var(--bad)')}}
 function sum(rows,k){return rows.reduce((a,o)=>a+(o[k]||0),0)}
 function render(){const rows=calc();const tb=$('tb');
- const hd=['تاریخ','روز','مراجعه\nهدف','مراجعه\nواقعی','مراجعه\nکسری','ویزیت موفق\nهدف','ویزیت موفق\nواقعی','ویزیت موفق\nکسری','فروش\nهدف','فروش\nواقعی','فروش\nکسری','نرخ\nموفقیت','میانگین\nفاکتور','تحقق\nفروش','کسری تجمعی\nفروش','هدف روز بعد\nبا جبران','وضعیت'];
+ const hd=['تاریخ','روز','ثبت نهایی','مراجعه\nهدف','مراجعه\nواقعی','مراجعه\nکسری','ویزیت موفق\nهدف','ویزیت موفق\nواقعی','ویزیت موفق\nکسری','فروش\nهدف','فروش\nواقعی','فروش\nکسری','نرخ\nموفقیت','میانگین\nفاکتور','تحقق\nفروش','کسری تجمعی\nفروش','هدف روز بعد\nبا جبران','وضعیت'];
  P.forEach(p=>hd.push(p.n+'\nهدف',p.n+'\nواقعی',p.n+'\nکسری'));
  let h='<tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
- const inp=(d,k,v)=>`<input class="i" type="number" step="any" data-d="${d}" data-k="${k}" value="${v==null?'':v}" onchange="ed(this)">`;
- const tin=(d,k,v)=>`<input class="t" type="number" step="any" data-d="${d}" data-k="${k}" value="${v}" title="هدف این روز را می‌توانید تغییر دهید" onchange="ed(this)">`;
+ const lk=d=>!!(D[d]&&D[d].submitted_at);const inp=(d,k,v)=>`<input class="i" type="number" step="any" data-d="${d}" data-k="${k}" value="${v==null?'':v}" ${lk(d)?'disabled':''} onchange="ed(this)">`;
+ const tin=(d,k,v)=>`<input class="t" type="number" step="any" data-d="${d}" data-k="${k}" value="${v}" ${lk(d)||!ADM?'disabled':''} title="فقط ادمین می‌تواند هدف را تغییر دهد" onchange="ed(this)">`;
  let wi=0;rows.forEach((o,i)=>{if(i===0||o.dow==='شنبه'){wi++;h+=`<tr class="wk"><td colspan="${hd.length}">هفته ${wi}</td></tr>`}
   const cls=o.hol?'hol':'';const stc=o.st==='طبق برنامه'?'g':o.st==='کسری تجمعی'||o.st.startsWith('تعداد')?'r':'w';
-  h+=`<tr class="${cls}"><td>${o.date.slice(5)}</td><td class="d">${o.dow}</td><td>${tin(o.date,'t_visits',o.tv)}</td><td>${inp(o.date,'visits',o.v)}</td><td>${f0(o.dv)}</td><td>${tin(o.date,'t_success',o.ts)}</td><td>${inp(o.date,'success',o.s)}</td><td>${f0(o.ds)}</td><td>${tin(o.date,'t_sales',o.tj)}</td><td>${inp(o.date,'sales',o.j)}</td><td>${f3(o.dj)}</td><td>${pc(o.rate)}</td><td>${f3(o.avg&&+o.avg.toFixed(2))}</td><td class="${o.ach!=null?(o.ach>=1?'g':o.ach>=.8?'w':'r'):''}">${pc(o.ach)}</td><td>${f3(o.cum)}</td><td>${f3(o.next)}</td><td class="${stc}">${o.hol?'تعطیل':o.st}</td>`;
+  h+=`<tr class="${cls}"><td>${o.date.slice(5)}</td><td class="d">${o.dow}</td><td>${act(o)}</td><td>${tin(o.date,'t_visits',o.tv)}</td><td>${inp(o.date,'visits',o.v)}</td><td>${f0(o.dv)}</td><td>${tin(o.date,'t_success',o.ts)}</td><td>${inp(o.date,'success',o.s)}</td><td>${f0(o.ds)}</td><td>${tin(o.date,'t_sales',o.tj)}</td><td>${inp(o.date,'sales',o.j)}</td><td>${f3(o.dj)}</td><td>${pc(o.rate)}</td><td>${f3(o.avg&&+o.avg.toFixed(2))}</td><td class="${o.ach!=null?(o.ach>=1?'g':o.ach>=.8?'w':'r'):''}">${pc(o.ach)}</td><td>${f3(o.cum)}</td><td>${f3(o.next)}</td><td class="${stc}">${o.hol?'تعطیل':o.st}</td>`;
   P.forEach(p=>{const d=o['t'+p.k]-(o[p.k]||0);h+=`<td>${f0(o['t'+p.k])}</td><td>${inp(o.date,p.k,o[p.k])}</td><td>${o[p.k]==null?'':f0(Math.max(0,o['t'+p.k]-o[p.k]))}</td>`});h+='</tr>'});
  const rec=rows.filter(o=>o.j!=null);
- h+=`<tr class="tot"><td colspan="2">جمع ماه</td><td>${f0(sum(rows,'tv'))}</td><td>${f0(sum(rec,'v'))}</td><td>${f0(Math.max(0,sum(rec,'tv')-sum(rec,'v')))}</td><td>${f0(sum(rows,'ts'))}</td><td>${f0(sum(rec,'s'))}</td><td>${f0(Math.max(0,sum(rows,'ts')-sum(rec,'s')))}</td><td>${f3(sum(rows,'tj'))}</td><td>${f3(sum(rec,'j'))}</td><td>${f3(Math.max(0,sum(rows,'tj')-sum(rec,'j')))}</td><td>${pc(sum(rec,'v')?sum(rec,'s')/sum(rec,'v'):null)}</td><td>${f3(sum(rec,'s')?+(sum(rec,'j')/sum(rec,'s')).toFixed(2):null)}</td><td>${pc(sum(rows,'tj')?sum(rec,'j')/sum(rows,'tj'):null)}</td><td colspan="2"></td><td></td>`;
+ h+=`<tr class="tot"><td colspan="3">جمع ماه</td><td>${f0(sum(rows,'tv'))}</td><td>${f0(sum(rec,'v'))}</td><td>${f0(Math.max(0,sum(rec,'tv')-sum(rec,'v')))}</td><td>${f0(sum(rows,'ts'))}</td><td>${f0(sum(rec,'s'))}</td><td>${f0(Math.max(0,sum(rows,'ts')-sum(rec,'s')))}</td><td>${f3(sum(rows,'tj'))}</td><td>${f3(sum(rec,'j'))}</td><td>${f3(Math.max(0,sum(rows,'tj')-sum(rec,'j')))}</td><td>${pc(sum(rec,'v')?sum(rec,'s')/sum(rec,'v'):null)}</td><td>${f3(sum(rec,'s')?+(sum(rec,'j')/sum(rec,'s')).toFixed(2):null)}</td><td>${pc(sum(rows,'tj')?sum(rec,'j')/sum(rows,'tj'):null)}</td><td colspan="2"></td><td></td>`;
  P.forEach(p=>{h+=`<td>${f0(sum(rows,'t'+p.k))}</td><td>${f0(sum(rec,p.k))}</td><td></td>`});h+='</tr>';
  const sc=tb.parentNode.scrollTop,sl=tb.parentNode.scrollLeft;tb.innerHTML=h;tb.parentNode.scrollTop=sc;tb.parentNode.scrollLeft=sl;
  kpis(rows);charts(rows)}
@@ -152,16 +162,16 @@ async function load(){st('در حال بارگذاری...');try{
  const r=await fetch(`${SB}/rest/v1/atg_sales_days?visitor=eq.${encodeURIComponent(cur)}&select=*`,{headers:H});if(!r.ok)throw 0;const a=await r.json();D={};a.forEach(x=>D[x.day]=x);
  if(MGR){const r2=await fetch(`${SB}/rest/v1/atg_sales_days?select=visitor,visitor_name,visits,success,sales`,{headers:H});ALL=r2.ok?await r2.json():[]}
  st('✓ همگام',  'var(--ok)')}catch(e){st('خطا در اتصال','var(--bad)')}render()}
-function ed(el){const d=el.dataset.d,k=el.dataset.k;D[d]=D[d]||{visitor:cur,day:d};D[d][k]=el.value===''?null:+el.value;D[d]._dirty=1;setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.d?[a.dataset.d,a.dataset.k]:null;render();if(k){const n=document.querySelector(`input[data-d="${k[0]}"][data-k="${k[1]}"]`);if(n){n.focus();try{n.select()}catch(e){}}}},0);clearTimeout(tim[d]);st('در حال ذخیره...');tim[d]=setTimeout(()=>save(d),600)}
+function ed(el){const d=el.dataset.d,k=el.dataset.k;if(D[d]&&D[d].submitted_at){render();return}if(k.startsWith('t_')&&!ADM){render();return}D[d]=D[d]||{visitor:cur,day:d};D[d][k]=el.value===''?null:+el.value;D[d]._dirty=1;setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.d?[a.dataset.d,a.dataset.k]:null;render();if(k){const n=document.querySelector(`input[data-d="${k[0]}"][data-k="${k[1]}"]`);if(n){n.focus();try{n.select()}catch(e){}}}},0);clearTimeout(tim[d]);st('در حال ذخیره...');tim[d]=setTimeout(()=>save(d),600)}
 async function save(d){const r=D[d],b={visitor:cur,visitor_name:curName,day:d,updated_at:new Date().toISOString(),updated_by:S.username};
- ['visits','success','sales','nitel','fluffy','coal','detergent','t_visits','t_success','t_sales'].forEach(k=>{b[k]=r[k]==null?null:+r[k]});
+ ['visits','success','sales','nitel','fluffy','coal','detergent','t_visits','t_success','t_sales'].forEach(k=>{b[k]=r[k]==null?null:+r[k]});b.submitted_at=r.submitted_at||null;b.submitted_by=r.submitted_by||null;
  // sync target overrides only when they differ from template
  const t=days.find(x=>x.date===d);if(b.t_visits===t.v)b.t_visits=null;if(b.t_success===t.s)b.t_success=null;if(b.t_sales===t.j)b.t_sales=null;
  try{const x=await fetch(`${SB}/rest/v1/atg_sales_days?on_conflict=visitor,day`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(b)});if(!x.ok)throw 0;st('✓ ذخیره شد','var(--ok)')}catch(e){st('ذخیره نشد! اتصال را بررسی کنید','var(--bad)')}}
 // ---- excel
 $('fx').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});const ws=wb.Sheets['ثبت روزانه']||wb.Sheets[wb.SheetNames[1]];
  const g=a=>{const c=ws[a];return c&&c.v!==''&&c.v!=null&&!isNaN(+c.v)?+c.v:null};let n=0;const ds=[];
- for(let r=8;r<=37;r++){const c=ws['B'+r];if(!c||!(c.v instanceof Date))continue;const dt=new Date(c.v.getTime()+12*36e5),d=dt.toISOString().slice(0,10);if(!days.find(x=>x.date===d))continue;
+ for(let r=8;r<=37;r++){const c=ws['B'+r];if(!c||!(c.v instanceof Date))continue;const dt=new Date(c.v.getTime()+12*36e5),d=dt.toISOString().slice(0,10);if(!days.find(x=>x.date===d)||(D[d]&&D[d].submitted_at&&!ADM))continue;
   const o={visits:g('E'+r),success:g('H'+r),sales:g('K'+r),nitel:g('T'+r),fluffy:g('W'+r),coal:g('Z'+r),detergent:g('AC'+r)};
   if(Object.values(o).every(v=>v==null))continue;D[d]=Object.assign(D[d]||{visitor:cur,day:d},o);ds.push(d);n++}
  render();for(const d of ds)await save(d);alert(n+' روز از اکسل وارد شد.')}catch(err){alert('خواندن فایل اکسل ممکن نشد')}e.target.value=''};
