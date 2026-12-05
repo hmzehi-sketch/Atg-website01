@@ -693,6 +693,8 @@
       .contact-inner { grid-template-columns: 1fr; }
       .nav-links { display: none; }
     }
+      .role-sel{margin-top:6px;background:rgba(255,255,255,.05);color:var(--gold);border:1px solid rgba(200,150,10,.35);border-radius:6px;padding:4px 6px;font-size:11px;max-width:210px}
+    .role-sel option{background:#0b1220;color:#e8e0c8}
   </style>
 </head>
 <body id="body">
@@ -798,7 +800,10 @@
         </div>
         <div class="add-form-field">
           <label>Role</label>
-          <select id="nu-role">
+          <select id="nu-role" onchange="applyRoleDefaults(this.value)">
+            <option value="sales_manager">Sales Manager — مدیر فروش</option>
+            <option value="field_visitor">Field Visitor — ویزیتور حضوری</option>
+            <option value="phone_visitor">Phone Visitor — ویزیتور تلفنی</option>
             <option value="agent">Field Agent</option>
             <option value="supervisor">Supervisor</option>
             <option value="admin">Admin</option>
@@ -1410,8 +1415,23 @@
     { key:'route', icon:'🗺️', name:'Route Optimizer', desc:'برنامه‌ریزی مسیر<br>توزیع و تحویل', href:'atg_route_optimizer.html', label:'🗺️ Route' },
     { key:'price', icon:'📊', name:'Price Research', desc:'تحقیقات قیمت بازار<br>و بررسی رقبا', href:'atg_price_research.html', label:'📊 Price' }
   ];
+  const ROLES = {
+    admin:         { label:'Administrator',  fa:'مدیر سیستم',   apps:['field','phone','carwash','route','price'] },
+    sales_manager: { label:'Sales Manager',  fa:'مدیر فروش',    apps:['field','phone','carwash','route','price'] },
+    field_visitor: { label:'Field Visitor',  fa:'ویزیتور حضوری', apps:['field','carwash'] },
+    phone_visitor: { label:'Phone Visitor',  fa:'ویزیتور تلفنی', apps:['phone'] },
+    supervisor:    { label:'Supervisor',     fa:'سرپرست',       apps:['field','route'] },
+    agent:         { label:'Field Agent',    fa:'کارشناس میدانی', apps:['field','route'] }
+  };
+  function roleLabel(r) { const x = ROLES[r]; return x ? x.label + ' · ' + x.fa : r; }
+  function roleDefaultApps(r) { return (ROLES[r] || ROLES.agent).apps.slice(); }
+  function applyRoleDefaults(role) {
+    const a = roleDefaultApps(role);
+    ['field','phone','carwash','route','price'].forEach(k => { const e = document.getElementById('nu-app-' + k); if (e) e.checked = a.includes(k); });
+  }
   function userApps(u) {
     if (Array.isArray(u.apps)) return u.apps;
+    if (u.role === 'sales_manager' || u.role === 'field_visitor' || u.role === 'phone_visitor') return roleDefaultApps(u.role);
     return ['field', 'route'].concat(u.rd_access ? ['price'] : []);
   }
   function openAppMenu(user) {
@@ -1420,7 +1440,7 @@
     const initial = (user.name || user.username || 'U')[0].toUpperCase();
     document.getElementById('am-avatar').textContent = initial;
     document.getElementById('am-name').textContent = user.name || user.username;
-    document.getElementById('am-role').textContent = user.role === 'admin' ? 'Administrator' : user.role === 'supervisor' ? 'Supervisor' : 'Field Agent';
+    document.getElementById('am-role').textContent = (ROLES[user.role] ? ROLES[user.role].label : 'Field Agent');
 
     // ساخت کارت‌ها بر اساس نقش
     const cards = document.getElementById('am-cards');
@@ -1622,7 +1642,8 @@
         <div class="user-card">
           <div class="user-card-info">
             <div class="u-name">${u.name}</div>
-            <div class="u-role">${u.role}</div>
+            <div class="u-role">${roleLabel(u.role)}</div>
+            ${u.username !== 'admin' ? `<select class="role-sel" onchange="changeRole('${u.id}',this.value)" title="Change role">${Object.keys(ROLES).filter(r=>r!=='admin' || u.role==='admin').map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${ROLES[r].label} · ${ROLES[r].fa}</option>`).join('')}</select>` : ''}
             <div class="u-un">@${u.username}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
@@ -1645,6 +1666,24 @@
     } catch(e) {
       grid.innerHTML = '<p style="color:#e05a5a;font-size:13px">Error loading users.</p>';
     }
+  }
+
+  async function changeRole(id, role) {
+    if (!(window.ATG_ADMIN_OK || (JSON.parse(sessionStorage.getItem('atg_session')||'{}').role === 'admin'))) { alert('Admin only.'); renderUsers(); return; }
+    const u = (window._usersCache || []).find(x => String(x.id) === String(id));
+    if (!u) return;
+    const apply = confirm('Apply the default apps for "' + ROLES[role].label + '" too?\nOK = change role and apps\nCancel = change role only');
+    const body = { role };
+    if (apply) { body.apps = roleDefaultApps(role); body.rd_access = body.apps.includes('price'); }
+    try {
+      const r = await fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + id, {
+        method: 'PATCH',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) throw new Error(r.status);
+      renderUsers();
+    } catch(e) { alert('Could not change role: ' + e.message); renderUsers(); }
   }
 
   function toggleAcc(id) {
@@ -1716,7 +1755,7 @@
         document.getElementById('nu-name').value = '';
         document.getElementById('nu-user').value = '';
         document.getElementById('nu-pass').value = '';
-        ['field','route'].forEach(k => document.getElementById('nu-app-' + k).checked = true); ['phone','carwash','price'].forEach(k => document.getElementById('nu-app-' + k).checked = false);
+        applyRoleDefaults(document.getElementById('nu-role').value);
         msg.textContent = `Member "${name}" added successfully.`;
         msg.className = 'add-user-msg ok';
         renderUsers();
