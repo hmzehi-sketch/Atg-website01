@@ -34,7 +34,7 @@ input.t{width:54px;background:transparent;color:var(--mut);border:1px dashed var
 .charts{display:grid;gap:12px;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;padding-bottom:6px}
 @media(max-width:1150px){.charts{position:static;max-height:none}}
 svg text{font-family:Tahoma,Arial;fill:#8b97ab;font-size:10px}.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:4px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px;vertical-align:middle}
-.note{color:var(--mut);font-size:11px;margin:8px 2px}
+.lay>*,.charts>*{min-width:0;max-width:100%}.note{color:var(--mut);font-size:11px;margin:8px 2px}
 </style></head><body>
 <header><a class="back" href="index.html">→ بازگشت</a><h1>📈 بررسی فروش ویزیتور | دسامبر ۲۰۲۶</h1>
 <span id="st"></span><select id="vis" style="display:none"></select>
@@ -93,43 +93,59 @@ function kpis(rows){const rec=rows.filter(o=>o.j!=null),TJ=sum(rows,'tj'),A=sum(
  ['نرخ موفقیت',pc(sum(rec,'v')?sum(rec,'s')/sum(rec,'v'):null)||'—',f0(sum(rec,'s'))+' از '+f0(sum(rec,'v'))+' مراجعه',sum(rec,'v')?sum(rec,'s')/sum(rec,'v'):0],['میانگین فاکتور',sum(rec,'s')?f3(+(A/sum(rec,'s')).toFixed(2))+' ر.ع':'—','بسته پیشنهادی ≈ '+f3(+(22*1.04+1.04+2*5.67+7+3.717).toFixed(2))+' ر.ع',0]];
  $('kpis').innerHTML=k.map(x=>`<div class="kpi"><small>${x[0]}</small><b>${x[1]}</b><small>${x[2]}</small><div class="bar"><i style="width:${Math.min(100,Math.round((x[3]||0)*100))}%"></i></div></div>`).join('')}
 // ---- charts
-const W=520;
+let W=520,selP='nitel';const DW={'شنبه':'ش','یکشنبه':'ی','دوشنبه':'د','سه‌شنبه':'س','چهارشنبه':'چ','پنج‌شنبه':'پ','جمعه':'ج'};
 function ax(max,h,pad){const st=nice(max/4);let s='';for(let v=0;v<=max+1e-9;v+=st){const y=h-pad-(v/max)*(h-pad*2);s+=`<line x1="40" x2="${W-8}" y1="${y}" y2="${y}" stroke="#2a3447" stroke-width=".6"/><text x="36" y="${y+3}" text-anchor="end">${f0(v)}</text>`}return s}
 function nice(x){if(x<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<=1?1:f<=2?2:f<=5?5:10)*e}
-function lab(rows,h,i,n){const bw=(W-52)/n;return i%2===0?`<text x="${46+bw*i+bw/2}" y="${h-4}" text-anchor="middle">${rows[i].date.slice(8)}</text>`:''}
+function lab(rows,h,i,n){const bw=(W-52)/n,x=46+bw*i+bw/2,r=rows[i];return `<text x="${x}" y="${h-13}" text-anchor="middle" style="fill:#e8ecf2">${r.date.slice(8)}</text><text x="${x}" y="${h-3}" text-anchor="middle">${DW[r.dow]||''}</text>`}
+function sc(n){W=Math.max(520,n*44+56)}
+function scr(svg){const w=W;W=520;return `<div style="overflow-x:auto;padding-bottom:4px;direction:ltr"><div style="width:${w}px">${svg}</div></div>`}
 function card(t,svg,lg){return `<div class="card"><h3>${t}</h3>${svg}<div class="lg">${lg||''}</div></div>`}
 const L=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
-function barsGrouped(rows,ka,kb,h,ca,cb){const n=rows.length,mx=Math.max(1,...rows.map(o=>Math.max(o[ka]||0,o[kb]||0)))*1.1,pad=16,bw=(W-52)/n;let s=ax(mx,h,pad);
- rows.forEach((o,i)=>{const x=46+bw*i;const hh=v=>(v||0)/mx*(h-pad*2);s+=`<rect x="${x+1}" width="${bw/2-1}" y="${h-pad-hh(o[ka])}" height="${hh(o[ka])}" fill="${ca}" opacity=".55" rx="2"/>`;if(o[kb]!=null)s+=`<rect x="${x+bw/2}" width="${bw/2-1}" y="${h-pad-hh(o[kb])}" height="${hh(o[kb])}" fill="${cb}" rx="2"><title>${o.date}: ${o[kb]}</title></rect>`;s+=lab(rows,h,i,n)});
+function barsGrouped(rows,ka,kb,h,ca,cb){const n=rows.length,mx=Math.max(1,...rows.map(o=>Math.max(o[ka]||0,o[kb]||0)))*1.15,pad=28,bw=(W-52)/n;let s=ax(mx,h,pad);
+ rows.forEach((o,i)=>{const x=46+bw*i;const hh=v=>(v||0)/mx*(h-pad*2);s+=`<rect x="${x+1}" width="${bw/2-1}" y="${h-pad-hh(o[ka])}" height="${hh(o[ka])}" fill="${ca}" opacity=".55" rx="2"/>${o[ka]?`<text x="${x+bw/4}" y="${h-pad-hh(o[ka])-3}" text-anchor="middle" style="font-size:9px">${f1(o[ka])}</text>`:''}`;if(o[kb]!=null)s+=`<text x="${x+bw*.75}" y="${h-pad-hh(o[kb])-3}" text-anchor="middle" style="font-size:9px;fill:#ffe9a8">${f1(o[kb])}</text>`+`<rect x="${x+bw/2}" width="${bw/2-1}" y="${h-pad-hh(o[kb])}" height="${hh(o[kb])}" fill="${cb}" rx="2"><title>${o.date}: ${o[kb]}</title></rect>`;s+=lab(rows,h,i,n)});
  return `<svg viewBox="0 0 ${W} ${h}" width="100%">${s}</svg>`}
 function line(rows,series,h,ymax){const n=rows.length,pad=16,bw=(W-52)/n;const mx=ymax||Math.max(1,...series.flatMap(s=>rows.map(o=>o[s.k]||0)))*1.1;let s=ax(mx,h,pad);
  series.forEach(se=>{let d='',pts=[];rows.forEach((o,i)=>{if(o[se.k]==null)return;const x=46+bw*i+bw/2,y=h-pad-(o[se.k]/mx)*(h-pad*2);pts.push([x,y]);d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)});
   s+=`<path d="${d}" fill="none" stroke="${se.c}" stroke-width="2" ${se.dash?'stroke-dasharray="5 4"':''}/>`;if(!se.dash)pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${se.c}"/>`)});
  rows.forEach((o,i)=>s+=lab(rows,h,i,n));return `<svg viewBox="0 0 ${W} ${h}" width="100%">${s}</svg>`}
 function charts(rows){const w=rows.filter(o=>!o.hol);const c=[];
- c.push(card('فروش روزانه: هدف و واقعی (ر.ع)',barsGrouped(rows,'tj','j',190,'#8b97ab','#d4a843'),L('#8b97ab','هدف')+L('#d4a843','واقعی')));
+ sc(rows.length);c.push(card('فروش روزانه: هدف و واقعی (ر.ع) ← برای دیدن همه روزها اسکرول کنید',scr(barsGrouped(rows,'tj','j',230,'#8b97ab','#d4a843')),L('#8b97ab','هدف')+L('#d4a843','واقعی')));
  const cu=w.map(o=>({date:o.date,t:o.cumT||0,a:o.cumA}));let ct=0;const cr=rows.map(o=>{if(!o.hol)ct+=o.tj;return{date:o.date,t:ct,a:o.cumA!=null&&!o.hol?o.cumA:(o.hol&&rows.find(x=>x.date<o.date&&false)?null:undefined)}});
  let ca=0,cc=[];rows.forEach(o=>{if(!o.hol&&o.j!=null)ca+=o.j;const had=!o.hol&&o.j!=null;cc.push({date:o.date,t:(ct=0,0),a:had?ca:(o.hol&&cc.length&&cc[cc.length-1].a!=null?ca:null)})});
  ct=0;cc.forEach((x,i)=>{if(!rows[i].hol)ct+=rows[i].tj;x.t=ct});
- c.push(card('فروش تجمعی نسبت به هدف تجمعی',line(cc,[{k:'t',c:'#8b97ab',dash:1},{k:'a',c:'#d4a843'}],190),L('#8b97ab','هدف تجمعی')+L('#d4a843','واقعی تجمعی')));
+ c.push(card('فروش تجمعی نسبت به هدف تجمعی',(sc(rows.length),scr(line(cc.map((x,i)=>({...x,dow:rows[i].dow})),[{k:'t',c:'#8b97ab',dash:1},{k:'a',c:'#d4a843'}],210))),L('#8b97ab','هدف تجمعی')+L('#d4a843','واقعی تجمعی')));
  // weekly
  const wk=[];let cw=null;rows.forEach(o=>{if(!cw||o.dow==='شنبه'){cw={n:'هفته '+(wk.length+1),t:0,a:0,r:0};wk.push(cw)}cw.t+=o.tj;if(o.j!=null){cw.a+=o.j;cw.r++}});
  const mxw=Math.max(1,...wk.map(x=>Math.max(x.t,x.a)))*1.1,bw2=(W-52)/wk.length;let sw=ax(mxw,170,16);
  wk.forEach((x,i)=>{const X=46+bw2*i,hh=v=>v/mxw*138;sw+=`<rect x="${X+bw2*.12}" width="${bw2*.36}" y="${154-hh(x.t)}" height="${hh(x.t)}" fill="#8b97ab" opacity=".55" rx="3"/><rect x="${X+bw2*.5}" width="${bw2*.36}" y="${154-hh(x.a)}" height="${hh(x.a)}" fill="#d4a843" rx="3"/><text x="${X+bw2/2}" y="166" text-anchor="middle">${x.n}</text><text x="${X+bw2*.68}" y="${150-hh(x.a)}" text-anchor="middle" style="fill:#e8ecf2">${x.r?f0(x.a):''}</text>`});
  c.push(card('فروش هفتگی (هدف / واقعی)',`<svg viewBox="0 0 ${W} 170" width="100%">${sw}</svg>`,L('#8b97ab','هدف هفته')+L('#d4a843','واقعی')));
- c.push(card('مراجعه و ویزیت موفق (واقعی)',barsGrouped(rows,'v','s',170,'#5b9bd5','#3fb68b'),L('#5b9bd5','مراجعه')+L('#3fb68b','ویزیت موفق')));
- const r2=rows.map(o=>({date:o.date,rate:o.rate!=null?o.rate*100:null,avg:o.avg}));
- c.push(card('نرخ موفقیت (٪)',line(r2,[{k:'rate',c:'#3fb68b'}],150,100),L('#3fb68b','موفق ÷ مراجعه')));
- c.push(card('میانگین مبلغ فاکتور (ر.ع)',line(r2,[{k:'avg',c:'#e0a23a'}],150),L('#e0a23a','فروش ÷ ویزیت موفق')));
- // products
- const rec=rows.filter(o=>o.j!=null);let sp='';P.forEach((p,i)=>{const t=sum(rec,'t'+p.k),a=sum(rec,p.k),r=t?a/t:0,y=14+i*38;sp+=`<text x="${W-8}" y="${y+2}" text-anchor="end" style="fill:#e8ecf2;font-size:11px">${p.n}</text><rect x="8" y="${y+8}" width="${W-16}" height="12" rx="6" fill="#0006"/><rect x="${8+(W-16)*(1-Math.min(1,r))}" y="${y+8}" width="${(W-16)*Math.min(1,r)}" height="12" rx="6" fill="${p.c}"/><text x="10" y="${y+2}" style="fill:#e8ecf2;font-size:11px">${pc(r)} (${f0(a)} از ${f0(t)})</text>`});
- c.push(card('تحقق هدف محصولات (روزهای ثبت‌شده)',`<svg viewBox="0 0 ${W} 160" width="100%">${sp}</svg>`));
+ c.push(card('مراجعه و ویزیت موفق (واقعی)',(sc(rows.length),scr(barsGrouped(rows,'v','s',200,'#5b9bd5','#3fb68b'))),L('#5b9bd5','مراجعه')+L('#3fb68b','ویزیت موفق')));
+ const r2=rows.map(o=>({dow:o.dow,date:o.date,rate:o.rate!=null?o.rate*100:null,avg:o.avg}));
+ c.push(card('نرخ موفقیت (٪)',(sc(rows.length),scr(line(r2,[{k:'rate',c:'#3fb68b'}],180,100))),L('#3fb68b','موفق ÷ مراجعه')));
+ c.push(card('میانگین مبلغ فاکتور (ر.ع)',(sc(rows.length),scr(line(r2,[{k:'avg',c:'#e0a23a'}],180))),L('#e0a23a','فروش ÷ ویزیت موفق')));
+ c.push(prodCard(rows));
  if(MGR&&ALL.length>1)c.push(card('مقایسهٔ ویزیتورها (فروش ثبت‌شده، ر.ع)','<div id="cmp"></div>'));
  $('ch').innerHTML=c.join('');if(MGR&&ALL.length>1)cmp()}
 function cmp(){const by={};ALL.forEach(r=>{const k=r.visitor;by[k]=by[k]||{n:r.visitor_name||k,j:0,s:0,v:0};by[k].j+=+r.sales||0;by[k].s+=+r.success||0;by[k].v+=+r.visits||0});
  const a=Object.values(by).sort((x,y)=>y.j-x.j);if(!a.length){$('cmp').innerHTML='<div class="note">هنوز دیتایی ثبت نشده</div>';return}const mx=Math.max(1,...a.map(x=>x.j));let s='';
  a.forEach((x,i)=>{const y=8+i*34,w=(W-130)*x.j/mx;s+=`<text x="${W-8}" y="${y+12}" text-anchor="end" style="fill:#e8ecf2;font-size:11px">${x.n}</text><rect x="8" y="${y}" width="${W-130}" height="14" rx="7" fill="#0006"/><rect x="${8+(W-130)-w}" y="${y}" width="${w}" height="14" rx="7" fill="#d4a843"/><text x="12" y="${y+28}" style="font-size:10px">${f0(x.j)} ر.ع | موفق ${f0(x.s)}/${f0(x.v)} (${pc(x.v?x.s/x.v:null)})</text>`});
  $('cmp').innerHTML=`<svg viewBox="0 0 ${W} ${a.length*34+10}" width="100%">${s}</svg>`}
+
+function wks(rows){const w=[];let c=null;rows.forEach(o=>{if(!c||o.dow==='شنبه'){c={n:'هفته '+(w.length+1),rows:[]};w.push(c)}c.rows.push(o)});return w}
+function selp(k){selP=k;charts(calc())}
+function prodCard(rows){const p=P.find(x=>x.k===selP),tk='t'+p.k,u=p.k==='nitel'?'بسته':'کارتن';
+ const rec=rows.filter(o=>o[p.k]!=null),T=sum(rows,tk),A=sum(rec,p.k),Tr=sum(rec,tk),gap=Math.max(0,Tr-A),left=Math.max(0,T-A);
+ let h=`<div class="card" id="prodc"><h3>اهداف و عملکرد محصول</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">`+P.map(x=>`<button class="${x.k===selP?'':'sec'}" onclick="selp('${x.k}')">${x.n}</button>`).join('')+'</div>';
+ const kp=(a,b,c)=>`<div class="kpi" style="padding:8px 10px"><small>${a}</small><b style="font-size:16px">${b}</b><small>${c||''}</small></div>`;
+ h+=`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(105px,1fr));margin-bottom:10px">`+kp('هدف ماه',f0(T)+' '+u)+kp('فروش واقعی',f0(A)+' '+u,'ارزش ≈ '+f3(+(A*p.p).toFixed(2))+' ر.ع')+kp('فاصله تا هدف ماه',f0(left)+' '+u,pc(T?A/T:null)+' تحقق')+kp('کسری روزهای ثبت‌شده',f0(gap)+' '+u,pc(Tr?A/Tr:null)+' تحقق')+'</div>';
+ h+='<table style="min-width:0;margin-bottom:10px"><tr><th>هفته</th><th>هدف</th><th>واقعی</th><th>فاصله تا هدف</th><th>تحقق</th></tr>';
+ wks(rows).forEach(w=>{const t=sum(w.rows,tk),r=w.rows.filter(o=>o[p.k]!=null),a=sum(r,p.k);h+=`<tr><td>${w.n}</td><td>${f0(t)}</td><td>${r.length?f0(a):'—'}</td><td>${r.length?f0(Math.max(0,t-a)):'—'}</td><td>${r.length&&t?pc(a/t):'—'}</td></tr>`});
+ h+=`<tr class="tot"><td>ماه</td><td>${f0(T)}</td><td>${f0(A)}</td><td>${f0(left)}</td><td>${pc(T?A/T:null)||'—'}</td></tr></table>`;
+ sc(rows.length);const dr=rows.map(o=>({date:o.date,dow:o.dow,t:o[tk],a:o[p.k]}));
+ h+=scr(barsGrouped(dr,'t','a',220,'#8b97ab',p.c));
+ h+=`<div class="lg">${L('#8b97ab','هدف روزانه')}${L(p.c,'واقعی')}</div>`;
+ h+='<div class="tw" style="max-height:260px;margin-top:8px"><table style="min-width:0"><tr><th>تاریخ</th><th>روز</th><th>هدف</th><th>واقعی</th><th>فاصله تا هدف</th></tr>'+rows.filter(o=>!o.hol).map(o=>`<tr><td>${o.date.slice(5)}</td><td class="d">${o.dow}</td><td>${f0(o[tk])}</td><td>${o[p.k]==null?'—':f0(o[p.k])}</td><td class="${o[p.k]==null?'':o[p.k]>=o[tk]?'g':'r'}">${o[p.k]==null?'—':f0(Math.max(0,o[tk]-o[p.k]))}</td></tr>`).join('')+'</table></div></div>';
+ return h}
 // ---- data
 function st(t,c){const e=$('st');e.textContent=t;e.style.color=c||''}
 async function load(){st('در حال بارگذاری...');try{
