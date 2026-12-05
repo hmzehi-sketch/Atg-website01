@@ -35,12 +35,13 @@ svg text{font-family:Tahoma,Arial;fill:#8b97ab;font-size:10px}.lg{display:flex;g
 .lay>*,.charts>*{min-width:0;max-width:100%}.note{color:var(--mut);font-size:11px;margin:8px 2px}
 </style></head><body>
 <header><a class="back" href="index.html">→ بازگشت</a><h1>📈 بررسی فروش ویزیتور | دسامبر ۲۰۲۶</h1>
-<span id="st"></span><select id="vis" style="display:none"></select>
+<span id="st"></span>
 <button class="sec" onclick="document.getElementById('fx').click()">⬆ ورود از اکسل</button><input id="fx" type="file" accept=".xlsx,.xls" hidden>
 <button onclick="expX()">⬇ خروجی اکسل</button></header>
 <main>
+<div id="chips" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
 <div class="kpis" id="kpis"></div>
-<div class="lay"><div class="card"><h3>ثبت روزانه (فقط خانه‌های زرد را پر کنید؛ روز بدون فروش = ۰)</h3><div class="tw" id="tbw"><table id="tb"></table></div>
+<div class="lay"><div class="card"><h3 id="th"></h3><div class="tw" id="tbw"><table id="tb"></table></div>
 <div class="note">اعداد هدف از فایل اکسل شما آمده‌اند؛ برای تغییر هدف یک روز، عدد خاکستری زیر هدف را دستی عوض کنید. مبالغ به ریال عمان با VAT. هدف محصولات = تعداد ویزیت موفق × بسته پیشنهادی (نیتل ۲۲ + ۱ اضافه، Fluffy ۲، ذغال ۱، شوینده ۱).</div></div>
 </div><div class="charts" id="ch"></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -58,7 +59,7 @@ const f0=v=>v==null?'':Math.round(v).toLocaleString('en'),f1=v=>v==null?'':(+v).
 const days=T.map(t=>({date:t[0],dow:t[1],v:t[2],s:t[3],j:t[4]}));
 function calc(){ // returns rows with computed
  const rows=days.map(d=>{const r=D[d.date]||{};const o={date:d.date,dow:d.dow,hol:d.s===0&&d.v===0&&d.j===0};
-  o.tv=r.t_visits!=null?+r.t_visits:d.v;o.ts=r.t_success!=null?+r.t_success:d.s;o.tj=r.t_sales!=null?+r.t_sales:d.j;
+  const m=AGG?Math.max(1,VIS.length):1;o.tv=r.t_visits!=null?+r.t_visits:d.v*m;o.ts=r.t_success!=null?+r.t_success:d.s*m;o.tj=r.t_sales!=null?+r.t_sales:d.j*m;
   o.v=num(r.visits);o.s=num(r.success);o.j=num(r.sales);
   P.forEach(p=>{o['t'+p.k]=o.ts?o.ts*p.q+(p.x||0):0;o[p.k]=num(r[p.k])});
   o.dv=o.v==null?null:Math.max(0,o.tv-o.v);o.ds=o.s==null?null:Math.max(0,o.ts-o.s);o.dj=o.j==null?null:Math.max(0,+(o.tj-o.j).toFixed(3));
@@ -69,7 +70,7 @@ function calc(){ // returns rows with computed
   const nx=rows.slice(i+1).find(x=>!x.hol);o.next=o.cum==null?null:+Math.min(Math.max(0,TJ-cA),(nx?nx.tj:0)+o.cum).toFixed(3);
   o.st=o.s!=null&&o.v!=null&&o.s>o.v?'تعداد ویزیت را بررسی کن':o.cum==null?'ثبت روزهای قبل ناقص است':o.cum>0?'کسری تجمعی':'طبق برنامه'});
  return rows}
-function act(o){if(o.hol)return '';const d=o.date,r=D[d]||{},has=['visits','success','sales','nitel','fluffy','coal','detergent'].some(k=>r[k]!=null);
+function act(o){if(o.hol||AGG)return '';const d=o.date,r=D[d]||{},has=['visits','success','sales','nitel','fluffy','coal','detergent'].some(k=>r[k]!=null);
  if(r.submitted_at)return `<span class="g">✓ ثبت شد</span>`+(ADM?` <button class="sec sm" onclick="unl('${d}')">اصلاح</button><button class="sm dn" onclick="del('${d}')">پاک</button>`:' 🔒');
  return `<button class="sm" onclick="sub('${d}')">ثبت</button>`+(ADM&&has?`<button class="sm dn" onclick="del('${d}')">پاک</button>`:'')}
 async function sub(d){const r=D[d]||{};if(r.visits==null||r.success==null||r.sales==null){alert('مراجعه، ویزیت موفق و فروش را وارد کنید (روز بدون فروش = ۰)');return}
@@ -80,11 +81,11 @@ async function unl(d){if(!ADM||!confirm('این روز برای اصلاح با�
 async function del(d){if(!ADM||!confirm('اطلاعات روز '+d+' برای '+curName+' پاک شود؟ این کار قابل بازگشت نیست.'))return;clearTimeout(tim[d]);
  try{const x=await fetch(`${SB}/rest/v1/atg_sales_days?visitor=eq.${encodeURIComponent(cur)}&day=eq.${d}`,{method:'DELETE',headers:H});if(!x.ok)throw 0;delete D[d];st('✓ پاک شد','var(--ok)');render()}catch(e){st('پاک نشد! اتصال را بررسی کنید','var(--bad)')}}
 function sum(rows,k){return rows.reduce((a,o)=>a+(o[k]||0),0)}
-function render(){const rows=calc();const tb=$('tb');
+function render(){const rows=calc();$('th').textContent=AGG?'📊 جدول تجمیعی همهٔ ویزیتورها (فقط‌خواندنی؛ هدف = هدف یک ویزیتور × تعداد ویزیتورها)':'ثبت روزانه — '+curName+' (فقط خانه‌های زرد را پر کنید؛ روز بدون فروش = ۰)';const tb=$('tb');
  const hd=['تاریخ','روز','ثبت نهایی','مراجعه\nهدف','مراجعه\nواقعی','مراجعه\nکسری','ویزیت موفق\nهدف','ویزیت موفق\nواقعی','ویزیت موفق\nکسری','فروش\nهدف','فروش\nواقعی','فروش\nکسری','نرخ\nموفقیت','میانگین\nفاکتور','تحقق\nفروش','کسری تجمعی\nفروش','هدف روز بعد\nبا جبران','وضعیت'];
  P.forEach(p=>hd.push(p.n+'\nهدف',p.n+'\nواقعی',p.n+'\nکسری'));
  let h='<tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
- const lk=d=>!!(D[d]&&D[d].submitted_at);const inp=(d,k,v)=>`<input class="i" type="number" step="any" data-d="${d}" data-k="${k}" value="${v==null?'':v}" ${lk(d)?'disabled':''} onchange="ed(this)">`;
+ const lk=d=>AGG||!!(D[d]&&D[d].submitted_at);const inp=(d,k,v)=>`<input class="i" type="number" step="any" data-d="${d}" data-k="${k}" value="${v==null?'':v}" ${lk(d)?'disabled':''} onchange="ed(this)">`;
  const tin=(d,k,v)=>`<input class="t" type="number" step="any" data-d="${d}" data-k="${k}" value="${v}" ${lk(d)||!ADM?'disabled':''} title="فقط ادمین می‌تواند هدف را تغییر دهد" onchange="ed(this)">`;
  let wi=0;rows.forEach((o,i)=>{if(i===0||o.dow==='شنبه'){wi++;h+=`<tr class="wk"><td colspan="${hd.length}">هفته ${wi}</td></tr>`}
   const cls=o.hol?'hol':'';const stc=o.st==='طبق برنامه'?'g':o.st==='کسری تجمعی'||o.st.startsWith('تعداد')?'r':'w';
@@ -101,7 +102,7 @@ function kpis(rows){const rec=rows.filter(o=>o.j!=null),TJ=sum(rows,'tj'),A=sum(
  ['نرخ موفقیت',pc(sum(rec,'v')?sum(rec,'s')/sum(rec,'v'):null)||'—',f0(sum(rec,'s'))+' از '+f0(sum(rec,'v'))+' مراجعه',sum(rec,'v')?sum(rec,'s')/sum(rec,'v'):0],['میانگین فاکتور',sum(rec,'s')?f3(+(A/sum(rec,'s')).toFixed(2))+' ر.ع':'—','بسته پیشنهادی ≈ '+f3(+(22*1.04+1.04+2*5.67+7+3.717).toFixed(2))+' ر.ع',0]];
  $('kpis').innerHTML=k.map(x=>`<div class="kpi"><small>${x[0]}</small><b>${x[1]}</b><small>${x[2]}</small><div class="bar"><i style="width:${Math.min(100,Math.round((x[3]||0)*100))}%"></i></div></div>`).join('')}
 // ---- charts
-let W=520,selP='nitel';const DW={'شنبه':'ش','یکشنبه':'ی','دوشنبه':'د','سه‌شنبه':'س','چهارشنبه':'چ','پنج‌شنبه':'پ','جمعه':'ج'};
+let W=520,selP='nitel',VIS=[],AGG=false;const DW={'شنبه':'ش','یکشنبه':'ی','دوشنبه':'د','سه‌شنبه':'س','چهارشنبه':'چ','پنج‌شنبه':'پ','جمعه':'ج'};
 function ax(max,h,pad){const st=nice(max/4);let s='';for(let v=0;v<=max+1e-9;v+=st){const y=h-pad-(v/max)*(h-pad*2);s+=`<line x1="40" x2="${W-8}" y1="${y}" y2="${y}" stroke="#2a3447" stroke-width=".6"/><text x="36" y="${y+3}" text-anchor="end">${f0(v)}</text>`}return s}
 function nice(x){if(x<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<=1?1:f<=2?2:f<=5?5:10)*e}
 function lab(rows,h,i,n){const bw=(W-52)/n,x=46+bw*i+bw/2,r=rows[i];return `<text x="${x}" y="${h-13}" text-anchor="middle" style="fill:#e8ecf2">${r.date.slice(8)}</text><text x="${x}" y="${h-3}" text-anchor="middle">${DW[r.dow]||''}</text>`}
@@ -132,13 +133,12 @@ function charts(rows){const w=rows.filter(o=>!o.hol);const c=[];
  c.push(card('نرخ موفقیت (٪)',(sc(rows.length),scr(line(r2,[{k:'rate',c:'#3fb68b'}],180,100))),L('#3fb68b','موفق ÷ مراجعه')));
  c.push(card('میانگین مبلغ فاکتور (ر.ع)',(sc(rows.length),scr(line(r2,[{k:'avg',c:'#e0a23a'}],180))),L('#e0a23a','فروش ÷ ویزیت موفق')));
  c.push(prodCard(rows));
- if(MGR&&ALL.length>1)c.push(card('مقایسهٔ ویزیتورها (فروش ثبت‌شده، ر.ع)','<div id="cmp"></div>').replace('class="card"','class="card wide"'));
- $('ch').innerHTML=c.join('');if(MGR&&ALL.length>1)cmp()}
-function cmp(){const by={};ALL.forEach(r=>{const k=r.visitor;by[k]=by[k]||{n:r.visitor_name||k,j:0,s:0,v:0};by[k].j+=+r.sales||0;by[k].s+=+r.success||0;by[k].v+=+r.visits||0});
- const a=Object.values(by).sort((x,y)=>y.j-x.j);if(!a.length){$('cmp').innerHTML='<div class="note">هنوز دیتایی ثبت نشده</div>';return}const mx=Math.max(1,...a.map(x=>x.j));let s='';
- a.forEach((x,i)=>{const y=8+i*34,w=(W-130)*x.j/mx;s+=`<text x="${W-8}" y="${y+12}" text-anchor="end" style="fill:#e8ecf2;font-size:11px">${x.n}</text><rect x="8" y="${y}" width="${W-130}" height="14" rx="7" fill="#0006"/><rect x="${8+(W-130)-w}" y="${y}" width="${w}" height="14" rx="7" fill="#d4a843"/><text x="12" y="${y+28}" style="font-size:10px">${f0(x.j)} ر.ع | موفق ${f0(x.s)}/${f0(x.v)} (${pc(x.v?x.s/x.v:null)})</text>`});
- $('cmp').innerHTML=`<svg viewBox="0 0 ${W} ${a.length*34+10}" width="100%">${s}</svg>`}
-
+ if(MGR)c.push(card('مقایسهٔ ویزیتورها (روی نام هر ویزیتور بزنید)','<div id="cmp"></div>').replace('class="card"','class="card wide"'));
+ $('ch').innerHTML=c.join('');if(MGR)cmp()}
+function allRows(){return AGG?ALL:ALL.filter(r=>r.visitor!==cur).concat(Object.values(D).filter(x=>x.visitor&&x.visitor!=='__all__'))}
+function cmp(){const by={};allRows().forEach(r=>{if(r.sales==null)return;const k=r.visitor,t0=days.find(x=>x.date===r.day),tg=r.t_sales!=null?+r.t_sales:(t0?t0.j:0);const o=by[k]=by[k]||{k,n:r.visitor_name||k,d:0,j:0,s:0,v:0,tg:0};o.d++;o.j+=+r.sales||0;o.s+=+r.success||0;o.v+=+r.visits||0;o.tg+=tg});
+ const a=Object.values(by).sort((x,y)=>y.j-x.j);if(!a.length){$('cmp').innerHTML='<div class="note">هنوز دیتایی ثبت نشده</div>';return}const mx=Math.max(1,...a.map(x=>x.j));
+ $('cmp').innerHTML='<table style="min-width:0"><tr><th>ویزیتور</th><th>روز ثبت‌شده</th><th>مراجعه</th><th>موفق</th><th>نرخ موفقیت</th><th>فروش (ر.ع)</th><th>هدف همان روزها</th><th>تحقق</th><th style="min-width:160px">مقایسه</th></tr>'+a.map(x=>`<tr style="cursor:pointer" onclick="setVis('${x.k}')"><td style="text-align:right"><b>${x.n}</b></td><td>${x.d}</td><td>${f0(x.v)}</td><td>${f0(x.s)}</td><td>${pc(x.v?x.s/x.v:null)}</td><td>${f3(+x.j.toFixed(2))}</td><td>${f3(+x.tg.toFixed(2))}</td><td class="${x.tg&&x.j>=x.tg?'g':x.tg&&x.j>=.8*x.tg?'w':'r'}">${pc(x.tg?x.j/x.tg:null)}</td><td><div class="bar" style="margin:0"><i style="width:${Math.round(x.j/mx*100)}%"></i></div></td></tr>`).join('')+'</table>'}
 function wks(rows){const w=[];let c=null;rows.forEach(o=>{if(!c||o.dow==='شنبه'){c={n:'هفته '+(w.length+1),rows:[]};w.push(c)}c.rows.push(o)});return w}
 function selp(k){selP=k;charts(calc())}
 function prodCard(rows){const p=P.find(x=>x.k===selP),tk='t'+p.k,u=p.k==='nitel'?'بسته':'کارتن';
@@ -156,12 +156,15 @@ function prodCard(rows){const p=P.find(x=>x.k===selP),tk='t'+p.k,u=p.k==='nitel'
  return h}
 // ---- data
 function st(t,c){const e=$('st');e.textContent=t;e.style.color=c||''}
+function aggregate(){const o={};ALL.forEach(r=>{const d=o[r.day]=o[r.day]||{day:r.day,visitor:'__all__'};['visits','success','sales','nitel','fluffy','coal','detergent'].forEach(k=>{if(r[k]!=null)d[k]=(d[k]||0)+ +r[k]})});return o}
+function chips(){const c=$('chips');c.style.display='flex';c.innerHTML=`<button class="${AGG?'':'sec'}" onclick="setVis('__all__')">📊 تجمیعی همه</button>`+VIS.map(u=>`<button class="${!AGG&&cur===u.username?'':'sec'}" onclick="setVis('${u.username}')">${u.name||u.username}</button>`).join('')}
+async function setVis(k){for(const d of Object.keys(tim)){clearTimeout(tim[d]);delete tim[d];await save(d)}cur=k;AGG=k==='__all__';const u=VIS.find(x=>x.username===k);curName=AGG?'تجمیعی':(u?u.name||u.username:k);load()}
 async function load(){st('در حال بارگذاری...');try{
- const r=await fetch(`${SB}/rest/v1/atg_sales_days?visitor=eq.${encodeURIComponent(cur)}&select=*`,{headers:H});if(!r.ok)throw 0;const a=await r.json();D={};a.forEach(x=>D[x.day]=x);
- if(MGR){const r2=await fetch(`${SB}/rest/v1/atg_sales_days?select=visitor,visitor_name,visits,success,sales`,{headers:H});ALL=r2.ok?await r2.json():[]}
- st('✓ همگام',  'var(--ok)')}catch(e){st('خطا در اتصال','var(--bad)')}render()}
-function ed(el){const d=el.dataset.d,k=el.dataset.k;if(D[d]&&D[d].submitted_at){render();return}if(k.startsWith('t_')&&!ADM){render();return}D[d]=D[d]||{visitor:cur,day:d};D[d][k]=el.value===''?null:+el.value;D[d]._dirty=1;setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.d?[a.dataset.d,a.dataset.k]:null;render();if(k){const n=document.querySelector(`input[data-d="${k[0]}"][data-k="${k[1]}"]`);if(n){n.focus();try{n.select()}catch(e){}}}},0);clearTimeout(tim[d]);st('در حال ذخیره...');tim[d]=setTimeout(()=>save(d),600)}
-async function save(d){const r=D[d],b={visitor:cur,visitor_name:curName,day:d,updated_at:new Date().toISOString(),updated_by:S.username};
+ if(MGR){const r2=await fetch(`${SB}/rest/v1/atg_sales_days?select=*`,{headers:H});ALL=r2.ok?await r2.json():[];}
+ if(AGG)D=aggregate();else{const r=await fetch(`${SB}/rest/v1/atg_sales_days?visitor=eq.${encodeURIComponent(cur)}&select=*`,{headers:H});if(!r.ok)throw 0;const a=await r.json();D={};a.forEach(x=>D[x.day]=x)}
+ st('✓ همگام','var(--ok)')}catch(e){st('خطا در اتصال','var(--bad)')}if(MGR)chips();render()}
+function ed(el){if(AGG)return;const d=el.dataset.d,k=el.dataset.k;if(D[d]&&D[d].submitted_at){render();return}if(k.startsWith('t_')&&!ADM){render();return}D[d]=D[d]||{visitor:cur,day:d};D[d][k]=el.value===''?null:+el.value;D[d]._dirty=1;setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.d?[a.dataset.d,a.dataset.k]:null;render();if(k){const n=document.querySelector(`input[data-d="${k[0]}"][data-k="${k[1]}"]`);if(n){n.focus();try{n.select()}catch(e){}}}},0);clearTimeout(tim[d]);st('در حال ذخیره...');tim[d]=setTimeout(()=>{delete tim[d];save(d)},600)}
+async function save(d){const r=D[d];if(!r)return;const b={visitor:r.visitor||cur,visitor_name:r.visitor_name||curName,day:d,updated_at:new Date().toISOString(),updated_by:S.username};
  ['visits','success','sales','nitel','fluffy','coal','detergent','t_visits','t_success','t_sales'].forEach(k=>{b[k]=r[k]==null?null:+r[k]});b.submitted_at=r.submitted_at||null;b.submitted_by=r.submitted_by||null;
  // sync target overrides only when they differ from template
  const t=days.find(x=>x.date===d);if(b.t_visits===t.v)b.t_visits=null;if(b.t_success===t.s)b.t_success=null;if(b.t_sales===t.j)b.t_sales=null;
@@ -178,8 +181,7 @@ function expX(){const rows=calc();const hd=['تاریخ','روز','مراجعه 
  rows.forEach(o=>{const r=[o.date,o.dow,o.tv,o.v,o.dv,o.ts,o.s,o.ds,o.tj,o.j,o.dj,o.rate,o.avg,o.ach,o.cum,o.next,o.st];P.forEach(p=>r.push(o['t'+p.k],o[p.k],o[p.k]==null?null:Math.max(0,o['t'+p.k]-o[p.k])));a.push(r.map(v=>v===undefined?null:v))});
  const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=hd.map(()=>({wch:14}));const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'ثبت روزانه');XLSX.writeFile(wb,'ATG_Sales_'+cur+'_Dec2026.xlsx')}
 // ---- init
-(async()=>{if(!S)return;if(MGR){try{const r=await fetch(`${SB}/rest/v1/atg_users?select=username,name,role&order=name.asc`,{headers:H});const u=await r.json();const sel=$('vis');sel.style.display='';
- sel.innerHTML=u.map(x=>`<option value="${x.username}" data-n="${x.name||x.username}">${x.name||x.username} (${x.username})</option>`).join('');sel.value=cur;if(sel.value!==cur){sel.insertAdjacentHTML('afterbegin',`<option value="${cur}" data-n="${curName}">${curName}</option>`);sel.value=cur}
- sel.onchange=()=>{cur=sel.value;curName=sel.selectedOptions[0].dataset.n;load()}}catch(e){}}
+(async()=>{if(!S)return;if(MGR){try{const r=await fetch(`${SB}/rest/v1/atg_users?select=username,name,role&order=name.asc`,{headers:H});const u=await r.json();VIS=u.filter(x=>x.role!=='admin'&&x.role!=='sales_manager');
+ const o=VIS.find(x=>x.username===cur);if(!o&&VIS.length){cur=VIS[0].username;curName=VIS[0].name||cur}}catch(e){}}
  load()})();
 </script></body></html>
