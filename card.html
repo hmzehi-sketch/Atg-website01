@@ -295,21 +295,23 @@ function vPhoto(){
   for(let i=75;i<t.length;i+=74) out.push(" "+t.slice(i,i+74));
   return out;
 }
+const CONTACT_NAME="ATG Sales & Distribution Company";
 function buildVCard(){
   const waIntl = "+"+digits;
   const L = [
     "BEGIN:VCARD","VERSION:3.0",
-    `N:${CONFIG.lastName};${CONFIG.firstName};;;`,
-    `FN:${fullName}`,
-    `ORG:${CONFIG.org}`,
-    `TITLE:${CONFIG.title}`,
+    `N:;${CONTACT_NAME};;;`,
+    `FN:${CONTACT_NAME}`,
+    `ORG:${CONTACT_NAME}`,
+    "X-ABShowAs:COMPANY",
+    `TITLE:${fullName} - ${CONFIG.title}`,
     `TEL;TYPE=CELL,VOICE:${CONFIG.phone}`,
     `item1.TEL:${waIntl}`,"item1.X-ABLabel:WhatsApp",
     `EMAIL;TYPE=WORK:${CONFIG.email}`,
     `URL:${CONFIG.website}`,
     `item2.URL:${igUrl}`,"item2.X-ABLabel:Instagram",
     `ADR;TYPE=WORK:;;${CONFIG.address};;;;`,
-    `NOTE:WhatsApp ${waIntl} — Instagram @${CONFIG.instagram}`,
+    `NOTE:Contact: ${fullName} - WhatsApp ${waIntl} — Instagram @${CONFIG.instagram}`,
     ...vPhoto(),
     "END:VCARD"
   ];
