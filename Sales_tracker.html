@@ -18,8 +18,7 @@ main{padding:14px 18px;max-width:1900px;margin:auto}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
 .kpi b{display:block;font-size:20px;margin:4px 0;direction:ltr;text-align:right}.kpi small{color:var(--mut)}
 .bar{height:6px;background:#0006;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gold)}
-.lay{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);gap:14px;align-items:start}
-@media(max-width:1150px){.lay{grid-template-columns:1fr}}
+.lay{display:block}.lay>.card{margin-bottom:14px}#tbw{max-height:392px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
 .card h3{margin:0 0 8px;font-size:13px;color:var(--gold)}
 .tw{overflow:auto;max-height:78vh}
@@ -31,8 +30,7 @@ tr.wk td{background:#1a2230;color:var(--gold);font-weight:700}
 input.i{width:70px;background:var(--inp);color:#ffe9a8;border:1px solid #5a4a14;border-radius:6px;padding:4px;text-align:center;direction:ltr}
 input.t{width:54px;background:transparent;color:var(--mut);border:1px dashed var(--line);border-radius:6px;padding:3px;text-align:center;direction:ltr}
 .sm{padding:4px 9px;font-size:11px;margin:0 2px}.dn{background:linear-gradient(#e5645a,#b8423a);color:#fff;box-shadow:0 3px 0 #7a2620,0 6px 12px rgba(0,0,0,.35)}input:disabled{opacity:.55;cursor:not-allowed}.g{color:var(--ok)}.r{color:var(--bad)}.w{color:var(--warn)}
-.charts{display:grid;gap:12px;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;padding-bottom:6px}
-@media(max-width:1150px){.charts{position:static;max-height:none}}
+.charts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));align-items:start}#prodc,.wide{grid-column:1/-1}
 svg text{font-family:Tahoma,Arial;fill:#8b97ab;font-size:10px}.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:4px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px;vertical-align:middle}
 .lay>*,.charts>*{min-width:0;max-width:100%}.note{color:var(--mut);font-size:11px;margin:8px 2px}
 </style></head><body>
@@ -42,9 +40,9 @@ svg text{font-family:Tahoma,Arial;fill:#8b97ab;font-size:10px}.lg{display:flex;g
 <button onclick="expX()">⬇ خروجی اکسل</button></header>
 <main>
 <div class="kpis" id="kpis"></div>
-<div class="lay"><div class="card"><h3>ثبت روزانه (فقط خانه‌های زرد را پر کنید؛ روز بدون فروش = ۰)</h3><div class="tw"><table id="tb"></table></div>
+<div class="lay"><div class="card"><h3>ثبت روزانه (فقط خانه‌های زرد را پر کنید؛ روز بدون فروش = ۰)</h3><div class="tw" id="tbw"><table id="tb"></table></div>
 <div class="note">اعداد هدف از فایل اکسل شما آمده‌اند؛ برای تغییر هدف یک روز، عدد خاکستری زیر هدف را دستی عوض کنید. مبالغ به ریال عمان با VAT. هدف محصولات = تعداد ویزیت موفق × بسته پیشنهادی (نیتل ۲۲ + ۱ اضافه، Fluffy ۲، ذغال ۱، شوینده ۱).</div></div>
-<div class="charts" id="ch"></div></div></main>
+</div><div class="charts" id="ch"></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
@@ -134,7 +132,7 @@ function charts(rows){const w=rows.filter(o=>!o.hol);const c=[];
  c.push(card('نرخ موفقیت (٪)',(sc(rows.length),scr(line(r2,[{k:'rate',c:'#3fb68b'}],180,100))),L('#3fb68b','موفق ÷ مراجعه')));
  c.push(card('میانگین مبلغ فاکتور (ر.ع)',(sc(rows.length),scr(line(r2,[{k:'avg',c:'#e0a23a'}],180))),L('#e0a23a','فروش ÷ ویزیت موفق')));
  c.push(prodCard(rows));
- if(MGR&&ALL.length>1)c.push(card('مقایسهٔ ویزیتورها (فروش ثبت‌شده، ر.ع)','<div id="cmp"></div>'));
+ if(MGR&&ALL.length>1)c.push(card('مقایسهٔ ویزیتورها (فروش ثبت‌شده، ر.ع)','<div id="cmp"></div>').replace('class="card"','class="card wide"'));
  $('ch').innerHTML=c.join('');if(MGR&&ALL.length>1)cmp()}
 function cmp(){const by={};ALL.forEach(r=>{const k=r.visitor;by[k]=by[k]||{n:r.visitor_name||k,j:0,s:0,v:0};by[k].j+=+r.sales||0;by[k].s+=+r.success||0;by[k].v+=+r.visits||0});
  const a=Object.values(by).sort((x,y)=>y.j-x.j);if(!a.length){$('cmp').innerHTML='<div class="note">هنوز دیتایی ثبت نشده</div>';return}const mx=Math.max(1,...a.map(x=>x.j));let s='';
