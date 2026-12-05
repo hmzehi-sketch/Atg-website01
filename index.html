@@ -712,6 +712,7 @@
     <a onclick="goTo('services')" id="nl-3">Services</a>
     <a onclick="goTo('contact')" id="nl-4">Contact</a>
     <a href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang" id="nl-5">Catalog</a>
+    <a href="catalog_carcare.html" target="_blank" rel="noopener" onclick="this.href='catalog_carcare.html?lang='+lang" id="nl-6">Car Care Catalog</a>
   </div>
   <div class="nav-right">
     <div class="lang-btn">
@@ -912,6 +913,7 @@
     <button class="btn-primary" id="hero-btn1" onclick="goTo('contact')">Partner With Us</button>
     <button class="btn-outline" id="hero-btn2" onclick="goTo('products')">View Products</button>
     <a class="btn-cat" id="hero-cat" href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="hero-cat-t">Digital Catalog</span></a>
+    <a class="btn-cat" id="hero-cat2" href="catalog_carcare.html" target="_blank" rel="noopener" onclick="this.href='catalog_carcare.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="hero-cat2-t">Car Care Catalog</span></a>
   </div>
 </section>
 
@@ -947,6 +949,13 @@
       <p id="cb-desc">Flip through our product catalog, compare prices by quantity, calculate your order and send a pro-forma quotation on WhatsApp.</p>
     </div>
     <a class="btn-cat" id="cat-btn" href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="cat-btn-t">Open Catalog</span></a>
+  </div>
+  <div class="cat-banner" style="margin-top:14px">
+    <div>
+      <h3 id="cb2-title">Car Care <span>Product Catalog</span></h3>
+      <p id="cb2-desc">Brillix car-care range: drums, cans and sprays. Browse every product, calculate your order and send it to us on WhatsApp.</p>
+    </div>
+    <a class="btn-cat" id="cat2-btn" href="catalog_carcare.html" target="_blank" rel="noopener" onclick="this.href='catalog_carcare.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="cat2-btn-t">Open Catalog</span></a>
   </div>
 </div>
 
@@ -1226,6 +1235,11 @@
     const ar_ = (l === 'ar'), setT = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
     setT('cat-btn-t', ar_ ? 'افتح الكتالوج' : 'Open Catalog');
     setT('hero-cat-t', ar_ ? 'الكتالوج الرقمي' : 'Digital Catalog');
+    setT('hero-cat2-t', ar_ ? 'كتالوج العناية بالسيارات' : 'Car Care Catalog');
+    setT('nl-6', ar_ ? 'كتالوج العناية بالسيارات' : 'Car Care Catalog');
+    setT('cat2-btn-t', ar_ ? 'افتح الكتالوج' : 'Open Catalog');
+    setT('cb2-title', ar_ ? 'كتالوج <span>العناية بالسيارات</span>' : 'Car Care <span>Product Catalog</span>');
+    setT('cb2-desc', ar_ ? 'تشكيلة Brillix للعناية بالسيارات: براميل وجوالين وبخاخات. تصفّح كل المنتجات، واحسب طلبك وأرسله إلينا عبر واتساب.' : 'Brillix car-care range: drums, cans and sprays. Browse every product, calculate your order and send it to us on WhatsApp.');
     setT('cb-title', ar_ ? 'كتالوج <span>ATG الرقمي</span>' : 'ATG <span>Digital Catalog</span>');
     setT('cb-desc', ar_ ? 'تصفّح كتالوج منتجاتنا، وقارن الأسعار حسب الكمية، واحسب طلبك وأرسل عرض سعر مبدئي عبر واتساب.' : 'Flip through our product catalog, compare prices by quantity, calculate your order and send a pro-forma quotation on WhatsApp.');
 
