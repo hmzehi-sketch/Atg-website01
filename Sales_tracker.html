@@ -48,8 +48,10 @@ svg text{font-family:Tahoma,Arial;fill:#8b97ab;font-size:10px}.lg{display:flex;g
 <script>
 const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
 const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(args||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||String(r.status));return j}
 function sess(){try{var s=JSON.parse(sessionStorage.getItem('atg_session')||'null');if(s)return s;var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now())return x}catch(e){}return null}
-const S=sess();if(!S){location.href='index.html'}
+const S=sess();if(!S||!S.token){try{sessionStorage.removeItem('atg_session');localStorage.removeItem('atg_session_x')}catch(e){}location.href='index.html'}
+const TK=S&&S.token;
 const ADM=S&&S.role==='admin';const MGR=S&&(S.role==='admin'||S.role==='sales_manager');
 const T=[["2026-12-05", "شنبه", 12, 7, 315], ["2026-12-06", "یکشنبه", 24, 14, 630], ["2026-12-07", "دوشنبه", 23, 14, 630], ["2026-12-08", "سه‌شنبه", 23, 14, 630], ["2026-12-09", "چهارشنبه", 23, 14, 630], ["2026-12-10", "پنج‌شنبه", 23, 14, 630], ["2026-12-11", "جمعه", 0, 0, 0], ["2026-12-12", "شنبه", 12, 7, 315], ["2026-12-13", "یکشنبه", 24, 14, 630], ["2026-12-14", "دوشنبه", 23, 14, 630], ["2026-12-15", "سه‌شنبه", 23, 14, 630], ["2026-12-16", "چهارشنبه", 23, 14, 630], ["2026-12-17", "پنج‌شنبه", 23, 14, 630], ["2026-12-18", "جمعه", 0, 0, 0], ["2026-12-19", "شنبه", 12, 7, 315], ["2026-12-20", "یکشنبه", 24, 14, 630], ["2026-12-21", "دوشنبه", 23, 14, 630], ["2026-12-22", "سه‌شنبه", 23, 14, 630], ["2026-12-23", "چهارشنبه", 23, 14, 630], ["2026-12-24", "پنج‌شنبه", 23, 14, 630], ["2026-12-25", "جمعه", 0, 0, 0], ["2026-12-26", "شنبه", 12, 7, 315], ["2026-12-27", "یکشنبه", 24, 14, 630], ["2026-12-28", "دوشنبه", 23, 14, 630], ["2026-12-29", "سه‌شنبه", 23, 14, 630], ["2026-12-30", "چهارشنبه", 23, 14, 630], ["2026-12-31", "پنج‌شنبه", 24, 14, 630]]; // [date,dow,visits,success,sales]
 const P=[{k:'nitel',n:'نیتل',q:22,x:1,p:1.04,c:'#5b9bd5'},{k:'fluffy',n:'Fluffy',q:2,x:0,p:5.67,c:'#d4a843'},{k:'coal',n:'ذغال COCOZAR',q:1,x:0,p:7,c:'#8d6e63'},{k:'detergent',n:'شوینده پریمیوم',q:1,x:0,p:3.717,c:'#3fb68b'}];
@@ -76,10 +78,10 @@ function act(o){if(o.hol||AGG)return '';const d=o.date,r=D[d]||{},has=['visits',
 async function sub(d){const r=D[d]||{};if(r.visits==null||r.success==null||r.sales==null){alert('مراجعه، ویزیت موفق و فروش را وارد کنید (روز بدون فروش = ۰)');return}
  if(+r.success>+r.visits){alert('ویزیت موفق نمی‌تواند بیشتر از مراجعه باشد');return}
  if(!confirm('ثبت نهایی روز '+d+'؟ بعد از ثبت فقط ادمین می‌تواند اصلاح یا پاک کند.'))return;
- clearTimeout(tim[d]);r.submitted_at=new Date().toISOString();r.submitted_by=S.username;render();await save(d)}
-async function unl(d){if(!ADM||!confirm('این روز برای اصلاح باز شود؟'))return;clearTimeout(tim[d]);D[d].submitted_at=null;D[d].submitted_by=null;render();await save(d)}
-async function del(d){if(!ADM||!confirm('اطلاعات روز '+d+' برای '+curName+' پاک شود؟ این کار قابل بازگشت نیست.'))return;clearTimeout(tim[d]);
- try{const x=await fetch(`${SB}/rest/v1/atg_sales_days?visitor=eq.${encodeURIComponent(cur)}&day=eq.${d}`,{method:'DELETE',headers:H});if(!x.ok)throw 0;delete D[d];st('✓ پاک شد','var(--ok)');render()}catch(e){st('پاک نشد! اتصال را بررسی کنید','var(--bad)')}}
+ clearTimeout(tim[d]);delete tim[d];const ok=await save(d,{submit:true});if(!ok)await load();else render()}
+async function unl(d){if(!ADM||!confirm('این روز برای اصلاح باز شود؟'))return;clearTimeout(tim[d]);delete tim[d];const ok=await save(d,{unlock:true});if(!ok)await load();else render()}
+async function del(d){if(!ADM||!confirm('اطلاعات روز '+d+' برای '+curName+' پاک شود؟ این کار قابل بازگشت نیست.'))return;clearTimeout(tim[d]);delete tim[d];
+ try{await rpc('atg_sales_delete',{p_token:TK,p_visitor:cur,p_day:d});delete D[d];st('✓ پاک شد','var(--ok)');render()}catch(e){st('پاک نشد: '+e.message,'var(--bad)')}}
 function sum(rows,k){return rows.reduce((a,o)=>a+(o[k]||0),0)}
 function render(){const rows=calc();$('th').textContent=AGG?'📊 جدول تجمیعی همهٔ ویزیتورها (فقط‌خواندنی؛ هدف = هدف یک ویزیتور × تعداد ویزیتورها)':'ثبت روزانه — '+curName+' (فقط خانه‌های زرد را پر کنید؛ روز بدون فروش = ۰)';const tb=$('tb');
  const hd=['تاریخ','روز','ثبت نهایی','مراجعه\nهدف','مراجعه\nواقعی','مراجعه\nکسری','ویزیت موفق\nهدف','ویزیت موفق\nواقعی','ویزیت موفق\nکسری','فروش\nهدف','فروش\nواقعی','فروش\nکسری','نرخ\nموفقیت','میانگین\nفاکتور','تحقق\nفروش','کسری تجمعی\nفروش','هدف روز بعد\nبا جبران','وضعیت'];
@@ -160,15 +162,16 @@ function aggregate(){const o={};ALL.forEach(r=>{const d=o[r.day]=o[r.day]||{day:
 function chips(){const c=$('chips');c.style.display='flex';c.innerHTML=`<button class="${AGG?'':'sec'}" onclick="setVis('__all__')">📊 تجمیعی همه</button>`+VIS.map(u=>`<button class="${!AGG&&cur===u.username?'':'sec'}" onclick="setVis('${u.username}')">${u.name||u.username}</button>`).join('')}
 async function setVis(k){for(const d of Object.keys(tim)){clearTimeout(tim[d]);delete tim[d];await save(d)}cur=k;AGG=k==='__all__';const u=VIS.find(x=>x.username===k);curName=AGG?'تجمیعی':(u?u.name||u.username:k);load()}
 async function load(){st('در حال بارگذاری...');try{
- if(MGR){const r2=await fetch(`${SB}/rest/v1/atg_sales_days?select=*`,{headers:H});ALL=r2.ok?await r2.json():[];}
- if(AGG)D=aggregate();else{const r=await fetch(`${SB}/rest/v1/atg_sales_days?visitor=eq.${encodeURIComponent(cur)}&select=*`,{headers:H});if(!r.ok)throw 0;const a=await r.json();D={};a.forEach(x=>D[x.day]=x)}
- st('✓ همگام','var(--ok)')}catch(e){st('خطا در اتصال','var(--bad)')}if(MGR)chips();render()}
+ if(MGR){ALL=await rpc('atg_sales_all',{p_token:TK})||[];}
+ if(AGG)D=aggregate();else{const a=await rpc('atg_sales_get',{p_token:TK,p_visitor:cur})||[];D={};a.forEach(x=>D[x.day]=x)}
+ st('✓ همگام','var(--ok)')}catch(e){st(e.message==='unauthorized'?'نشست منقضی شد؛ دوباره وارد شوید':'خطا در اتصال','var(--bad)');if(e.message==='unauthorized')setTimeout(()=>{try{sessionStorage.removeItem('atg_session');localStorage.removeItem('atg_session_x')}catch(e){}location.href='index.html'},1500)}if(MGR)chips();render()}
 function ed(el){if(AGG)return;const d=el.dataset.d,k=el.dataset.k;if(D[d]&&D[d].submitted_at){render();return}if(k.startsWith('t_')&&!ADM){render();return}D[d]=D[d]||{visitor:cur,day:d};D[d][k]=el.value===''?null:+el.value;D[d]._dirty=1;setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.d?[a.dataset.d,a.dataset.k]:null;render();if(k){const n=document.querySelector(`input[data-d="${k[0]}"][data-k="${k[1]}"]`);if(n){n.focus();try{n.select()}catch(e){}}}},0);clearTimeout(tim[d]);st('در حال ذخیره...');tim[d]=setTimeout(()=>{delete tim[d];save(d)},600)}
-async function save(d){const r=D[d];if(!r)return;const b={visitor:r.visitor||cur,visitor_name:r.visitor_name||curName,day:d,updated_at:new Date().toISOString(),updated_by:S.username};
- ['visits','success','sales','nitel','fluffy','coal','detergent','t_visits','t_success','t_sales'].forEach(k=>{b[k]=r[k]==null?null:+r[k]});b.submitted_at=r.submitted_at||null;b.submitted_by=r.submitted_by||null;
- // sync target overrides only when they differ from template
- const t=days.find(x=>x.date===d);if(b.t_visits===t.v)b.t_visits=null;if(b.t_success===t.s)b.t_success=null;if(b.t_sales===t.j)b.t_sales=null;
- try{const x=await fetch(`${SB}/rest/v1/atg_sales_days?on_conflict=visitor,day`,{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(b)});if(!x.ok)throw 0;st('✓ ذخیره شد','var(--ok)')}catch(e){st('ذخیره نشد! اتصال را بررسی کنید','var(--bad)')}}
+async function save(d,o){o=o||{};const r=D[d];if(!r)return false;const b={visitor:r.visitor||cur,visitor_name:r.visitor_name||curName,day:d};
+ ['visits','success','sales','nitel','fluffy','coal','detergent','t_visits','t_success','t_sales'].forEach(k=>{b[k]=r[k]==null?null:+r[k]});
+ const tp=days.find(x=>x.date===d);if(b.t_visits===tp.v)b.t_visits=null;if(b.t_success===tp.s)b.t_success=null;if(b.t_sales===tp.j)b.t_sales=null;
+ if(o.submit)b.submit=true;if(o.unlock)b.unlock=true;
+ try{const x=await rpc('atg_sales_save',{p_token:TK,p:b});if(x){r.submitted_at=x.submitted_at;r.submitted_by=x.submitted_by;r.id=x.id}st('✓ ذخیره شد','var(--ok)');return true}
+ catch(e){const m=e.message;st(m==='locked'?'این روز قفل است':m==='unauthorized'?'نشست منقضی شد؛ دوباره وارد شوید':m==='forbidden'?'اجازه ندارید':'ذخیره نشد: '+m,'var(--bad)');if(m==='unauthorized'){setTimeout(()=>{try{sessionStorage.removeItem('atg_session');localStorage.removeItem('atg_session_x')}catch(e){}location.href='index.html'},1500)}return false}}
 // ---- excel
 $('fx').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});const ws=wb.Sheets['ثبت روزانه']||wb.Sheets[wb.SheetNames[1]];
  const g=a=>{const c=ws[a];return c&&c.v!==''&&c.v!=null&&!isNaN(+c.v)?+c.v:null};let n=0;const ds=[];
@@ -181,7 +184,7 @@ function expX(){const rows=calc();const hd=['تاریخ','روز','مراجعه 
  rows.forEach(o=>{const r=[o.date,o.dow,o.tv,o.v,o.dv,o.ts,o.s,o.ds,o.tj,o.j,o.dj,o.rate,o.avg,o.ach,o.cum,o.next,o.st];P.forEach(p=>r.push(o['t'+p.k],o[p.k],o[p.k]==null?null:Math.max(0,o['t'+p.k]-o[p.k])));a.push(r.map(v=>v===undefined?null:v))});
  const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=hd.map(()=>({wch:14}));const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'ثبت روزانه');XLSX.writeFile(wb,'ATG_Sales_'+cur+'_Dec2026.xlsx')}
 // ---- init
-(async()=>{if(!S)return;if(MGR){try{const r=await fetch(`${SB}/rest/v1/atg_users?select=username,name,role&order=name.asc`,{headers:H});const u=await r.json();VIS=u.filter(x=>x.role!=='admin'&&x.role!=='sales_manager');
+(async()=>{if(!S)return;if(MGR){try{const u=await rpc('atg_users_list',{p_token:TK});VIS=u.filter(x=>x.role!=='admin'&&x.role!=='sales_manager');
  const o=VIS.find(x=>x.username===cur);if(!o&&VIS.length){cur=VIS[0].username;curName=VIS[0].name||cur}}catch(e){}}
  load()})();
 </script></body></html>
