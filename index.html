@@ -1340,6 +1340,13 @@
   const SB_URL = 'https://spvkshylftshggunpnoa.supabase.co';
   const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
 
+  function tok() { try { const a = JSON.parse(sessionStorage.getItem('atg_session') || 'null'); if (a && a.token) return a.token; const x = JSON.parse(localStorage.getItem('atg_session_x') || 'null'); return x && x.exp > Date.now() && x.token ? x.token : ''; } catch(e) { return ''; } }
+  async function rpc(fn, args) {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+    const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch(e) {}
+    if (!r.ok) throw new Error((j && j.message) || String(r.status));
+    return j;
+  }
   async function sbFetch(path, opts={}) {
     const res = await fetch(SB_URL + '/rest/v1/' + path, {
       headers: {
@@ -1382,24 +1389,24 @@
     submitBtn.disabled = true;
 
     try {
-      const res = await sbFetch(`atg_users?username=eq.${encodeURIComponent(un)}&password=eq.${encodeURIComponent(pw)}&select=*`);
-      const users = await res.json();
+      const out = await rpc('atg_login', { p_username: un, p_password: pw });
 
-      if (!users.length) {
+      if (!out || out.error || !out.token) {
+        document.getElementById('login-err').textContent = (out && out.error === 'locked') ? 'Too many attempts. Try again in 10 minutes.' : 'Invalid username or password.';
         document.getElementById('login-err').classList.add('show');
         submitBtn.textContent = '→ Sign In';
         submitBtn.disabled = false;
         return;
       }
 
-      const user = users[0];
+      const user = out.user;
       // ذخیره session
       sessionStorage.setItem('atg_session', JSON.stringify({
         id: user.id, name: user.name,
         username: user.username, role: user.role,
-        rd_access: user.rd_access || false, apps: user.apps || null
+        rd_access: user.rd_access || false, apps: user.apps || null, token: out.token
       }));
-      try { localStorage.setItem('atg_session_x', JSON.stringify({ id: user.id, name: user.name, username: user.username, role: user.role, rd_access: user.rd_access || false, apps: user.apps || null, exp: Date.now() + 12*60*60*1000 })); } catch(e) {}
+      try { localStorage.setItem('atg_session_x', JSON.stringify({ id: user.id, name: user.name, username: user.username, role: user.role, rd_access: user.rd_access || false, apps: user.apps || null, token: out.token, exp: Date.now() + 12*60*60*1000 })); } catch(e) {}
 
       closeLogin();
       submitBtn.textContent = '→ Sign In';
@@ -1479,10 +1486,9 @@
     menu.classList.add('open');
     if (!user._fresh && user.id) {
       user._fresh = true;
-      fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + encodeURIComponent(user.id) + '&select=role,rd_access,apps', { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } })
-        .then(r => r.json()).then(rows => {
-          if (!Array.isArray(rows) || !rows[0]) return;
-          const f = rows[0];
+      if (!tok()) { doLogout(); return; }
+      rpc('atg_me', { p_token: tok() }).then(f => {
+          if (!f) { doLogout(); return; }
           if (JSON.stringify([f.role, f.rd_access, f.apps]) === JSON.stringify([user.role, user.rd_access, user.apps])) return;
           user.role = f.role; user.rd_access = f.rd_access; user.apps = f.apps;
           try { const s = JSON.parse(sessionStorage.getItem('atg_session') || 'null'); if (s) { s.role = f.role; s.rd_access = f.rd_access; s.apps = f.apps; sessionStorage.setItem('atg_session', JSON.stringify(s)); } } catch(e) {}
@@ -1496,6 +1502,7 @@
   }
 
   function doLogout() {
+    try { const t = tok(); if (t) rpc('atg_logout', { p_token: t }).catch(() => {}); } catch(e) {}
     try { sessionStorage.removeItem('atg_session'); } catch(e) {} try { localStorage.removeItem('atg_session_x'); } catch(e) {}
     closeAppMenu();
   }
@@ -1640,8 +1647,7 @@
     const grid = document.getElementById('users-grid');
     grid.innerHTML = '<p style="color:var(--text-muted);font-size:13px">Loading...</p>';
     try {
-      const res = await sbFetch('atg_users?select=*&order=created_at.asc');
-      const users = await res.json();
+      const users = await rpc('atg_users_list', { p_token: tok() });
       if (!Array.isArray(users) || !users.length) { grid.innerHTML = '<p style="color:var(--text-muted);font-size:13px">No members yet.</p>'; return; }
       // rd_access ممکنه هنوز در دیتابیس نباشد — با null/undefined کنار میاییم
       const hasRdCol = users[0].hasOwnProperty('rd_access');
@@ -1684,12 +1690,7 @@
     const body = { role };
     if (apply) { body.apps = roleDefaultApps(role); body.rd_access = body.apps.includes('price'); }
     try {
-      const r = await fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + id, {
-        method: 'PATCH',
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-        body: JSON.stringify(body)
-      });
-      if (!r.ok) throw new Error(r.status);
+      await rpc('atg_user_update', { p_token: tok(), p_id: id, p_patch: body });
       renderUsers();
     } catch(e) { alert('Could not change role: ' + e.message); renderUsers(); }
   }
@@ -1711,28 +1712,14 @@
     const body = { apps };
     if (key === 'price') body.rd_access = on;
     try {
-      const r = await fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + id, {
-        method: 'PATCH',
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-        body: JSON.stringify(body)
-      });
-      if (!r.ok) throw new Error(r.status);
+      await rpc('atg_user_update', { p_token: tok(), p_id: id, p_patch: body });
       u.apps = apps; if (key === 'price') u.rd_access = on; refreshAccBtn(u);
     } catch(e) { alert('Could not update access: ' + e.message); renderUsers(); }
   }
 
   async function toggleRdAccess(id, value) {
     try {
-      await fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + id, {
-        method: 'PATCH',
-        headers: {
-          'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify({ rd_access: value })
-      });
+      await rpc('atg_user_update', { p_token: tok(), p_id: id, p_patch: { rd_access: value } });
     } catch(e) {
       console.error('toggleRdAccess error:', e);
     }
@@ -1754,11 +1741,10 @@
     }
 
     try {
-      const res = await sbFetch('atg_users', {
-        method: 'POST',
-        prefer: 'return=minimal',
-        body: JSON.stringify({ name, username, password, role, rd_access, apps })
-      });
+      let st = 201;
+      try { await rpc('atg_user_add', { p_token: tok(), p_name: name, p_username: username, p_password: password, p_role: role, p_rd: rd_access, p_apps: apps }); }
+      catch (er) { st = er.message === 'exists' ? 409 : 500; }
+      const res = { status: st };
       if (res.status === 201) {
         document.getElementById('nu-name').value = '';
         document.getElementById('nu-user').value = '';
@@ -1788,19 +1774,14 @@
     if (np.length < 4) { alert('Password too short (min 4 characters).'); return; }
     if (!confirm('Change password for @' + un + '?')) return;
     try {
-      const r = await fetch(SB_URL + '/rest/v1/atg_users?id=eq.' + id, {
-        method: 'PATCH',
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-        body: JSON.stringify({ password: np })
-      });
-      if (!r.ok) throw new Error(r.status);
+      await rpc('atg_user_setpass', { p_token: tok(), p_id: id, p_new: np });
       alert('Password changed for @' + un + '.');
     } catch(e) { alert('Could not change password: ' + e.message); }
   }
 
   async function delUser(id) {
     if (!confirm('Remove this member?')) return;
-    await sbFetch(`atg_users?id=eq.${id}`, { method: 'DELETE' });
+    try { await rpc('atg_user_delete', { p_token: tok(), p_id: id }); } catch(e) { alert('Could not remove: ' + e.message); }
     renderUsers();
   }
 
