@@ -343,10 +343,10 @@ function tierHint(k){const d=DATA[k],tq=state[k].q.reduce((a,b)=>a+b,0),ar=lang=
  if(idx===d.tiers.length-1)return ar?`✔ أنت في أفضل شريحة سعرية (${fmt(tp(d,d.tiers[idx],state[k].pay))} ر.ع للكرتون).`:`✔ You have the best price tier (${fmt(tp(d,d.tiers[idx],state[k].pay))} OMR per carton).`;
  const nx=d.tiers[idx+1],need=nx.min-tq;return ar?`أضف ${need} كرتون للوصول إلى ${fmt(tp(d,nx,state[k].pay))} ر.ع للكرتون.`:`Add ${need} more carton${need>1?'s':''} to reach ${fmt(tp(d,nx,state[k].pay))} OMR per carton.`}
 function calc(k){const s=state[k];if(DATA[k].tiers)return calcTier(k,s);const rows=s.p.map((_,i)=>r3(s.p[i]*s.q[i]));const sub=r3(rows.reduce((a,b)=>a+b,0));const dAmt=r3(-sub*s.disc/100);const vAmt=0;return{rows,sub,dAmt,vAmt,total:r3(sub+dAmt+vAmt)}}
-function retail(k){const d=DATA[k],st=state[k],c=calc(k),uc=d.upc||1,fixed=d.rp>0,rp=fixed?d.rp:(+st.rp>0?+st.rp:0),pr=d.single||0;
- const cost=c.tq>0?c.price/uc:0,pu=(rp>0&&c.tq>0)?rp-cost:0,pct=cost>0&&rp>0?pu/cost*100:0;
- const tot=rp>0?c.tq*uc*(rp-cost)+(d.single&&c.sq?c.sq*(rp-pr):0):0;
- return{uc,fixed,rp,cost,pu,pct,tot,tq:c.tq,units:c.tq*uc+(d.single?c.sq:0)}}
+function retail(k){const d=DATA[k],st=state[k],c=calc(k),uc=d.upc||1,fixed=d.rp>0,rp=fixed?d.rp:(+st.rp>0?+st.rp:0);
+ const units=c.tq*uc+(d.single?c.sq:0),cost=c.total,uCost=units>0?cost/units:0,sales=units*rp,profit=rp>0?sales-cost:0,pct=cost>0&&rp>0?profit/cost*100:0;
+ const baseU=d.single?d.single:d.tiers[0].p/uc,baseCost=units*baseU,baseProfit=rp>0?sales-baseCost:0,extra=Math.max(0,baseCost-cost);
+ return{uc,fixed,rp,units,cartons:c.tq,singles:c.sq||0,cost,uCost,sales,profit,pct,baseU,baseProfit,extra,on:units>0&&rp>0}}
 const nm=d=>lang==='ar'?d.ar:d.en;
 const nm2=d=>lang==='ar'?d.en:d.ar;
 const lbl=v=>lang==='ar'?v.ar:v.en;
@@ -425,14 +425,18 @@ function priceFx(d,rQ,rP){ // formula text / excel formula for price per carton
  return d.tiers.slice().reduce((acc,t)=>{const v=d.terms?`CHOOSE(MATCH(${rP},{"Cash","15 days","30 days"},0),${t.p},${t.d15!=null?t.d15:t.p},${t.d30!=null?t.d30:t.p})`:t.p;return `IF(${rQ}>=${t.min},${v},${acc})`},'0')}
 function retailBox(k){const ar=lang==='ar',r=retail(k);
  const c=(lab,body)=>`<div class="rmc"><small>${lab}</small>${body}</div>`;
- const sp=r.fixed?`<b data-o="rs">${fmt(r.rp)}</b>`:`<input class="inp" inputmode="decimal" data-k="${k}" data-f="rp" value="${r.rp||''}" placeholder="0.000">`;
- return `<div class="rmb"><div class="rmh">${ar?'ربح المتجر من هذا الشراء':'Retailer profit on this purchase'}</div><div class="rmg">`
- +c(ar?'عدد القطع المشتراة':'Units bought',`<b data-o="rn">${r.units}</b>`)
- +c(ar?'سعر المستهلك المقترح للقطعة (ر.ع)':'Suggested consumer price / unit (OMR)',sp)
- +c(ar?'مبلغ الربح (ر.ع) ونسبته':'Profit (OMR) & %',`<b data-o="rt">${rtTxt(r)}</b><i data-o="ru">${ruTxt(r)}</i>`)
+ const b=(o,v)=>`<b data-o="${o}">${v}</b>`;const R=retailVals(r);
+ const sp=r.fixed?b('rs',fmt(r.rp)):`<input class="inp" inputmode="decimal" data-k="${k}" data-f="rp" value="${r.rp||''}" placeholder="0.000">`;
+ return `<div class="rmb"><div class="rmg">`
+ +c(ar?'تكلفة القطعة على المتجر (ر.ع)':'Unit cost to store (OMR)',b('ruc',R.ruc))
+ +c(ar?'سعر البيع المقترح للقطعة (ر.ع)':'Suggested sale price / unit (OMR)',sp)
+ +c(ar?'ربح المتجر من إجمالي الشراء (ر.ع)':'Store profit on total purchase (OMR)',b('rt',R.rt))
  +`</div></div>`}
-function rtTxt(r){return r.rp>0&&r.tq>0?fmt(r.tot)+' ('+(Math.round(r.pct*10)/10)+(lang==='ar'?'٪':'%')+')':'—'}
-function ruTxt(r){return r.rp>0&&r.tq>0?(lang==='ar'?'ربح القطعة ':'Profit/unit ')+fmt(r.pu)+' · '+(lang==='ar'?'تكلفة القطعة ':'unit cost ')+fmt(r.cost):(lang==='ar'?'أدخل الكمية وسعر المستهلك':'Enter quantity & consumer price')}
+function retailVals(r){const pc=lang==='ar'?'٪':'%',d=v=>fmt(v);
+ return{rn:r.units?(r.units+(r.singles&&r.cartons?` (${r.cartons}×${r.uc} + ${r.singles})`:r.cartons?` (${r.cartons}×${r.uc})`:'')):'0',
+ rcost:d(r.cost),ruc:r.units?d(r.uCost):'—',rsl:r.on?d(r.sales):'—',
+ rt:r.on?d(r.profit)+' ('+(Math.round(r.pct*10)/10)+pc+')':'—',
+ rbu:d(r.baseU),rbp:r.on?d(r.baseProfit):'—',rex:r.units?(r.extra>0?'+':'')+d(r.extra):'—'}}
 function pSheetTier(k){const ar=lang==='ar',d=DATA[k],st=state[k],s=t(),nv=d.v.length,rT=nv+1,rM=nv+2,rP=d.terms?nv+3:nv+2,rG=rP+1;
  const sg=!!d.single;const rows=d.v.map((v,i)=>`<tr><td class="rn">${i+1}</td><td class="lab">${lbl(v)}</td><td class="ed" data-ref="B${i+1}"><input class="inp" inputmode="numeric" data-k="${k}" data-f="q${i}" value="${st.q[i]}"></td>${sg?`<td class="ed" data-ref="C${i+1}"><input class="inp" inputmode="numeric" data-k="${k}" data-f="s${i}" value="${st.s[i]}"></td>`:''}</tr>`).join('');
  const tf=priceFx(d,`B${rT}`,`B${rM}`);
@@ -578,7 +582,7 @@ function updateCalc(k){
  const st=book.querySelector(`[data-st="${k}"]`);if(st)st.textContent=fmt(c.total);
  const qq=book.querySelector('#sh'+k+' [data-o="qt"]');if(qq)qq.textContent=state[k].q.reduce((a,b)=>a+b,0);
  if(DATA[k].single){const e=book.querySelector('#sh'+k+' [data-o="sq"]');if(e)e.textContent=c.sq}
- if(DATA[k].tiers){{const r=retail(k),q=o=>book.querySelector('#sh'+k+' [data-o="'+o+'"]');[['ru',ruTxt(r)],['rn',r.units],['rt',rtTxt(r)]].forEach(x=>{const e=q(x[0]);if(e)e.textContent=x[1]})}const e=book.querySelector('#sh'+k+' [data-o="pc"]');if(e)e.textContent=fmt(c.price);const th=book.querySelector('#sh'+k+' [data-o="tn"]');if(th)th.textContent=tierHint(k);const tt=book.querySelector('#sh'+k+' [data-o="tt"]');if(tt)tt.textContent=tierText(k)}
+ if(DATA[k].tiers){{const r=retail(k),q=o=>book.querySelector('#sh'+k+' [data-o="'+o+'"]'),R=retailVals(r);Object.keys(R).forEach(o=>{const e=q(o);if(e)e.textContent=R[o]})}const e=book.querySelector('#sh'+k+' [data-o="pc"]');if(e)e.textContent=fmt(c.price);const th=book.querySelector('#sh'+k+' [data-o="tn"]');if(th)th.textContent=tierHint(k);const tt=book.querySelector('#sh'+k+' [data-o="tt"]');if(tt)tt.textContent=tierText(k)}
  const g=book.querySelector('#gt');if(g)g.textContent=fmt(grand());updatePaySum();updateRewards()}
 function payBlockRows(l){const ar=(l||lang)==='ar',b=payBreak(),nmP={c:ar?'نقدًا':'Cash',d15:ar?'دفع آجل ١٥ يومًا':'15-day credit',d30:ar?'دفع آجل ٣٠ يومًا':'30-day credit'};return ['c','d15','d30'].filter(x=>b[x]>0).map(x=>[nmP[x],b[x]])}
 function updatePaySum(){const ar=lang==='ar';
