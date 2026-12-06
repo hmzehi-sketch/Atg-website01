@@ -808,6 +808,7 @@
             <option value="sales_manager">Sales Manager — مدیر فروش</option>
             <option value="field_visitor">Field Visitor — ویزیتور حضوری</option>
             <option value="phone_visitor">Phone Visitor — ویزیتور تلفنی</option>
+            <option value="salesperson">Salesperson — بازاریاب (فروشنده)</option>
             <option value="agent">Field Agent</option>
             <option value="supervisor">Supervisor</option>
             <option value="admin">Admin</option>
@@ -1437,6 +1438,7 @@
     sales_manager: { label:'Sales Manager',  fa:'مدیر فروش',    apps:['field','phone','carwash','route','price','sales'] },
     field_visitor: { label:'Field Visitor',  fa:'ویزیتور حضوری', apps:['field','carwash','sales'] },
     phone_visitor: { label:'Phone Visitor',  fa:'ویزیتور تلفنی', apps:['phone'] },
+    salesperson:   { label:'Salesperson',    fa:'بازاریاب (فروشنده)', apps:['field','carwash','sales'] },
     supervisor:    { label:'Supervisor',     fa:'سرپرست',       apps:['field','route'] },
     agent:         { label:'Field Agent',    fa:'کارشناس میدانی', apps:['field','route'] }
   };
@@ -1448,7 +1450,7 @@
   }
   function userApps(u) {
     if (Array.isArray(u.apps)) return u.apps;
-    if (u.role === 'sales_manager' || u.role === 'field_visitor' || u.role === 'phone_visitor') return roleDefaultApps(u.role);
+    if (u.role === 'sales_manager' || u.role === 'field_visitor' || u.role === 'phone_visitor' || u.role === 'salesperson') return roleDefaultApps(u.role);
     return ['field', 'route'].concat(u.rd_access ? ['price'] : []);
   }
   function openAppMenu(user) {
