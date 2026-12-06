@@ -111,7 +111,7 @@ i.yc{display:inline-block;width:11px;height:11px;background:#fffbe3;border:1px s
 .bl2{list-style:none}.bl2 li{padding:3px 0 3px 12px;position:relative;font-size:12.5px;color:#243659;border-bottom:1px dotted #e3dcc6}.bl2 li:before{content:'';position:absolute;left:0;top:10px;width:5px;height:5px;background:var(--gold)}
 [dir=rtl] .bl2 li{padding:3px 12px 3px 0}[dir=rtl] .bl2 li:before{left:auto;right:0}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.more{margin-top:auto;margin-bottom:34px;font-size:11px;color:var(--gold-dark);letter-spacing:.5px;text-align:center}
-.cq .grid th,.cq .grid td{height:19px}.cq .grid td.lab{padding:1px 7px;line-height:1.15}.cq h2{font-size:20px;margin-bottom:0}.cq .grid{font-size:12px}.cq.dn .grid th,.cq.dn .grid td{height:16px}.cq.dn .grid{font-size:11.5px}.cq .xlbar{margin-bottom:4px}.cq .rule{margin:4px 0 6px}.tiernext{margin-top:6px;font-size:11.5px;font-weight:600;color:#17632f}.cq .tip{font-size:10.5px;line-height:1.4}.cq .legend{margin-top:8px}.cq .tip{margin-top:6px}
+.cq .grid th,.cq .grid td{height:19px}.cq .grid td.lab{padding:1px 7px;line-height:1.15}.cq h2{font-size:20px;margin-bottom:0}.cq .grid{font-size:12px}.rmb{margin-top:8px;border:1px solid #c9d1de;background:#f6f8fb}.rmb .rmh{background:#e1e8e3;color:#1d4a2c;font-weight:700;font-size:10.5px;padding:2px 8px}.rmb .rmg{display:grid;grid-template-columns:1fr 1fr 1fr}.rmb .rmc{padding:2px 8px 3px;border-top:1px solid #dbe1ea;border-inline-start:1px solid #dbe1ea}.rmb .rmc:first-child{border-inline-start:0}.rmb i{display:block;font-style:normal;font-size:9px;color:#5b6577;line-height:1.25;margin-top:1px}.rmb small{display:block;font-size:9px;color:#5b6577;line-height:1.2}.rmb b{font-size:12.5px;color:#0b1f4a}.rmb .inp{width:100%;box-sizing:border-box;border:0;background:#fff7d6;padding:1px 4px;font:inherit;font-size:12px;height:18px}.cq.dn .grid th,.cq.dn .grid td{height:16px}.cq.dn .grid{font-size:11.5px}.cq .xlbar{margin-bottom:4px}.cq .rule{margin:4px 0 6px}.tiernext{margin-top:6px;font-size:11.5px;font-weight:600;color:#17632f}.cq .tip{font-size:10.5px;line-height:1.4}.cq .legend{margin-top:8px}.cq .tip{margin-top:6px}
 .rich{padding:22px 30px 44px}.rich .rh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rich .pname{font-size:21px;margin:2px 0 0}.rich .pname.ar{font-family:'Tajawal',sans-serif}
 .brand2{display:flex;justify-content:space-between;gap:8px;margin:4px 0 8px;font-size:10.5px;font-weight:600;color:var(--gold-dark);border-bottom:2px solid var(--gold);padding-bottom:5px}.brand2 span:last-child{font-family:'Tajawal',sans-serif}
 .rich.c1 .sqrow{align-items:center;gap:14px}.rich.c1 .sqrow .pc.tall img{aspect-ratio:1/1;object-fit:cover}.sqd .desc2{margin:0 0 6px}
@@ -321,7 +321,7 @@ let lang = 'en';
 try{const q=new URLSearchParams(location.search).get('lang'); if(q==='ar'||q==='en') lang=q; else {const s=localStorage.getItem('atg-lang'); if(s==='ar'||s==='en') lang=s;}}catch(e){}
 const KEY='atg-cat-v8';
 let state={};
-function defState(){const o={};DATA.forEach((d,k)=>{o[k]={p:d.v.map(v=>v.p),q:d.v.map(()=>0),s:d.v.map(()=>0),disc:0,vat:VAT_DEFAULT,pay:'c',mk:0,uc:d.upc||0}});return o}
+function defState(){const o={};DATA.forEach((d,k)=>{o[k]={p:d.v.map(v=>v.p),q:d.v.map(()=>0),s:d.v.map(()=>0),disc:0,vat:VAT_DEFAULT,pay:'c',rp:0,uc:d.upc||0}});return o}
 try{const raw=localStorage.getItem(KEY); state=raw?JSON.parse(raw):defState(); if(!state[0]||state[DATA.length-1]===undefined||DATA.some((d,k)=>!state[k]||state[k].p.length!==d.v.length||state[k].q.length!==d.v.length||(d.single&&(!state[k].s||state[k].s.length!==d.v.length)))) state=defState();}catch(e){state=defState()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 const t=()=>S[lang];
@@ -343,9 +343,10 @@ function tierHint(k){const d=DATA[k],tq=state[k].q.reduce((a,b)=>a+b,0),ar=lang=
  if(idx===d.tiers.length-1)return ar?`✔ أنت في أفضل شريحة سعرية (${fmt(tp(d,d.tiers[idx],state[k].pay))} ر.ع للكرتون).`:`✔ You have the best price tier (${fmt(tp(d,d.tiers[idx],state[k].pay))} OMR per carton).`;
  const nx=d.tiers[idx+1],need=nx.min-tq;return ar?`أضف ${need} كرتون للوصول إلى ${fmt(tp(d,nx,state[k].pay))} ر.ع للكرتون.`:`Add ${need} more carton${need>1?'s':''} to reach ${fmt(tp(d,nx,state[k].pay))} OMR per carton.`}
 function calc(k){const s=state[k];if(DATA[k].tiers)return calcTier(k,s);const rows=s.p.map((_,i)=>r3(s.p[i]*s.q[i]));const sub=r3(rows.reduce((a,b)=>a+b,0));const dAmt=r3(-sub*s.disc/100);const vAmt=0;return{rows,sub,dAmt,vAmt,total:r3(sub+dAmt+vAmt)}}
-function retail(k){const d=DATA[k],st=state[k],c=calc(k),uc=st.uc>0?st.uc:(d.upc||1),mk=+st.mk||0,pr=d.single||0;
- const cost=c.tq>0?c.price/uc:0,shelf=cost*(1+mk/100),pu=shelf-cost,pcn=pu*uc,tot=c.tq*pcn+(d.single&&c.sq?c.sq*pr*mk/100:0);
- return{uc,mk,cost,shelf,pu,pcn,tot,tq:c.tq}}
+function retail(k){const d=DATA[k],st=state[k],c=calc(k),uc=d.upc||1,fixed=d.rp>0,rp=fixed?d.rp:(+st.rp>0?+st.rp:0),pr=d.single||0;
+ const cost=c.tq>0?c.price/uc:0,pu=(rp>0&&c.tq>0)?rp-cost:0,pct=cost>0&&rp>0?pu/cost*100:0;
+ const tot=rp>0?c.tq*uc*(rp-cost)+(d.single&&c.sq?c.sq*(rp-pr):0):0;
+ return{uc,fixed,rp,cost,pu,pct,tot,tq:c.tq,units:c.tq*uc+(d.single?c.sq:0)}}
 const nm=d=>lang==='ar'?d.ar:d.en;
 const nm2=d=>lang==='ar'?d.en:d.ar;
 const lbl=v=>lang==='ar'?v.ar:v.en;
@@ -422,17 +423,16 @@ function pInfoRich(k){const d=DATA[k];
 function tierText(k){const d=DATA[k],ar=lang==='ar',pay=state[k].pay;return d.tiers.map((t,i)=>{const n=d.tiers[i+1];return (n?`${t.min}–${n.min-1}`:`${t.min}+`)+' = '+fmt(tp(d,t,pay))}).join(' · ')}
 function priceFx(d,rQ,rP){ // formula text / excel formula for price per carton
  return d.tiers.slice().reduce((acc,t)=>{const v=d.terms?`CHOOSE(MATCH(${rP},{"Cash","15 days","30 days"},0),${t.p},${t.d15!=null?t.d15:t.p},${t.d30!=null?t.d30:t.p})`:t.p;return `IF(${rQ}>=${t.min},${v},${acc})`},'0')}
-function retailRows(k,rG,rP,rT,sg){const ar=lang==='ar',d=DATA[k],st=state[k],r=retail(k),a=rG+1,b=a+1,c=a+2,e=a+3,f=a+4,g=a+5,h=a+6,x=sg?'<td></td>':'';
- const row=(n,lab,cell,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="rn">${n}</td><td class="lab">${lab}</td>${cell}${x}</tr>`;
- const out=(ref,fx,o,v)=>`<td class="out" data-ref="${ref}" data-fx="=${fx}" data-o="${o}">${v}</td>`;
- return `<tr><td class="rn"></td><td class="hd" colspan="${sg?3:2}" style="text-align:${ar?'right':'left'}">${ar?'ربح المتجر وتكلفة القطعة':'Retailer margin & unit cost'}</td></tr>`
- +row(a,ar?'عدد القطع في الكرتون':'Units per carton',`<td class="ed" data-ref="B${a}"><input class="inp" inputmode="numeric" data-k="${k}" data-f="uc" value="${r.uc}"></td>`)
- +row(b,ar?'نسبة ربح المتجر ٪ (على التكلفة)':'Retailer profit rate % (on cost)',`<td class="ed" data-ref="B${b}"><input class="inp" inputmode="decimal" data-k="${k}" data-f="mk" value="${r.mk}"></td>`)
- +row(c,ar?'تكلفة القطعة على المتجر (ر.ع)':'Unit cost to retailer (OMR)',out('B'+c,`B${rP}/B${a}`,'rc',fmt(r.cost)))
- +row(e,ar?'سعر البيع المقترح للقطعة':'Suggested shelf price / unit',out('B'+e,`B${c}*(1+B${b}/100)`,'rs',fmt(r.shelf)))
- +row(f,ar?'ربح المتجر في القطعة':'Retailer profit / unit',out('B'+f,`B${e}-B${c}`,'ru',fmt(r.pu)))
- +row(g,ar?'ربح المتجر في الكرتون':'Retailer profit / carton',out('B'+g,`B${f}*B${a}`,'rk',fmt(r.pcn)))
- +row(h,ar?'إجمالي ربح المتجر من هذا الشراء':'Retailer total profit (this order)',out('B'+h,`B${g}*B${rT}`+(d.single?`+C${rT}*${d.single}*B${b}/100`:''),'rt',fmt(r.tot)),'tot')}
+function retailBox(k){const ar=lang==='ar',r=retail(k);
+ const c=(lab,body)=>`<div class="rmc"><small>${lab}</small>${body}</div>`;
+ const sp=r.fixed?`<b data-o="rs">${fmt(r.rp)}</b>`:`<input class="inp" inputmode="decimal" data-k="${k}" data-f="rp" value="${r.rp||''}" placeholder="0.000">`;
+ return `<div class="rmb"><div class="rmh">${ar?'ربح المتجر من هذا الشراء':'Retailer profit on this purchase'}</div><div class="rmg">`
+ +c(ar?'عدد القطع المشتراة':'Units bought',`<b data-o="rn">${r.units}</b>`)
+ +c(ar?'سعر المستهلك المقترح للقطعة (ر.ع)':'Suggested consumer price / unit (OMR)',sp)
+ +c(ar?'مبلغ الربح (ر.ع) ونسبته':'Profit (OMR) & %',`<b data-o="rt">${rtTxt(r)}</b><i data-o="ru">${ruTxt(r)}</i>`)
+ +`</div></div>`}
+function rtTxt(r){return r.rp>0&&r.tq>0?fmt(r.tot)+' ('+(Math.round(r.pct*10)/10)+(lang==='ar'?'٪':'%')+')':'—'}
+function ruTxt(r){return r.rp>0&&r.tq>0?(lang==='ar'?'ربح القطعة ':'Profit/unit ')+fmt(r.pu)+' · '+(lang==='ar'?'تكلفة القطعة ':'unit cost ')+fmt(r.cost):(lang==='ar'?'أدخل الكمية وسعر المستهلك':'Enter quantity & consumer price')}
 function pSheetTier(k){const ar=lang==='ar',d=DATA[k],st=state[k],s=t(),nv=d.v.length,rT=nv+1,rM=nv+2,rP=d.terms?nv+3:nv+2,rG=rP+1;
  const sg=!!d.single;const rows=d.v.map((v,i)=>`<tr><td class="rn">${i+1}</td><td class="lab">${lbl(v)}</td><td class="ed" data-ref="B${i+1}"><input class="inp" inputmode="numeric" data-k="${k}" data-f="q${i}" value="${st.q[i]}"></td>${sg?`<td class="ed" data-ref="C${i+1}"><input class="inp" inputmode="numeric" data-k="${k}" data-f="s${i}" value="${st.s[i]}"></td>`:''}</tr>`).join('');
  const tf=priceFx(d,`B${rT}`,`B${rM}`);
@@ -447,10 +447,11 @@ function pSheetTier(k){const ar=lang==='ar',d=DATA[k],st=state[k],s=t(),nv=d.v.l
  ${termRow}
  <tr><td class="rn">${rP}</td><td class="lab">${ar?'سعر الكرتون / القطعة (ر.ع، شامل الضريبة)':(sg?'Price: carton / single (OMR, incl. VAT)':'Price / carton (OMR, incl. VAT)')}</td><td class="out" data-ref="B${rP}" data-fx="=${tf.replace(/"/g,'&quot;')}" data-o="pc">0.000</td>${sg?`<td class="out" data-ref="C${rP}" data-fx="=${d.single}">${fmt(d.single)}</td>`:''}</tr>
  <tr class="tot gt"><td class="rn">${rG}</td><td class="lab">${ar?'الإجمالي (شامل الضريبة)':'Total (incl. VAT)'}</td><td class="out" data-ref="B${rG}" data-fx="=${sg?`B${rT}*B${rP}+C${rT}*C${rP}`:`B${rT}*B${rP}`}" data-o="t"${sg?' colspan="2"':''}>0.000</td></tr>
- ${retailRows(k,rG,rP,rT,sg)}</table>
+ </table>
+ ${retailBox(k)}
  <div class="tiernext" data-o="tn"></div>
  <div class="legend"><i></i><span>${s.legend}</span></div>
- <div class="tip">${ar?'الشرائح (كراتين = ر.ع/كرتون):':'Tiers (cartons = OMR/carton):'} <span data-o="tt">${tierText(k)}</span>.${note?'<br>'+note:''}${sg?'<br>'+(ar?`البيع المفرد: ${fmt(d.single)} ر.ع للقطعة الواحدة، دون حد أدنى.`:`Single sale: ${fmt(d.single)} OMR per piece, no minimum.`):''}<br>${ar?'تكلفة القطعة = سعر الكرتون (حسب الكمية وشروط الدفع) ÷ عدد القطع، شامل الضريبة؛ ونسبة الربح على التكلفة.':'Unit cost = carton price (by qty & terms) ÷ units, incl. VAT; profit rate is on cost.'}<br><b>${d.cashOnly?(ar?'الأسعار شاملة ضريبة القيمة المضافة. البيع نقدًا فقط لهذا المنتج.':'Prices include VAT. Cash payment only for this product.'):(ar?'الأسعار شاملة ضريبة القيمة المضافة.':'Prices include VAT.')}</b></div>
+ <div class="tip">${ar?'الشرائح (كراتين = ر.ع/كرتون):':'Tiers (cartons = OMR/carton):'} <span data-o="tt">${tierText(k)}</span>.${note?'<br>'+note:''}${sg?'<br>'+(ar?`البيع المفرد: ${fmt(d.single)} ر.ع للقطعة الواحدة، دون حد أدنى.`:`Single sale: ${fmt(d.single)} OMR per piece, no minimum.`):''}<br>${ar?'تكلفة القطعة = سعر الكرتون (حسب الكمية وشروط الدفع) ÷ عدد القطع، شامل الضريبة؛ والربح = سعر البيع المقترح − التكلفة.':'Unit cost = carton price (by qty & terms) ÷ units, incl. VAT. Profit = ATG suggested shelf price − unit cost.'}<br><b>${d.cashOnly?(ar?'الأسعار شاملة ضريبة القيمة المضافة. البيع نقدًا فقط لهذا المنتج.':'Prices include VAT. Cash payment only for this product.'):(ar?'الأسعار شاملة ضريبة القيمة المضافة.':'Prices include VAT.')}</b></div>
  <div class="row2"><button class="btn" data-reset="${k}" type="button">${s.reset}</button><button class="btn pri" data-goto="${SUMP}" type="button">${s.sum} →</button></div>${pn(sheetPage(k)+1)}</div>`}
 function pToc(){const s=t();let li=`<li data-goto="${PRIZEP}"><div class="t">${lang==='ar'?'الجوائز ونادي العملاء':'Rewards & Loyalty Club'}<small>${lang==='ar'?'Rewards & Loyalty Club':'الجوائز ونادي العملاء'}</small></div><div class="pgno">${s.pageW} ${PRIZEP+1}</div></li>`+DATA.map((d,k)=>`<li data-goto="${infoPage(k)}"><div class="t">${nm(d)}<small>${nm2(d)} · ${lang==='ar'?d.catAr:d.catEn}</small></div><div class="pgno">${s.pageW} ${infoPage(k)+1}</div></li>`).join('');
  li+=`<li data-goto="${SUMP}"><div class="t">${s.sum}</div><div class="pgno">${s.pageW} ${SUMP+1}</div></li><li data-goto="${CONP}"><div class="t">${s.conT.replace(/<\/?span>/g,'')}</div><div class="pgno">${s.pageW} ${CONP+1}</div></li>`;
@@ -577,7 +578,7 @@ function updateCalc(k){
  const st=book.querySelector(`[data-st="${k}"]`);if(st)st.textContent=fmt(c.total);
  const qq=book.querySelector('#sh'+k+' [data-o="qt"]');if(qq)qq.textContent=state[k].q.reduce((a,b)=>a+b,0);
  if(DATA[k].single){const e=book.querySelector('#sh'+k+' [data-o="sq"]');if(e)e.textContent=c.sq}
- if(DATA[k].tiers){{const r=retail(k),q=o=>book.querySelector('#sh'+k+' [data-o="'+o+'"]');[['rc',r.cost],['rs',r.shelf],['ru',r.pu],['rk',r.pcn],['rt',r.tot]].forEach(x=>{const e=q(x[0]);if(e)e.textContent=fmt(x[1])})}const e=book.querySelector('#sh'+k+' [data-o="pc"]');if(e)e.textContent=fmt(c.price);const th=book.querySelector('#sh'+k+' [data-o="tn"]');if(th)th.textContent=tierHint(k);const tt=book.querySelector('#sh'+k+' [data-o="tt"]');if(tt)tt.textContent=tierText(k)}
+ if(DATA[k].tiers){{const r=retail(k),q=o=>book.querySelector('#sh'+k+' [data-o="'+o+'"]');[['ru',ruTxt(r)],['rn',r.units],['rt',rtTxt(r)]].forEach(x=>{const e=q(x[0]);if(e)e.textContent=x[1]})}const e=book.querySelector('#sh'+k+' [data-o="pc"]');if(e)e.textContent=fmt(c.price);const th=book.querySelector('#sh'+k+' [data-o="tn"]');if(th)th.textContent=tierHint(k);const tt=book.querySelector('#sh'+k+' [data-o="tt"]');if(tt)tt.textContent=tierText(k)}
  const g=book.querySelector('#gt');if(g)g.textContent=fmt(grand());updatePaySum();updateRewards()}
 function payBlockRows(l){const ar=(l||lang)==='ar',b=payBreak(),nmP={c:ar?'نقدًا':'Cash',d15:ar?'دفع آجل ١٥ يومًا':'15-day credit',d30:ar?'دفع آجل ٣٠ يومًا':'30-day credit'};return ['c','d15','d30'].filter(x=>b[x]>0).map(x=>[nmP[x],b[x]])}
 function updatePaySum(){const ar=lang==='ar';
@@ -600,7 +601,7 @@ book.addEventListener('input',e=>{const el=e.target;if(!el.classList.contains('i
  if(f[0]==='p')s.p[+f[1]]=n;else if(f[0]==='q')s.q[+f[1]]=Math.floor(n);else if(f[0]==='s'&&f.length>1&&/^s\d+$/.test(f))s.s[+f.slice(1)]=Math.floor(n);else s[f]=n;
  save();updateCalc(k);
  const pk=book.querySelector(`[data-pk="${k}.${f[1]}"]`);if(f[0]==='p'&&pk)pk.textContent=fmt(n);
- const td=el.closest('td');const fv=td.closest('.pg').querySelector('[data-fv]');if(fv)fv.textContent=el.value});
+ const pgE=el.closest('.pg');const fv=pgE&&pgE.querySelector('[data-fv]');if(fv)fv.textContent=el.value});
 book.addEventListener('input',e=>{const el=e.target;if(el.id==='cName'){CUST.name=el.value;saveCust()}else if(el.id==='cPhone'){CUST.phone=el.value;saveCust()}else if(el.id==='cSeller'){SELLER=el.value;saveSeller()}});
 book.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.f!=='pay')return;const k=+el.dataset.k;state[k].pay=el.value;save();updateCalc(k);const td=el.closest('td');const fv=td.closest('.pg').querySelector('[data-fv]');if(fv)fv.textContent=el.options[el.selectedIndex].text});
 book.addEventListener('focusin',e=>{const td=e.target.closest&&e.target.closest('td[data-ref]');if(td)showRef(td)});
