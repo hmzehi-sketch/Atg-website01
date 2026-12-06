@@ -268,6 +268,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
    ============================================================ */
 const WHATSAPP = '96892977136';
 let CUST={name:'',phone:''};try{CUST=Object.assign(CUST,JSON.parse(localStorage.getItem('atg-cust')||'{}'))}catch(e){}
+let SELLER='';try{SELLER=localStorage.getItem('atg-seller')||'';if(!SELLER){const x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now()&&x.name)SELLER=x.name}}catch(e){}
+let SPLIST=[];
+function sellerOpts(){const ar=(typeof lang!=='undefined'&&lang==='ar'),l=SPLIST.slice();if(SELLER&&!l.includes(SELLER))l.unshift(SELLER);return '<option value="">'+(ar?'— اختر البائع —':'— Select salesperson —')+'</option>'+l.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'"'+(n===SELLER?' selected':'')+'>'+n.replace(/</g,'&lt;')+'</option>').join('')}
+setTimeout(async function(){try{const r=await fetch(SB_URL+'/rest/v1/rpc/atg_salespeople',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return;const a=await r.json();if(Array.isArray(a)){SPLIST=a;if(SELLER&&!a.includes(SELLER)){const x=a.find(n=>n.toLowerCase()===SELLER.toLowerCase());SELLER=x||'';saveSeller()}document.querySelectorAll('#cSeller').forEach(el=>{el.innerHTML=sellerOpts()})}}catch(e){}},0);
+const saveSeller=()=>{try{localStorage.setItem('atg-seller',SELLER)}catch(e){}};
 const saveCust=()=>{try{localStorage.setItem('atg-cust',JSON.stringify(CUST))}catch(e){}};
 function normPhone(p){let d=String(p||'').replace(/[^\d]/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d=d.slice(1);if(d.length===8)d='968'+d;return d.length>=10&&d.length<=15?d:''}
 const VAT_DEFAULT = 5;
@@ -489,7 +494,7 @@ function rwCard(id,title,sub){const ar=lang==='ar';return `<div class="rk" id="$
 function pSummary(){const s=t(),ar=lang==='ar';const rows=DATA.map((d,k)=>`<tr data-goto="${infoPage(k)}" style="cursor:pointer"><td>${nm(d)}${d.sfx?` <em style="font-style:normal;color:#8a5a00;font-size:10.5px">(${d.sfx})</em>`:''}<small class="pl" data-sp="${k}"></small></td><td class="r" data-su="${k}">0</td><td class="r"><span data-st="${k}">0.000</span></td></tr>`).join('');
  return `<div class="pg sumpg"><h2>${s.sumT}</h2><div class="rule"></div><table class="sumtbl"><thead><tr><th>${s.product}</th><th class="r">${s.units}</th><th class="r">${s.total}</th></tr></thead><tbody>${rows}<tr class="g"><td colspan="2">${s.grand} ${s.incl}</td><td class="r"><span id="gt">0.000</span></td></tr></tbody></table><div class="paysum" id="paySum" style="display:none"></div>
  ${rwCard('rwdraw',ar?`سحب شهري · ${RW.winners} فائزين × ${RW.prizeOMR} ريال`:`Monthly Draw · ${RW.winners} winners × OMR ${RW.prizeOMR}`,ar?(RW.minOMR>0?`للطلبات من ${RW.minOMR} ريال فأكثر خلال الشهر`:'كل طلب خلال الشهر يدخل في السحب'):(RW.minOMR>0?`Orders of OMR ${RW.minOMR}+ in the month`:'Every order in the month enters the draw'))}
- <div class="cust"><div><label for="cName">${ar?'اسم العميل':'Customer name'}</label><input id="cName" type="text" autocomplete="name" value="${CUST.name.replace(/"/g,'&quot;')}"></div><div><label for="cPhone">${ar?'رقم الجوال (واتساب)':'Phone (WhatsApp)'}</label><input id="cPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" value="${CUST.phone.replace(/"/g,'&quot;')}" placeholder="+968 …"></div></div>
+ <div class="cust"><div><label for="cName">${ar?'اسم العميل':'Customer name'}</label><input id="cName" type="text" autocomplete="name" value="${CUST.name.replace(/"/g,'&quot;')}"></div><div><label for="cPhone">${ar?'رقم الجوال (واتساب)':'Phone (WhatsApp)'}</label><input id="cPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" value="${CUST.phone.replace(/"/g,'&quot;')}" placeholder="+968 …"></div><div style="grid-column:1/-1"><label for="cSeller">${ar?'اسم البائع (المندوب)':'Salesperson name'}</label><select id="cSeller">${sellerOpts()}</select></div></div>
  <div class="row2" style="margin-top:10px"><button class="btn pri" id="bXl" type="button" style="flex:1">${s.dl}</button><button class="btn wa" id="bWa" type="button" style="flex:1">${ar?'إرسال إلى ATG':'Send to ATG'}</button></div><div class="row2" style="margin-top:8px"><button class="btn wa" id="bWc" type="button" style="flex:1">${ar?'أرسل نسخة إلى واتساب الخاص بي':'Send me a copy on WhatsApp'}</button></div><div class="row2" style="margin-top:8px"><button class="btn" id="bPdf" type="button" style="flex:1">${ar?'تحميل PDF':'Download PDF'}</button><button class="btn" id="bImg" type="button" style="flex:1">${ar?'حفظ كصورة':'Save as image'}</button></div><div style="text-align:center;margin-top:8px"><button class="btn" id="bRs" type="button" style="border:0;font-size:11px;text-decoration:underline">${s.resetAll}</button></div>${pn(SUMP+1)}</div>`}
 /* ---------- draw eligibility ---------- */
 function prodQty(){return DATA.map((_,k)=>state[k].q.reduce((a,b)=>a+b,0))}
@@ -597,7 +602,7 @@ book.addEventListener('input',e=>{const el=e.target;if(!el.classList.contains('i
  save();updateCalc(k);
  const pk=book.querySelector(`[data-pk="${k}.${f[1]}"]`);if(f[0]==='p'&&pk)pk.textContent=fmt(n);
  const td=el.closest('td');const fv=td.closest('.pg').querySelector('[data-fv]');if(fv)fv.textContent=el.value});
-book.addEventListener('input',e=>{const el=e.target;if(el.id==='cName'){CUST.name=el.value;saveCust()}else if(el.id==='cPhone'){CUST.phone=el.value;saveCust()}});
+book.addEventListener('input',e=>{const el=e.target;if(el.id==='cName'){CUST.name=el.value;saveCust()}else if(el.id==='cPhone'){CUST.phone=el.value;saveCust()}else if(el.id==='cSeller'){SELLER=el.value;saveSeller()}});
 book.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.f!=='pay')return;const k=+el.dataset.k;state[k].pay=el.value;save();updateCalc(k);const td=el.closest('td');const fv=td.closest('.pg').querySelector('[data-fv]');if(fv)fv.textContent=el.options[el.selectedIndex].text});
 book.addEventListener('focusin',e=>{const td=e.target.closest&&e.target.closest('td[data-ref]');if(td)showRef(td)});
 book.addEventListener('focusout',e=>{const el=e.target;if(!el.classList||!el.classList.contains('inp')||el.tagName==='SELECT')return;
@@ -675,7 +680,7 @@ function sendWa(link,win,mode){const s=t();let lines=[],any=false;
  if(!any){alert(s.waEmpty);return}
  const ri=rewardInfo(),ar=lang==='ar',yes=ar?'ضمن السحب':'In the draw',no=ar?'ليس بعد':'Not yet';
  const hasCash=DATA.some((d,k)=>d.cashOnly&&prodQty()[k]>0);
- const cinfo=(CUST.name||CUST.phone)?((ar?'العميل: ':'Customer: ')+(CUST.name||'-')+'\n'+(ar?'الجوال: ':'Phone: ')+(CUST.phone||'-')+'\n\n'):'';
+ const cinfo=(CUST.name||CUST.phone||SELLER.trim())?((ar?'العميل: ':'Customer: ')+(CUST.name||'-')+'\n'+(ar?'الجوال: ':'Phone: ')+(CUST.phone||'-')+(SELLER.trim()?'\n'+(ar?'البائع: ':'Salesperson: ')+SELLER.trim():'')+'\n\n'):'';
  const head=mode==='copy'?(ar?'مرحبًا '+(CUST.name||'')+'، هذه نسخة من عرض السعر المبدئي الخاص بك من ATG:':'Hello '+(CUST.name||'')+', this is your copy of the pro-forma quotation from ATG:'):s.waHead;
  const msg=head+'\n\n'+cinfo+lines.join('\n')+'\n\n'+s.waTotal+': '+fmt(grand())+' '+s.omr+(function(){const pr=payBlockRows();return pr.length?'\n\n'+(ar?'شروط السداد:':'Payment:')+'\n'+pr.map(r=>'- '+r[0]+': '+fmt(r[1])+' '+s.omr).join('\n'):''})()+'\n\n'+(ar?'السحب الشهري':'Monthly draw')+' ('+RW.winners+(ar?' فائزين × ':' winners × OMR ')+RW.prizeOMR+(ar?' ريال':'')+'): '+(ri.ok?yes:no)+'\n\n'+(link?((ar?'📄 عرض السعر المبدئي (PDF): ':'📄 Pro-forma quotation (PDF): ')+link+'\n\n'):'')+(mode==='copy'?(ar?'للتواصل مع ATG: ':'Contact ATG: ')+'+968 9297 7136 · atgco.om':s.waFoot);
  const url='https://api.whatsapp.com/send?phone='+(mode==='copy'?normPhone(CUST.phone):WHATSAPP)+'&text='+encodeURIComponent(msg);
@@ -704,10 +709,11 @@ async function makeInvoiceCanvas(){
   const dt=new Date().toLocaleDateString(ar?'ar-OM-u-nu-latn':'en-GB',{day:'2-digit',month:'short',year:'numeric'});
   T(ar?'عرض سعر مبدئي':'PRO-FORMA QUOTE',W-M,92,{c:'#fff',w:700,sz:40,a:'right'});
   T(dt,W-M,140,{c:'#C9D3E6',sz:26,a:'right'});
-  const hasC=CUST.name||CUST.phone;let y=hasC?400:290;
-  if(hasC){ctx.fillStyle='#F3EFE2';ctx.fillRect(M,240,W-2*M,120);ctx.fillStyle='#E8A91E';ctx.fillRect(ar?W-M-8:M,240,8,120);
+  const hasS=!!SELLER.trim(),hasC=CUST.name||CUST.phone||hasS,bh=hasS?200:120;let y=hasC?(hasS?480:400):290;
+  if(hasC){ctx.fillStyle='#F3EFE2';ctx.fillRect(M,240,W-2*M,bh);ctx.fillStyle='#E8A91E';ctx.fillRect(ar?W-M-8:M,240,8,bh);
    T(ar?'اسم العميل':'Customer',M+30,278,{sz:20,c:'#A86E0A',w:700});T(CUST.name||'—',M+30,326,{sz:30,w:700});
-   T(ar?'رقم التواصل':'Contact number',W/2+10,278,{sz:20,c:'#A86E0A',w:700});T(CUST.phone||'—',W/2+10,326,{sz:30,w:700})}
+   T(ar?'رقم التواصل':'Contact number',W/2+10,278,{sz:20,c:'#A86E0A',w:700});T(CUST.phone||'—',W/2+10,326,{sz:30,w:700});
+   if(hasS){T(ar?'البائع':'Salesperson',M+30,372,{sz:20,c:'#A86E0A',w:700});T(SELLER.trim(),M+30,416,{sz:30,w:700})}}
   T(ar?'الصنف':'Product',M,y,{w:700,sz:24,c:'#A86E0A'});T(ar?'الكمية':'Units',830,y,{w:700,sz:24,c:'#A86E0A',a:'right'});T(ar?'الإجمالي (ر.ع)':'Total (OMR)',W-M,y,{w:700,sz:24,c:'#A86E0A',a:'right'});
   y+=18;ctx.fillStyle='#E8A91E';ctx.fillRect(M,y,W-2*M,3);y+=46;
   items.forEach(it=>{
@@ -751,7 +757,7 @@ async function uploadQuote(pdf){
  if(!r.ok)throw new Error('upload '+r.status);
  return SB_URL+'/storage/v1/object/public/quotes/'+path}
 async function logQuote(link,kind){try{const pb=payBreak(),it=invoiceData().map(x=>x.n+' x '+x.qx+' = '+x.t+(x.pl&&x.pl.length?' ['+x.pl.join(' ')+']':'')).join('\n');
- await fetch(SB_URL+'/rest/v1/atg_quotes',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({customer_name:CUST.name.trim(),customer_phone:CUST.phone.trim(),lang:lang,total_omr:r3(pb.c+pb.d15+pb.d30),cash_omr:pb.c,days15_omr:pb.d15,days30_omr:pb.d30,items:it,pdf_url:link,sent_via:kind})})}catch(e){console.error(e)}}
+ await fetch(SB_URL+'/rest/v1/atg_quotes',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({customer_name:CUST.name.trim(),customer_phone:CUST.phone.trim(),salesperson:SELLER.trim()||null,lang:lang,total_omr:r3(pb.c+pb.d15+pb.d30),cash_omr:pb.c,days15_omr:pb.d15,days30_omr:pb.d30,items:it,pdf_url:link,sent_via:kind})})}catch(e){console.error(e)}}
 const QCACHE={k:'',link:''};
 async function invoiceAction(kind){
  const s=t(),ar=lang==='ar',wa=(kind==='wa'||kind==='wc');if(!invoiceData().length){alert(s.waEmpty);return}
@@ -763,7 +769,7 @@ async function invoiceAction(kind){
   if(kind==='img'){dlBlob(await cvBlob(cv,'image/png'),base+'.png');return}
   const pdf=await makePdfBlob(cv);
   if(kind==='pdf'){dlBlob(pdf,base+'.pdf');return}
-  const key=JSON.stringify([state,CUST,lang]);let link=QCACHE.k===key?QCACHE.link:null;
+  const key=JSON.stringify([state,CUST,SELLER,lang]);let link=QCACHE.k===key?QCACHE.link:null;
   if(!link){try{link=await uploadQuote(pdf);QCACHE.k=key;QCACHE.link=link;logQuote(link,kind)}catch(e){console.error(e)}}
   if(!link){dlBlob(pdf,base+'.pdf');alert(ar?'تعذّر رفع الملف. تم حفظ PDF على جهازك؛ أرفقه يدويًا في واتساب.':'Could not upload the file. The PDF was saved to your device — attach it manually in WhatsApp.')}
   sendWa(link,win,kind==='wc'?'copy':'atg');
