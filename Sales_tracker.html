@@ -159,35 +159,42 @@ function charts(rows){const w=rows.filter(o=>!o.hol);const c=[];
  if(MGR)c.push(card('مقایسهٔ ویزیتورها (روی نام هر ویزیتور بزنید)','<div id="cmp"></div>').replace('class="card"','class="card wide"'));
  $('ch').innerHTML=c.join('');if(MGR)cmp()}
 
+let CO={day:false,week:true,month:false};
+function cot(k,el){CO[k]=el.open}
+function dt(k,title,body){return `<details ${CO[k]?'open':''} ontoggle="cot('${k}',this)" style="border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#0f141d"><summary style="cursor:pointer;padding:11px 14px;font-weight:700;color:var(--gold);list-style:none;display:flex;justify-content:space-between;align-items:center"><span>${title}</span><span style="color:var(--mut)">▾</span></summary><div style="padding:4px 12px 12px">${body}</div></details>`}
 function commCard(rows){const el=$('comm');const rt=AGG?null:rateOf(cur);
  const has=AGG?VIS.some(u=>rateOf(u.username)):!!rt&&Object.values(rt).some(v=>v!=null);
  const rec=rows.filter(o=>o.cm!=null);let A=null,Tr=null,Tf=null;rows.forEach(o=>{if(o.cT)Tf=cadd(Tf,o.cT);if(o.cm!=null){A=cadd(A,o.cA);Tr=cadd(Tr,o.cT)}});
  const a=ctot(A)||0,tr=ctot(Tr)||0,tf=ctot(Tf)||0,miss=Math.max(0,tr-a);
  const kp=(x,y,z,c)=>`<div class="kpi" style="padding:8px 10px"><small>${x}</small><b style="font-size:17px;${c||''}">${y}</b><small>${z||''}</small></div>`;
+ const pcl=(a,t)=>t>0?`<td class="${a/t>=1?'g':a/t>=.8?'w':'r'}">${pc(a/t)}</td>`:'<td>—</td>';
  let h=`<h3>💰 پورسانت — ${AGG?'مجموع همهٔ ویزیتورها':curName}</h3>`;
- if(!has){h+=`<div class="note" style="margin:0 0 8px">${AGG?'برای هیچ ویزیتوری نرخ پورسانت تعریف نشده است؛ ویزیتور را انتخاب کنید و نرخ را بنویسید.':(ADM?'نرخ پورسانت این ویزیتور هنوز تعریف نشده؛ درصدها را پایین بنویسید.':'نرخ پورسانت برای شما هنوز توسط ادمین تعریف نشده است.')}</div>`}
- else h+=`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:10px">`+kp('پورسانت تا امروز (واقعی)',f3(+a.toFixed(3))+' ر.ع',rec.length+' روز ثبت‌شده','color:var(--ok)')+kp('هدفِ همان روزهای ثبت‌شده',f3(+tr.toFixed(3))+' ر.ع',tr?pc(a/tr)+' تحقق':'')+kp('از دست رفته نسبت به هدف',f3(+miss.toFixed(3))+' ر.ع','تا امروز',miss>0?'color:var(--bad)':'')+kp('پورسانت با تحقق کل هدف ماه',f3(+tf.toFixed(3))+' ر.ع','باقی‌مانده: '+f3(+Math.max(0,tf-a).toFixed(3))+' ر.ع')+'</div>';
+ if(!has)h+=`<div class="note" style="margin:0 0 8px">${AGG?'برای هیچ ویزیتوری نرخ پورسانت تعریف نشده است؛ ویزیتور را انتخاب کنید و نرخ را بنویسید.':(ADM?'نرخ پورسانت این ویزیتور هنوز تعریف نشده؛ درصدها را در بخش «ماه» بنویسید.':'نرخ پورسانت برای شما هنوز توسط ادمین تعریف نشده است.')}</div>`;
+ else h+=`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:6px">`+kp('پورسانت تا امروز (واقعی)',f3(+a.toFixed(3))+' ر.ع',rec.length+' روز ثبت‌شده','color:var(--ok)')+kp('هدفِ همان روزهای ثبت‌شده',f3(+tr.toFixed(3))+' ر.ع',tr?pc(a/tr)+' تحقق':'')+kp('از دست رفته نسبت به هدف',f3(+miss.toFixed(3))+' ر.ع','تا امروز',miss>0?'color:var(--bad)':'')+kp('پورسانت با تحقق کل هدف ماه',f3(+tf.toFixed(3))+' ر.ع','باقی‌مانده: '+f3(+Math.max(0,tf-a).toFixed(3))+' ر.ع')+'</div>';
+ // --- day
+ const w=rows.filter(o=>!o.hol);sc(rows.length);
+ let bd='<div class="tw" style="max-height:320px"><table class="sm" style="min-width:0"><tr><th>تاریخ</th><th>روز</th><th>هدف</th><th>واقعی</th><th>کسری</th><th>تحقق</th></tr>'+w.map(o=>`<tr><td>${o.date.slice(5)}</td><td class="d">${o.dow}</td><td>${f3(+(o.cmT||0).toFixed(3))}</td><td>${o.cm==null?'—':f3(+o.cm.toFixed(3))}</td><td>${o.cm==null?'—':f3(+Math.max(0,o.cmT-o.cm).toFixed(3))}</td>${o.cm==null?'<td>—</td>':pcl(o.cm,o.cmT)}</tr>`).join('')+'</table></div>';
+ bd+=scr(barsGrouped(rows.map(o=>({date:o.date,dow:o.dow,t:o.hol?0:o.cmT,a:o.cm})),'t','a',200,'#8b97ab','#3fb68b'))+`<div class="lg">${L('#8b97ab','پورسانت هدف')}${L('#3fb68b','پورسانت واقعی')}</div>`;
+ const dayH=dt('day','1) پورسانت روز — هدف و واقعی',bd);
+ // --- week
+ let bw='<table class="sm" style="min-width:0"><tr><th>هفته</th><th>هدف هفته</th><th>هدف روزهای ثبت‌شده</th><th>واقعی</th><th>کسری</th><th>تحقق</th></tr>';
+ let gT=0,gR=0,gA=0;wks(rows).forEach(x=>{const t=sum(x.rows,'cmT'),r=x.rows.filter(o=>o.cm!=null),tr2=sum(r,'cmT'),a2=sum(r,'cm');gT+=t;gR+=tr2;gA+=a2;
+  bw+=`<tr><td>${x.n}</td><td>${f3(+t.toFixed(3))}</td><td>${r.length?f3(+tr2.toFixed(3)):'—'}</td><td>${r.length?f3(+a2.toFixed(3)):'—'}</td><td>${r.length?f3(+Math.max(0,tr2-a2).toFixed(3)):'—'}</td>${r.length?pcl(a2,tr2):'<td>—</td>'}</tr>`});
+ bw+=`<tr class="tot"><td>ماه</td><td>${f3(+gT.toFixed(3))}</td><td>${f3(+gR.toFixed(3))}</td><td>${f3(+gA.toFixed(3))}</td><td>${f3(+Math.max(0,gR-gA).toFixed(3))}</td><td>${gR>0?pc(gA/gR):'—'}</td></tr></table><div class="note">«هدف روزهای ثبت‌شده» فقط روزهایی را می‌شمارد که فروش واقعی‌شان ثبت شده؛ کسری و تحقق با همین مقایسه می‌شوند تا روزهای هنوز نیامده کسری حساب نشوند.</div>`;
+ const weekH=dt('week','2) پورسانت هفته — هدف و واقعی',bw);
+ // --- month
  const canEdit=ADM&&!AGG;
  const rows2=[['rest','نرخ کلی ← روی باقی فروش (بدون نرخ اختصاصی)','t']].concat(P.map(p=>[p.k,p.n,p.k]));
- h+='<div class="tw" style="max-height:none"><table class="sm" style="min-width:0"><tr><th>بخش</th><th>نرخ ٪</th><th>مبنای واقعی (بدون مالیات)</th><th>پورسانت واقعی</th><th>مبنای هدف ماه (بدون مالیات)</th><th>پورسانت با هدف کامل</th><th>اختلاف</th></tr>';
+ let bm=`<table class="sm" style="min-width:0;margin-bottom:8px"><tr><th>شرح</th><th>هدف کل ماه</th><th>هدف روزهای ثبت‌شده</th><th>واقعی</th><th>کسری</th><th>تحقق</th></tr><tr class="tot"><td>پورسانت ماه</td><td>${f3(+tf.toFixed(3))}</td><td>${f3(+tr.toFixed(3))}</td><td>${f3(+a.toFixed(3))}</td><td>${f3(+miss.toFixed(3))}</td><td>${tr>0?pc(a/tr):'—'}</td></tr></table>`;
+ bm+='<div class="tw" style="max-height:none"><table class="sm" style="min-width:0"><tr><th>بخش</th><th>نرخ ٪</th><th>مبنای واقعی (بدون مالیات)</th><th>پورسانت واقعی</th><th>مبنای هدف ماه (بدون مالیات)</th><th>پورسانت با هدف کامل</th><th>اختلاف</th></tr>';
  rows2.forEach(r=>{const k=r[0],rv=AGG?null:(rt?rt[r[2]]:null);
   const inp=canEdit?`<input class="t" style="width:70px" type="number" step="0.1" min="0" max="100" data-r="${r[2]}" value="${rv==null?'':rv}" placeholder="—" onchange="setRate()">`:(AGG?'—':(rv==null?'—':rv+'%'));
   const ba=A?A.base[k]||0:null,ca=A?A.com[k]||0:null,bt=Tf?Tf.base[k]||0:null,ct=Tf?Tf.com[k]||0:null;
-  h+=`<tr><td style="text-align:right"><b>${r[1]}</b></td><td>${inp}</td><td>${ba==null?'—':f3(+ba.toFixed(2))}</td><td>${ca==null?'—':f3(+ca.toFixed(3))}</td><td>${bt==null?'—':f3(+bt.toFixed(2))}</td><td>${ct==null?'—':f3(+ct.toFixed(3))}</td><td class="${ct!=null&&ca!=null&&ct-ca>0.0005?'r':'g'}">${ct==null||ca==null?'—':f3(+(ct-ca).toFixed(3))}</td></tr>`});
- h+=`<tr class="tot"><td>جمع</td><td></td><td></td><td>${A?f3(+a.toFixed(3)):'—'}</td><td></td><td>${Tf?f3(+tf.toFixed(3)):'—'}</td><td>${A&&Tf?f3(+(tf-a).toFixed(3)):'—'}</td></tr></table></div>`;
- h+=`<div class="note">فرمول: نرخ اختصاصی هر کالا روی ارزش همان کالا (تعداد × قیمت) اعمال می‌شود؛ «نرخ کلی» روی باقی فروش (فروش کل منهای ارزش کالاهایی که نرخ اختصاصی دارند). اگر نرخ کالا خالی بماند، ارزش آن زیر نرخ کلی حساب می‌شود. پورسانت بعد از کسر ۵٪ مالیات محاسبه می‌شود (مبنا = مبلغ با VAT ÷ ۱٫۰۵)؛ «مبنای هدف» برای کل ماه است.${canEdit?' فقط ادمین نرخ‌ها را تغییر می‌دهد و با تغییر هر خانه ذخیره می‌شود.':''}</div>`;
- if(has){const dw=commV==='day';
-  h+=`<h3 style="margin-top:14px">پورسانت ${dw?'روزانه':'هفتگی'}: هدف و واقعی</h3><div style="display:flex;gap:6px;margin-bottom:8px"><button class="${dw?'sec':''}" onclick="setCV('week')">هفتگی</button><button class="${dw?'':'sec'}" onclick="setCV('day')">روزانه</button></div>`;
-  const pcl=(a,t)=>t>0?`<td class="${a/t>=1?'g':a/t>=.8?'w':'r'}">${pc(a/t)}</td>`:'<td>—</td>';
-  if(dw){const w=rows.filter(o=>!o.hol);
-   h+='<div class="tw" style="max-height:320px"><table class="sm" style="min-width:0"><tr><th>تاریخ</th><th>روز</th><th>هدف</th><th>واقعی</th><th>کسری</th><th>تحقق</th></tr>'+w.map(o=>`<tr><td>${o.date.slice(5)}</td><td class="d">${o.dow}</td><td>${f3(+(o.cmT||0).toFixed(3))}</td><td>${o.cm==null?'—':f3(+o.cm.toFixed(3))}</td><td>${o.cm==null?'—':f3(+Math.max(0,o.cmT-o.cm).toFixed(3))}</td>${o.cm==null?'<td>—</td>':pcl(o.cm,o.cmT)}</tr>`).join('')+'</table></div>';
-   sc(rows.length);h+=scr(barsGrouped(rows.map(o=>({date:o.date,dow:o.dow,t:o.hol?0:o.cmT,a:o.cm})),'t','a',200,'#8b97ab','#3fb68b'))+`<div class="lg">${L('#8b97ab','پورسانت هدف')}${L('#3fb68b','پورسانت واقعی')}</div>`}
-  else{h+='<table class="sm" style="min-width:0"><tr><th>هفته</th><th>هدف هفته</th><th>هدف روزهای ثبت‌شده</th><th>واقعی</th><th>کسری</th><th>تحقق</th></tr>';
-   let gT=0,gR=0,gA=0;wks(rows).forEach(w=>{const t=sum(w.rows,'cmT'),r=w.rows.filter(o=>o.cm!=null),tr2=sum(r,'cmT'),a2=sum(r,'cm');gT+=t;gR+=tr2;gA+=a2;
-    h+=`<tr><td>${w.n}</td><td>${f3(+t.toFixed(3))}</td><td>${r.length?f3(+tr2.toFixed(3)):'—'}</td><td>${r.length?f3(+a2.toFixed(3)):'—'}</td><td>${r.length?f3(+Math.max(0,tr2-a2).toFixed(3)):'—'}</td>${r.length?pcl(a2,tr2):'<td>—</td>'}</tr>`});
-   h+=`<tr class="tot"><td>ماه</td><td>${f3(+gT.toFixed(3))}</td><td>${f3(+gR.toFixed(3))}</td><td>${f3(+gA.toFixed(3))}</td><td>${f3(+Math.max(0,gR-gA).toFixed(3))}</td><td>${gR>0?pc(gA/gR):'—'}</td></tr></table>`;
-   h+='<div class="note">«هدف روزهای ثبت‌شده» فقط روزهایی را می‌شمارد که فروش واقعی‌شان ثبت شده؛ کسری و تحقق با همین مقایسه می‌شوند تا روزهای هنوز نیامده کسری حساب نشوند.</div>'}}
- el.innerHTML=h}
+  bm+=`<tr><td style="text-align:right"><b>${r[1]}</b></td><td>${inp}</td><td>${ba==null?'—':f3(+ba.toFixed(2))}</td><td>${ca==null?'—':f3(+ca.toFixed(3))}</td><td>${bt==null?'—':f3(+bt.toFixed(2))}</td><td>${ct==null?'—':f3(+ct.toFixed(3))}</td><td class="${ct!=null&&ca!=null&&ct-ca>0.0005?'r':'g'}">${ct==null||ca==null?'—':f3(+(ct-ca).toFixed(3))}</td></tr>`});
+ bm+=`<tr class="tot"><td>جمع</td><td></td><td></td><td>${A?f3(+a.toFixed(3)):'—'}</td><td></td><td>${Tf?f3(+tf.toFixed(3)):'—'}</td><td>${A&&Tf?f3(+(tf-a).toFixed(3)):'—'}</td></tr></table></div>`;
+ bm+=`<div class="note">فرمول: نرخ اختصاصی هر کالا روی ارزش همان کالا (تعداد × قیمت) اعمال می‌شود؛ «نرخ کلی» روی باقی فروش (فروش کل منهای ارزش کالاهایی که نرخ اختصاصی دارند). اگر نرخ کالا خالی بماند، ارزش آن زیر نرخ کلی حساب می‌شود. پورسانت بعد از کسر ۵٪ مالیات محاسبه می‌شود (مبنا = مبلغ با VAT ÷ ۱٫۰۵)؛ «مبنای هدف» برای کل ماه است.${canEdit?' فقط ادمین نرخ‌ها را تغییر می‌دهد و با تغییر هر خانه ذخیره می‌شود.':''}</div>`;
+ const monthH=dt('month','3) پورسانت ماه — هدف و واقعی'+(canEdit?' (و تنظیم درصدها)':''),bm);
+ el.innerHTML=h+dayH+weekH+monthH}
 let commV='week';function setCV(v){commV=v;render()}
 async function setRate(){if(!ADM||AGG)return;const b={};document.querySelectorAll('#comm input[data-r]').forEach(i=>{b[i.dataset.r]=i.value===''?null:Math.min(100,Math.max(0,+i.value))});
  try{await rpc('atg_comm_set',{p_token:TK,p_visitor:cur,p:b});RATES[cur]={t:b.t,nitel:b.nitel,fluffy:b.fluffy,coal:b.coal,detergent:b.detergent};st('✓ نرخ پورسانت ذخیره شد','var(--ok)');render()}catch(e){st('نرخ ذخیره نشد: '+e.message,'var(--bad)')}}
