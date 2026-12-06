@@ -23,6 +23,7 @@ main{padding:14px 18px;max-width:1900px;margin:auto}
 .card h3{margin:0 0 8px;font-size:13px;color:var(--gold)}
 .tw{overflow:auto;max-height:78vh}
 table{border-collapse:collapse;width:100%;min-width:1500px}
+table.sm{table-layout:fixed;width:100%}table.sm th,table.sm td{white-space:normal;word-break:break-word;font-size:12px;padding:6px 4px}
 th,td{border:1px solid var(--line);padding:4px 6px;text-align:center;white-space:nowrap}
 th{background:#0f141d;position:sticky;top:0;z-index:2;font-size:11px;color:var(--mut);white-space:pre-line}
 td.d{color:var(--mut)}tr.hol td{opacity:.45}tr.tot td{background:#0f141d;font-weight:700;position:sticky;bottom:0}
@@ -41,6 +42,7 @@ svg text{font-family:Tahoma,Arial;fill:#8b97ab;font-size:10px}.lg{display:flex;g
 <main>
 <div id="chips" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
 <div class="kpis" id="kpis"></div>
+<div class="card" id="comm" style="margin-bottom:14px"></div>
 <div class="lay"><div class="card"><h3 id="th"></h3><div class="tw" id="tbw"><table id="tb"></table></div>
 <div class="note">اعداد هدف از فایل اکسل شما آمده‌اند؛ برای تغییر هدف یک روز، عدد خاکستری زیر هدف را دستی عوض کنید. مبالغ به ریال عمان با VAT. هدف محصولات = تعداد ویزیت موفق × بسته پیشنهادی (نیتل ۲۲ + ۱ اضافه، Fluffy ۲، ذغال ۱، شوینده ۱).</div></div>
 </div><div class="charts" id="ch"></div></main>
@@ -59,13 +61,32 @@ let cur=S?S.username:'',curName=S?S.name:'',D={},ALL=[],tim={};
 const $=id=>document.getElementById(id),num=v=>v===null||v===undefined||v===''?null:+v;
 const f0=v=>v==null?'':Math.round(v).toLocaleString('en'),f1=v=>v==null?'':(+v).toLocaleString('en',{maximumFractionDigits:1}),f3=v=>v==null?'':(+v).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:3}),pc=v=>v==null?'':Math.round(v*100)+'%';
 const days=T.map(t=>({date:t[0],dow:t[1],v:t[2],s:t[3],j:t[4]}));
+
+// ---- commission
+let RATES={};
+const rk=v=>v==null||v===''?null:+v;
+function rateOf(v){return RATES[v]||null}
+function tq(r,d){const ts=r.t_success!=null?+r.t_success:d.s,tj=r.t_sales!=null?+r.t_sales:d.j,q={};P.forEach(p=>q[p.k]=ts?ts*p.q+(p.x||0):0);return{sales:tj,q}}
+const VAT=1.05; // پورسانت بعد از کسر ۵٪ مالیات (مبلغ با VAT ÷ 1.05)
+function comp(sales,q,rt){if(!rt)return null;sales=(sales||0)/VAT;let used=0;const o={base:{},com:{}};
+ P.forEach(p=>{const v=(q[p.k]||0)*p.p/VAT;if(rt[p.k]!=null){used+=v;o.base[p.k]=v;o.com[p.k]=v*rt[p.k]/100}else{o.base[p.k]=0;o.com[p.k]=0}});
+ const rest=Math.max(0,(sales||0)-used);o.base.rest=rest;o.com.rest=rt.t!=null?rest*rt.t/100:0;return o}
+function cadd(a,b){if(!b)return a;if(!a)return JSON.parse(JSON.stringify(b));['base','com'].forEach(g=>Object.keys(b[g]).forEach(k=>a[g][k]=(a[g][k]||0)+b[g][k]));return a}
+function ctot(c){return c?Object.values(c.com).reduce((a,x)=>a+x,0):null}
+function dayComm(d){ // d = day object from days[]
+ let A=null,Tg=null;
+ const one=(row,rt)=>{if(!rt)return;const t=tq(row,d);Tg=cadd(Tg,comp(t.sales,t.q,rt));
+  if(row.sales!=null){const q={};P.forEach(p=>q[p.k]=num(row[p.k])||0);A=cadd(A,comp(+row.sales,q,rt))}};
+ if(AGG){VIS.forEach(u=>one(ALLMAP[u.username+'|'+d.date]||{},rateOf(u.username)))}else one(D[d.date]||{},rateOf(cur));
+ return{A,T:Tg}}
+let ALLMAP={};
 function calc(){ // returns rows with computed
  const rows=days.map(d=>{const r=D[d.date]||{};const o={date:d.date,dow:d.dow,hol:d.s===0&&d.v===0&&d.j===0};
   const m=AGG?Math.max(1,VIS.length):1;o.tv=r.t_visits!=null?+r.t_visits:d.v*m;o.ts=r.t_success!=null?+r.t_success:d.s*m;o.tj=r.t_sales!=null?+r.t_sales:d.j*m;
   o.v=num(r.visits);o.s=num(r.success);o.j=num(r.sales);
   P.forEach(p=>{o['t'+p.k]=o.ts?o.ts*p.q+(p.x||0):0;o[p.k]=num(r[p.k])});
   o.dv=o.v==null?null:Math.max(0,o.tv-o.v);o.ds=o.s==null?null:Math.max(0,o.ts-o.s);o.dj=o.j==null?null:Math.max(0,+(o.tj-o.j).toFixed(3));
-  o.rate=(o.v!=null&&o.s!=null&&o.v>0&&o.s<=o.v)?o.s/o.v:null;o.avg=(o.s!=null&&o.j!=null&&o.s>0)?o.j/o.s:null;o.ach=(o.j!=null&&o.tj>0)?o.j/o.tj:null;return o});
+  {const cc=dayComm(d);o.cA=cc.A;o.cT=cc.T;o.cm=ctot(cc.A);o.cmT=ctot(cc.T)}o.rate=(o.v!=null&&o.s!=null&&o.v>0&&o.s<=o.v)?o.s/o.v:null;o.avg=(o.s!=null&&o.j!=null&&o.s>0)?o.j/o.s:null;o.ach=(o.j!=null&&o.tj>0)?o.j/o.tj:null;return o});
  const TJ=rows.reduce((a,o)=>a+o.tj,0);let cT=0,cA=0,ok=true;
  rows.forEach((o,i)=>{if(o.hol){o.cum=null;o.st='تعطیل';return}cT+=o.tj;if(o.j==null){ok=false;o.cum=null;o.st='ثبت نشده';return}cA+=o.j;
   o.cumT=cT;o.cumA=cA;o.cum=ok?Math.max(0,+(cT-cA).toFixed(3)):null;
@@ -85,19 +106,19 @@ async function del(d){if(!ADM||!confirm('اطلاعات روز '+d+' برای '+
 function sum(rows,k){return rows.reduce((a,o)=>a+(o[k]||0),0)}
 function render(){const rows=calc();$('th').textContent=AGG?'📊 جدول تجمیعی همهٔ ویزیتورها (فقط‌خواندنی؛ هدف = هدف یک ویزیتور × تعداد ویزیتورها)':'ثبت روزانه — '+curName+' (فقط خانه‌های زرد را پر کنید؛ روز بدون فروش = ۰)';const tb=$('tb');
  const hd=['تاریخ','روز','ثبت نهایی','مراجعه\nهدف','مراجعه\nواقعی','مراجعه\nکسری','ویزیت موفق\nهدف','ویزیت موفق\nواقعی','ویزیت موفق\nکسری','فروش\nهدف','فروش\nواقعی','فروش\nکسری','نرخ\nموفقیت','میانگین\nفاکتور','تحقق\nفروش','کسری تجمعی\nفروش','هدف روز بعد\nبا جبران','وضعیت'];
- P.forEach(p=>hd.push(p.n+'\nهدف',p.n+'\nواقعی',p.n+'\nکسری'));
+ P.forEach(p=>hd.push(p.n+'\nهدف',p.n+'\nواقعی',p.n+'\nکسری'));hd.push('پورسانت\nهدف','پورسانت\nواقعی','پورسانت\nکسری');
  let h='<tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
  const lk=d=>AGG||!!(D[d]&&D[d].submitted_at);const inp=(d,k,v)=>`<input class="i" type="number" step="any" data-d="${d}" data-k="${k}" value="${v==null?'':v}" ${lk(d)?'disabled':''} onchange="ed(this)">`;
  const tin=(d,k,v)=>`<input class="t" type="number" step="any" data-d="${d}" data-k="${k}" value="${v}" ${lk(d)||!ADM?'disabled':''} title="فقط ادمین می‌تواند هدف را تغییر دهد" onchange="ed(this)">`;
  let wi=0;rows.forEach((o,i)=>{if(i===0||o.dow==='شنبه'){wi++;h+=`<tr class="wk"><td colspan="${hd.length}">هفته ${wi}</td></tr>`}
   const cls=o.hol?'hol':'';const stc=o.st==='طبق برنامه'?'g':o.st==='کسری تجمعی'||o.st.startsWith('تعداد')?'r':'w';
   h+=`<tr class="${cls}"><td>${o.date.slice(5)}</td><td class="d">${o.dow}</td><td>${act(o)}</td><td>${tin(o.date,'t_visits',o.tv)}</td><td>${inp(o.date,'visits',o.v)}</td><td>${f0(o.dv)}</td><td>${tin(o.date,'t_success',o.ts)}</td><td>${inp(o.date,'success',o.s)}</td><td>${f0(o.ds)}</td><td>${tin(o.date,'t_sales',o.tj)}</td><td>${inp(o.date,'sales',o.j)}</td><td>${f3(o.dj)}</td><td>${pc(o.rate)}</td><td>${f3(o.avg&&+o.avg.toFixed(2))}</td><td class="${o.ach!=null?(o.ach>=1?'g':o.ach>=.8?'w':'r'):''}">${pc(o.ach)}</td><td>${f3(o.cum)}</td><td>${f3(o.next)}</td><td class="${stc}">${o.hol?'تعطیل':o.st}</td>`;
-  P.forEach(p=>{const d=o['t'+p.k]-(o[p.k]||0);h+=`<td>${f0(o['t'+p.k])}</td><td>${inp(o.date,p.k,o[p.k])}</td><td>${o[p.k]==null?'':f0(Math.max(0,o['t'+p.k]-o[p.k]))}</td>`});h+='</tr>'});
+  P.forEach(p=>{const d=o['t'+p.k]-(o[p.k]||0);h+=`<td>${f0(o['t'+p.k])}</td><td>${inp(o.date,p.k,o[p.k])}</td><td>${o[p.k]==null?'':f0(Math.max(0,o['t'+p.k]-o[p.k]))}</td>`});h+=`<td>${o.hol||o.cmT==null?'':f3(+o.cmT.toFixed(3))}</td><td>${o.cm==null?'':f3(+o.cm.toFixed(3))}</td><td>${o.cm==null||o.cmT==null?'':f3(+Math.max(0,o.cmT-o.cm).toFixed(3))}</td></tr>`});
  const rec=rows.filter(o=>o.j!=null);
  h+=`<tr class="tot"><td colspan="3">جمع ماه</td><td>${f0(sum(rows,'tv'))}</td><td>${f0(sum(rec,'v'))}</td><td>${f0(Math.max(0,sum(rec,'tv')-sum(rec,'v')))}</td><td>${f0(sum(rows,'ts'))}</td><td>${f0(sum(rec,'s'))}</td><td>${f0(Math.max(0,sum(rows,'ts')-sum(rec,'s')))}</td><td>${f3(sum(rows,'tj'))}</td><td>${f3(sum(rec,'j'))}</td><td>${f3(Math.max(0,sum(rows,'tj')-sum(rec,'j')))}</td><td>${pc(sum(rec,'v')?sum(rec,'s')/sum(rec,'v'):null)}</td><td>${f3(sum(rec,'s')?+(sum(rec,'j')/sum(rec,'s')).toFixed(2):null)}</td><td>${pc(sum(rows,'tj')?sum(rec,'j')/sum(rows,'tj'):null)}</td><td colspan="2"></td><td></td>`;
- P.forEach(p=>{h+=`<td>${f0(sum(rows,'t'+p.k))}</td><td>${f0(sum(rec,p.k))}</td><td></td>`});h+='</tr>';
+ P.forEach(p=>{h+=`<td>${f0(sum(rows,'t'+p.k))}</td><td>${f0(sum(rec,p.k))}</td><td></td>`});{const cr=rows.filter(o=>o.cm!=null);h+=`<td>${rows.some(o=>o.cmT!=null)?f3(+sum(rows,'cmT').toFixed(3)):''}</td><td>${cr.length?f3(+sum(cr,'cm').toFixed(3)):''}</td><td>${cr.length?f3(+Math.max(0,sum(cr,'cmT')-sum(cr,'cm')).toFixed(3)):''}</td>`}h+='</tr>';
  const sc=tb.parentNode.scrollTop,sl=tb.parentNode.scrollLeft;tb.innerHTML=h;tb.parentNode.scrollTop=sc;tb.parentNode.scrollLeft=sl;
- kpis(rows);charts(rows)}
+ kpis(rows);commCard(rows);charts(rows)}
 function kpis(rows){const rec=rows.filter(o=>o.j!=null),TJ=sum(rows,'tj'),A=sum(rec,'j'),n=rec.filter(o=>!o.hol).length,left=rows.filter(o=>!o.hol).length-n;
  const proj=n?A/rec.reduce((a,o)=>a+o.tj,0)*TJ:null;const k=[['فروش ماه (واقعی)',f3(A)+' ر.ع',`از هدف ${f0(TJ)} ر.ع`,TJ?A/TJ:0],['تحقق نسبت به روزهای ثبت‌شده',pc(rec.length?A/rec.reduce((a,o)=>a+o.tj,0):null)||'—',n+' روز کاری ثبت شده',rec.length?A/rec.reduce((a,o)=>a+o.tj,0):0],
  ['پیش‌بینی پایان ماه',proj==null?'—':f0(proj)+' ر.ع','با همین روند',proj?proj/TJ:0],['کسری تجمعی',f3(Math.max(0,rec.reduce((a,o)=>a+o.tj,0)-A))+' ر.ع',left+' روز کاری باقی‌مانده',0],
@@ -137,10 +158,31 @@ function charts(rows){const w=rows.filter(o=>!o.hol);const c=[];
  c.push(prodCard(rows));
  if(MGR)c.push(card('مقایسهٔ ویزیتورها (روی نام هر ویزیتور بزنید)','<div id="cmp"></div>').replace('class="card"','class="card wide"'));
  $('ch').innerHTML=c.join('');if(MGR)cmp()}
+
+function commCard(rows){const el=$('comm');const rt=AGG?null:rateOf(cur);
+ const has=AGG?VIS.some(u=>rateOf(u.username)):!!rt&&Object.values(rt).some(v=>v!=null);
+ const rec=rows.filter(o=>o.cm!=null);let A=null,Tr=null,Tf=null;rows.forEach(o=>{if(o.cT)Tf=cadd(Tf,o.cT);if(o.cm!=null){A=cadd(A,o.cA);Tr=cadd(Tr,o.cT)}});
+ const a=ctot(A)||0,tr=ctot(Tr)||0,tf=ctot(Tf)||0,miss=Math.max(0,tr-a);
+ const kp=(x,y,z,c)=>`<div class="kpi" style="padding:8px 10px"><small>${x}</small><b style="font-size:17px;${c||''}">${y}</b><small>${z||''}</small></div>`;
+ let h=`<h3>💰 پورسانت — ${AGG?'مجموع همهٔ ویزیتورها':curName}</h3>`;
+ if(!has){h+=`<div class="note" style="margin:0 0 8px">${AGG?'برای هیچ ویزیتوری نرخ پورسانت تعریف نشده است؛ ویزیتور را انتخاب کنید و نرخ را بنویسید.':(ADM?'نرخ پورسانت این ویزیتور هنوز تعریف نشده؛ درصدها را پایین بنویسید.':'نرخ پورسانت برای شما هنوز توسط ادمین تعریف نشده است.')}</div>`}
+ else h+=`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:10px">`+kp('پورسانت تا امروز (واقعی)',f3(+a.toFixed(3))+' ر.ع',rec.length+' روز ثبت‌شده','color:var(--ok)')+kp('هدفِ همان روزهای ثبت‌شده',f3(+tr.toFixed(3))+' ر.ع',tr?pc(a/tr)+' تحقق':'')+kp('از دست رفته نسبت به هدف',f3(+miss.toFixed(3))+' ر.ع','تا امروز',miss>0?'color:var(--bad)':'')+kp('پورسانت با تحقق کل هدف ماه',f3(+tf.toFixed(3))+' ر.ع','باقی‌مانده: '+f3(+Math.max(0,tf-a).toFixed(3))+' ر.ع')+'</div>';
+ const canEdit=ADM&&!AGG;
+ const rows2=[['rest','نرخ کلی ← روی باقی فروش (بدون نرخ اختصاصی)','t']].concat(P.map(p=>[p.k,p.n,p.k]));
+ h+='<div class="tw" style="max-height:none"><table class="sm" style="min-width:0"><tr><th>بخش</th><th>نرخ ٪</th><th>مبنای واقعی (بدون مالیات)</th><th>پورسانت واقعی</th><th>مبنای هدف ماه (بدون مالیات)</th><th>پورسانت با هدف کامل</th><th>اختلاف</th></tr>';
+ rows2.forEach(r=>{const k=r[0],rv=AGG?null:(rt?rt[r[2]]:null);
+  const inp=canEdit?`<input class="t" style="width:70px" type="number" step="0.1" min="0" max="100" data-r="${r[2]}" value="${rv==null?'':rv}" placeholder="—" onchange="setRate()">`:(AGG?'—':(rv==null?'—':rv+'%'));
+  const ba=A?A.base[k]||0:null,ca=A?A.com[k]||0:null,bt=Tf?Tf.base[k]||0:null,ct=Tf?Tf.com[k]||0:null;
+  h+=`<tr><td style="text-align:right"><b>${r[1]}</b></td><td>${inp}</td><td>${ba==null?'—':f3(+ba.toFixed(2))}</td><td>${ca==null?'—':f3(+ca.toFixed(3))}</td><td>${bt==null?'—':f3(+bt.toFixed(2))}</td><td>${ct==null?'—':f3(+ct.toFixed(3))}</td><td class="${ct!=null&&ca!=null&&ct-ca>0.0005?'r':'g'}">${ct==null||ca==null?'—':f3(+(ct-ca).toFixed(3))}</td></tr>`});
+ h+=`<tr class="tot"><td>جمع</td><td></td><td></td><td>${A?f3(+a.toFixed(3)):'—'}</td><td></td><td>${Tf?f3(+tf.toFixed(3)):'—'}</td><td>${A&&Tf?f3(+(tf-a).toFixed(3)):'—'}</td></tr></table></div>`;
+ h+=`<div class="note">فرمول: نرخ اختصاصی هر کالا روی ارزش همان کالا (تعداد × قیمت) اعمال می‌شود؛ «نرخ کلی» روی باقی فروش (فروش کل منهای ارزش کالاهایی که نرخ اختصاصی دارند). اگر نرخ کالا خالی بماند، ارزش آن زیر نرخ کلی حساب می‌شود. پورسانت بعد از کسر ۵٪ مالیات محاسبه می‌شود (مبنا = مبلغ با VAT ÷ ۱٫۰۵)؛ «مبنای هدف» برای کل ماه است.${canEdit?' فقط ادمین نرخ‌ها را تغییر می‌دهد و با تغییر هر خانه ذخیره می‌شود.':''}</div>`;
+ el.innerHTML=h}
+async function setRate(){if(!ADM||AGG)return;const b={};document.querySelectorAll('#comm input[data-r]').forEach(i=>{b[i.dataset.r]=i.value===''?null:Math.min(100,Math.max(0,+i.value))});
+ try{await rpc('atg_comm_set',{p_token:TK,p_visitor:cur,p:b});RATES[cur]={t:b.t,nitel:b.nitel,fluffy:b.fluffy,coal:b.coal,detergent:b.detergent};st('✓ نرخ پورسانت ذخیره شد','var(--ok)');render()}catch(e){st('نرخ ذخیره نشد: '+e.message,'var(--bad)')}}
 function allRows(){return AGG?ALL:ALL.filter(r=>r.visitor!==cur).concat(Object.values(D).filter(x=>x.visitor&&x.visitor!=='__all__'))}
 function cmp(){const by={};allRows().forEach(r=>{if(r.sales==null)return;const k=r.visitor,t0=days.find(x=>x.date===r.day),tg=r.t_sales!=null?+r.t_sales:(t0?t0.j:0);const o=by[k]=by[k]||{k,n:r.visitor_name||k,d:0,j:0,s:0,v:0,tg:0};o.d++;o.j+=+r.sales||0;o.s+=+r.success||0;o.v+=+r.visits||0;o.tg+=tg});
  const a=Object.values(by).sort((x,y)=>y.j-x.j);if(!a.length){$('cmp').innerHTML='<div class="note">هنوز دیتایی ثبت نشده</div>';return}const mx=Math.max(1,...a.map(x=>x.j));
- $('cmp').innerHTML='<table style="min-width:0"><tr><th>ویزیتور</th><th>روز ثبت‌شده</th><th>مراجعه</th><th>موفق</th><th>نرخ موفقیت</th><th>فروش (ر.ع)</th><th>هدف همان روزها</th><th>تحقق</th><th style="min-width:160px">مقایسه</th></tr>'+a.map(x=>`<tr style="cursor:pointer" onclick="setVis('${x.k}')"><td style="text-align:right"><b>${x.n}</b></td><td>${x.d}</td><td>${f0(x.v)}</td><td>${f0(x.s)}</td><td>${pc(x.v?x.s/x.v:null)}</td><td>${f3(+x.j.toFixed(2))}</td><td>${f3(+x.tg.toFixed(2))}</td><td class="${x.tg&&x.j>=x.tg?'g':x.tg&&x.j>=.8*x.tg?'w':'r'}">${pc(x.tg?x.j/x.tg:null)}</td><td><div class="bar" style="margin:0"><i style="width:${Math.round(x.j/mx*100)}%"></i></div></td></tr>`).join('')+'</table>'}
+ $('cmp').innerHTML='<table class="sm" style="min-width:0"><tr><th>ویزیتور</th><th>روز ثبت‌شده</th><th>مراجعه</th><th>موفق</th><th>نرخ موفقیت</th><th>فروش (ر.ع)</th><th>هدف همان روزها</th><th>تحقق</th><th style="min-width:160px">مقایسه</th></tr>'+a.map(x=>`<tr style="cursor:pointer" onclick="setVis('${x.k}')"><td style="text-align:right"><b>${x.n}</b></td><td>${x.d}</td><td>${f0(x.v)}</td><td>${f0(x.s)}</td><td>${pc(x.v?x.s/x.v:null)}</td><td>${f3(+x.j.toFixed(2))}</td><td>${f3(+x.tg.toFixed(2))}</td><td class="${x.tg&&x.j>=x.tg?'g':x.tg&&x.j>=.8*x.tg?'w':'r'}">${pc(x.tg?x.j/x.tg:null)}</td><td><div class="bar" style="margin:0"><i style="width:${Math.round(x.j/mx*100)}%"></i></div></td></tr>`).join('')+'</table>'}
 function wks(rows){const w=[];let c=null;rows.forEach(o=>{if(!c||o.dow==='شنبه'){c={n:'هفته '+(w.length+1),rows:[]};w.push(c)}c.rows.push(o)});return w}
 function selp(k){selP=k;charts(calc())}
 function prodCard(rows){const p=P.find(x=>x.k===selP),tk='t'+p.k,u=p.k==='nitel'?'بسته':'کارتن';
@@ -148,13 +190,13 @@ function prodCard(rows){const p=P.find(x=>x.k===selP),tk='t'+p.k,u=p.k==='nitel'
  let h=`<div class="card" id="prodc"><h3>اهداف و عملکرد محصول</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">`+P.map(x=>`<button class="${x.k===selP?'':'sec'}" onclick="selp('${x.k}')">${x.n}</button>`).join('')+'</div>';
  const kp=(a,b,c)=>`<div class="kpi" style="padding:8px 10px"><small>${a}</small><b style="font-size:16px">${b}</b><small>${c||''}</small></div>`;
  h+=`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(105px,1fr));margin-bottom:10px">`+kp('هدف ماه',f0(T)+' '+u)+kp('فروش واقعی',f0(A)+' '+u,'ارزش ≈ '+f3(+(A*p.p).toFixed(2))+' ر.ع')+kp('فاصله تا هدف ماه',f0(left)+' '+u,pc(T?A/T:null)+' تحقق')+kp('کسری روزهای ثبت‌شده',f0(gap)+' '+u,pc(Tr?A/Tr:null)+' تحقق')+'</div>';
- h+='<table style="min-width:0;margin-bottom:10px"><tr><th>هفته</th><th>هدف</th><th>واقعی</th><th>فاصله تا هدف</th><th>تحقق</th></tr>';
+ h+='<table class="sm" style="min-width:0;margin-bottom:10px"><tr><th>هفته</th><th>هدف</th><th>واقعی</th><th>فاصله تا هدف</th><th>تحقق</th></tr>';
  wks(rows).forEach(w=>{const t=sum(w.rows,tk),r=w.rows.filter(o=>o[p.k]!=null),a=sum(r,p.k);h+=`<tr><td>${w.n}</td><td>${f0(t)}</td><td>${r.length?f0(a):'—'}</td><td>${r.length?f0(Math.max(0,t-a)):'—'}</td><td>${r.length&&t?pc(a/t):'—'}</td></tr>`});
  h+=`<tr class="tot"><td>ماه</td><td>${f0(T)}</td><td>${f0(A)}</td><td>${f0(left)}</td><td>${pc(T?A/T:null)||'—'}</td></tr></table>`;
  sc(rows.length);const dr=rows.map(o=>({date:o.date,dow:o.dow,t:o[tk],a:o[p.k]}));
  h+=scr(barsGrouped(dr,'t','a',220,'#8b97ab',p.c));
  h+=`<div class="lg">${L('#8b97ab','هدف روزانه')}${L(p.c,'واقعی')}</div>`;
- h+='<div class="tw" style="max-height:260px;margin-top:8px"><table style="min-width:0"><tr><th>تاریخ</th><th>روز</th><th>هدف</th><th>واقعی</th><th>فاصله تا هدف</th></tr>'+rows.filter(o=>!o.hol).map(o=>`<tr><td>${o.date.slice(5)}</td><td class="d">${o.dow}</td><td>${f0(o[tk])}</td><td>${o[p.k]==null?'—':f0(o[p.k])}</td><td class="${o[p.k]==null?'':o[p.k]>=o[tk]?'g':'r'}">${o[p.k]==null?'—':f0(Math.max(0,o[tk]-o[p.k]))}</td></tr>`).join('')+'</table></div></div>';
+ h+='<div class="tw" style="max-height:260px;margin-top:8px"><table class="sm" style="min-width:0"><tr><th>تاریخ</th><th>روز</th><th>هدف</th><th>واقعی</th><th>فاصله تا هدف</th></tr>'+rows.filter(o=>!o.hol).map(o=>`<tr><td>${o.date.slice(5)}</td><td class="d">${o.dow}</td><td>${f0(o[tk])}</td><td>${o[p.k]==null?'—':f0(o[p.k])}</td><td class="${o[p.k]==null?'':o[p.k]>=o[tk]?'g':'r'}">${o[p.k]==null?'—':f0(Math.max(0,o[tk]-o[p.k]))}</td></tr>`).join('')+'</table></div></div>';
  return h}
 // ---- data
 function st(t,c){const e=$('st');e.textContent=t;e.style.color=c||''}
@@ -163,6 +205,8 @@ function chips(){const c=$('chips');c.style.display='flex';c.innerHTML=`<button 
 async function setVis(k){for(const d of Object.keys(tim)){clearTimeout(tim[d]);delete tim[d];await save(d)}cur=k;AGG=k==='__all__';const u=VIS.find(x=>x.username===k);curName=AGG?'تجمیعی':(u?u.name||u.username:k);load()}
 async function load(){st('در حال بارگذاری...');try{
  if(MGR){ALL=await rpc('atg_sales_all',{p_token:TK})||[];}
+ try{const cr=await rpc('atg_comm_get',{p_token:TK,p_visitor:null})||[];RATES={};cr.forEach(x=>RATES[x.visitor]={t:rk(x.rate_total),nitel:rk(x.rate_nitel),fluffy:rk(x.rate_fluffy),coal:rk(x.rate_coal),detergent:rk(x.rate_detergent)})}catch(e){}
+ ALLMAP={};ALL.forEach(r=>ALLMAP[r.visitor+'|'+r.day]=r);
  if(AGG)D=aggregate();else{const a=await rpc('atg_sales_get',{p_token:TK,p_visitor:cur})||[];D={};a.forEach(x=>D[x.day]=x)}
  st('✓ همگام','var(--ok)')}catch(e){st(e.message==='unauthorized'?'نشست منقضی شد؛ دوباره وارد شوید':'خطا در اتصال','var(--bad)');if(e.message==='unauthorized')setTimeout(()=>{try{sessionStorage.removeItem('atg_session');localStorage.removeItem('atg_session_x')}catch(e){}location.href='index.html'},1500)}if(MGR)chips();render()}
 function ed(el){if(AGG)return;const d=el.dataset.d,k=el.dataset.k;if(D[d]&&D[d].submitted_at){render();return}if(k.startsWith('t_')&&!ADM){render();return}D[d]=D[d]||{visitor:cur,day:d};D[d][k]=el.value===''?null:+el.value;D[d]._dirty=1;setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset&&a.dataset.d?[a.dataset.d,a.dataset.k]:null;render();if(k){const n=document.querySelector(`input[data-d="${k[0]}"][data-k="${k[1]}"]`);if(n){n.focus();try{n.select()}catch(e){}}}},0);clearTimeout(tim[d]);st('در حال ذخیره...');tim[d]=setTimeout(()=>{delete tim[d];save(d)},600)}
