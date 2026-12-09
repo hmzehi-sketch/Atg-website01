@@ -84,13 +84,18 @@ const TK=SS.token||'',ADM=SS.role==='admin';
 async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||r.status);return j}
 function toast(m,bad){const t=$('ts');t.textContent=m;t.style.display='block';t.style.borderColor=bad?'#e07070':'';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 const nz=s=>String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase();
-let USERS=[],AS={},UN=[],RL=[],TAB='u';
+let USERS=[],ARCH=[],AS={},UN=[],RL=[],TAB='u';
+const SYS={admin:['مدیر سیستم',['field','phone','carwash','route','price','sales','plan','catalog','carcat']],sales_manager:['مدیر فروش',['field','phone','carwash','route','price','sales','plan','catalog','carcat']],field_visitor:['ویزیتور حضوری',['field','carwash','sales','catalog','carcat']],phone_visitor:['ویزیتور تلفنی',['phone']],salesperson:['بازاریاب (فروشنده)',['field','carwash','sales','catalog','carcat']],supervisor:['سرپرست',['field','route']],agent:['کارشناس میدانی',['field','route']]};
+const CONF='به آرشیو منتقل شود؟\n\n(حذف کامل انجام نمی‌شود. کاربر دیگر نمی‌تواند وارد شود، ولی اطلاعات و نقش‌هایش می‌ماند و هر زمان قابل بازگردانی است.)';
+const SYSOPT=()=>Object.keys(SYS).filter(k=>k!=='admin').map(k=>[k,SYS[k][0]]);
 const U=id=>UN.find(x=>x.id===id),R=id=>RL.find(x=>x.id===id),us=id=>USERS.find(x=>x.id===id);
 const rolesOf=uid=>(AS[uid]||[]).map(R).filter(Boolean);
 const holders=rid=>USERS.filter(u=>(AS[u.id]||[]).includes(rid));
+function setUsers(h){const all=h.users||[];USERS=all.filter(x=>!x.arch);ARCH=all.filter(x=>x.arch);AS={};(h.assign||[]).forEach(a=>(AS[a.user_id]=AS[a.user_id]||[]).push(a.role_id))}
+async function reload(){try{setUsers(await rpc('atg_hr_users',{p_token:TK}))}catch(e){toast('خطا: '+e.message,1)}}
 async function init(){
  try{const [h,rows]=await Promise.all([rpc('atg_hr_users',{p_token:TK}),rpc('atg_org_list',{p_token:TK})]);
-  USERS=h.users||[];AS={};(h.assign||[]).forEach(a=>(AS[a.user_id]=AS[a.user_id]||[]).push(a.role_id));
+  setUsers(h);
   (rows||[]).forEach(x=>{const d=x.data||{};if(x.archived_at)return;if(x.kind==='unit')UN.push({id:x.id,icon:d.icon||'📁',name:d.name,sort:x.sort});else RL.push({id:x.id,unit:d.unit,name:d.name,sort:x.sort})});
   RL=RL.filter(r=>U(r.unit));
   if(!RL.length){$('app').innerHTML='<div class="ro">فهرست نقش‌ها هنوز ساخته نشده است. یک‌بار صفحه‌ی «Units &amp; Roles» را با حساب ادمین باز کنید و دوباره به اینجا بیایید.</div>';return}
@@ -102,11 +107,11 @@ const chips=(l)=>l.length?`<div class="chips">${l.map(r=>`<span class="chip" onc
 function home(){const ul=TAB==='u';
  $('app').innerHTML=`<h2 class="pt">منابع انسانی</h2><p class="sub">${USERS.length} کاربر · ${UN.length} واحد · ${RL.length} نقش — برای جست‌وجو از کادر بالا استفاده کنید.</p>
  <div class="tabs"><button class="btn ${ul?'on':''}" onclick="TAB='u';home()">👤 کاربران</button><button class="btn ${ul?'':'on'}" onclick="TAB='w';home()">🏢 واحدها</button></div>
- ${ul?`<div class="grid">${USERS.map(u=>{const l=rolesOf(u.id);return `<div class="card" onclick="go('#/u/${u.id}')"><h3>👤 ${esc(u.name)}</h3><div class="ds" style="min-height:0">@${esc(u.username)}</div>${chips(l)}${thermo(l.length)}</div>`}).join('')}</div>`
+ ${ul?`<div class="grid">${USERS.map(u=>{const l=rolesOf(u.id);return `<div class="card" onclick="go('#/u/${u.id}')">${ADM?`<span class="ac"><button onclick="event.stopPropagation();uEdit('${u.id}')" title="ویرایش">✎</button>${u.role!=='admin'?`<button onclick="event.stopPropagation();uDel('${u.id}')" title="آرشیو">🗑</button>`:''}</span>`:''}<h3>👤 ${esc(u.name)}</h3><div class="ds" style="min-height:0">@${esc(u.username)}</div>${chips(l)}${thermo(l.length)}</div>`}).join('')}${ADM?'<div class="card add" onclick="uAdd()">＋ افزودن کاربر</div>':''}</div>${ADM&&ARCH.length?`<div class="arch"><h4>📦 کاربران آرشیو‌شده</h4>${ARCH.map(u=>`<div class="ai"><span>👤 ${esc(u.name)} (@${esc(u.username)})</span><button class="btn" onclick="uRes('${u.id}')">↩ بازگردانی</button></div>`).join('')}</div>`:''}`
  :`<div class="grid">${UN.map(u=>{const rs=RL.filter(r=>r.unit===u.id),n=new Set(rs.flatMap(r=>holders(r.id).map(x=>x.id))).size;return `<div class="card" onclick="go('#/w/${u.id}')"><div class="ic">${esc(u.icon)}</div><h3>${esc(u.name)}</h3><div class="ct">${rs.length} نقش · ${n} نفر ←</div></div>`}).join('')}</div>`}`}
 function user(id){const u=us(id);if(!u)return home();const l=rolesOf(id);
  $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / ${esc(u.name)}</div><h2 class="pt">👤 ${esc(u.name)}</h2><p class="sub">@${esc(u.username)} · نقش سیستمی: ${esc(u.role)}</p>
- ${ADM?`<div class="bar"><button class="btn" onclick="editRoles('${id}')">✎ افزودن / تغییر / حذف نقش‌ها</button></div>`:''}
+ ${ADM?`<div class="bar"><button class="btn" onclick="editRoles('${id}')">✎ افزودن / تغییر / حذف نقش‌ها</button><button class="btn" onclick="uEdit('${id}')">✎ ویرایش کاربر</button>${u.role!=='admin'?`<button class="btn" onclick="uDel('${id}')">🗑 آرشیو کاربر</button>`:''}</div>`:''}
  <div class="sec"><h4>نقش‌های این کاربر</h4>${thermoBox(l.length)}<div class="tw"><table><tr><th>نقش</th><th>واحد</th></tr>${l.map(r=>`<tr onclick="go('#/r/${r.id}')" style="cursor:pointer"><td>${esc(r.name)}</td><td>${esc(U(r.unit).icon)} ${esc(U(r.unit).name)}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">نقشی تعریف نشده است.</td></tr>'}</table></div></div>`}
 const thermoBox=n=>`<div style="padding:10px 16px">${thermo(n)}</div>`;
 function wunit(id){const u=U(id);if(!u)return home();
@@ -115,6 +120,23 @@ function wunit(id){const u=U(id);if(!u)return home();
 function wrole(id){const r=R(id);if(!r)return home();const u=U(r.unit),h=holders(id);
  $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / <a onclick="go('#/w/${u.id}')">${esc(u.name)}</a> / ${esc(r.name)}</div><h2 class="pt">${esc(r.name)}</h2><p class="sub">${esc(u.icon)} ${esc(u.name)} · ${h.length} نفر</p>
  <div class="grid">${h.map(x=>`<div class="card" onclick="go('#/u/${x.id}')"><h3>👤 ${esc(x.name)}</h3><div class="ds" style="min-height:0">@${esc(x.username)}</div>${thermo(rolesOf(x.id).length)}</div>`).join('')||'<div class="empty">هنوز کسی این نقش را ندارد.</div>'}</div>`}
+/* generic form + user CRUD */
+function form(title,fields,ok,label){let h=`<h3>${title}</h3>`;fields.forEach((f,i)=>{h+=`<label>${f.l}</label>`+(f.t==='sel'?`<select id="f${i}">${f.o.map(o=>`<option value="${o[0]}" ${o[0]==f.v?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="f${i}" type="${f.t||'text'}" value="${esc(f.v||'')}" autocomplete="off">`)});
+ h+=`<div class="bb"><button class="btn pri" id="fok">${label||'ذخیره'}</button><button class="btn" onclick="closeM()">انصراف</button></div>`;$('bx').innerHTML=h;$('ov').classList.add('on');
+ $('fok').onclick=async()=>{const b=$('fok');b.disabled=true;try{const r=await ok(fields.map((f,i)=>$('f'+i).value));if(r!==false)closeM()}catch(e){toast('خطا: '+(e.message==='exists'?'این نام کاربری قبلاً وجود دارد':e.message),1)}b.disabled=false};$('f0').focus()}
+function uAdd(){form('➕ کاربر جدید',[{l:'نام و نام خانوادگی',v:''},{l:'نام کاربری (انگلیسی)',v:''},{l:'رمز عبور (حداقل ۴ کاراکتر)',t:'password',v:''},{l:'نقش سیستمی (تعیین‌کننده‌ی دسترسی پیش‌فرض)',t:'sel',v:'field_visitor',o:SYSOPT()}],async v=>{
+ if(!v[0].trim()||!v[1].trim()||v[2].length<4){toast('نام، نام کاربری و رمز (حداقل ۴ کاراکتر) لازم است',1);return false}
+ const apps=SYS[v[3]][1];const r=await rpc('atg_user_add',{p_token:TK,p_name:v[0].trim(),p_username:v[1].trim(),p_password:v[2],p_role:v[3],p_rd:apps.includes('price'),p_apps:apps});
+ await reload();toast('✔ کاربر ساخته شد');go('#/u/'+r.id);route()})}
+function uEdit(id){const u=us(id);const sys=SYS[u.role]?u.role:'agent';form('✎ ویرایش کاربر',[{l:'نام و نام خانوادگی',v:u.name},{l:'نام کاربری',v:u.username},{l:'نقش سیستمی',t:'sel',v:sys,o:u.role==='admin'?[['admin','مدیر سیستم']]:SYSOPT()},{l:'رمز جدید (اگر نمی‌خواهید عوض شود خالی بگذارید)',t:'password',v:''}],async v=>{
+ if(!v[0].trim()||!v[1].trim()){toast('نام و نام کاربری لازم است',1);return false}
+ if(v[3]&&v[3].length<4){toast('رمز حداقل ۴ کاراکتر',1);return false}
+ await rpc('atg_hr_user_edit',{p_token:TK,p_id:id,p_name:v[0].trim(),p_username:v[1].trim()});
+ if(v[2]!==u.role)await rpc('atg_user_update',{p_token:TK,p_id:id,p_patch:{role:v[2]}});
+ if(v[3])await rpc('atg_user_setpass',{p_token:TK,p_id:id,p_new:v[3]});
+ await reload();toast('✔ ذخیره شد');route()})}
+async function uDel(id){if(!confirm(CONF))return;try{await rpc('atg_user_delete',{p_token:TK,p_id:id});await reload();toast('📦 به آرشیو منتقل شد');go('#/');route()}catch(e){toast(e.message==='self'?'نمی‌توانید حساب خودتان را آرشیو کنید':'خطا: '+e.message,1)}}
+async function uRes(id){try{await rpc('atg_user_restore',{p_token:TK,p_id:id});await reload();toast('↩ بازگردانی شد');route()}catch(e){toast('خطا: '+e.message,1)}}
 /* edit */
 function editRoles(id){const u=us(id),cur=new Set(AS[id]||[]);
  let h=`<h3>✎ نقش‌های ${esc(u.name)}</h3><input id="rq" placeholder="جست‌وجوی نقش…" oninput="rf()"><div class="ck" id="rl">${UN.map(un=>{const rs=RL.filter(r=>r.unit===un.id);return rs.length?`<div class="g"><h5>${esc(un.icon)} ${esc(un.name)}</h5>${rs.map(r=>`<label data-n="${esc(nz(r.name+' '+un.name))}"><input type="checkbox" value="${r.id}" ${cur.has(r.id)?'checked':''}> ${esc(r.name)}</label>`).join('')}</div>`:''}).join('')}</div>
