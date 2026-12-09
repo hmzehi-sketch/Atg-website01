@@ -333,7 +333,7 @@ body.is-vis #s1>.fnav,body.is-vis #t-prev2{display:none}
           <div class="loc-box">
             <button class="loc-btn" onclick="getLocation()" id="loc-btn">📡 <span id="t-loc-btn">ثبت موقعیت با یک کلیک</span></button>
             <div class="loc-status" id="loc-status"></div>
-            <div id="s1-map" style="height:210px;border-radius:10px;border:1px solid var(--atg-border);margin:8px 0;display:none"></div>
+            <div id="s1-map" style="height:210px;border-radius:10px;border:1px solid var(--atg-border);margin:8px 0;display:block"></div>
             <div style="margin:8px 0;display:flex;align-items:center;gap:8px">
               <div style="flex:1;height:1px;background:var(--atg-border)"></div>
               <span style="font-size:10px;color:var(--atg-muted);white-space:nowrap" id="t-or-manual">یا وارد کردن دستی</span>
@@ -1586,28 +1586,26 @@ if(TK){syncFromServer().then(()=>renderList()).catch(()=>{})}else renderList();
 })();
 </script>
 <script>
-/* ===== ATG: one-click current location (+ adjustable mini map) ===== */
+/* ===== ATG: one-click current location + always-available map ===== */
 (function(){
 const $=id=>document.getElementById(id);let M=null,K=null;
-const MS={fa:{denied:'دسترسی به موقعیت بسته است. در تنظیمات مرورگر/گوشی اجازه‌ی Location را برای این سایت فعال کنید و دوباره بزنید.',unavail:'موقعیت دریافت نشد؛ GPS گوشی را روشن کنید، یا روی نقشه کلیک کنید.',weak:'دقت پایین است (±{m} متر). در صورت نیاز نقطه را روی نقشه جابه‌جا کنید.',ok:'✓ موقعیت فعلی شما ثبت شد (±{m} متر) — می‌توانید نقطه را روی نقشه جابه‌جا کنید.',map:'یا روی نقشه کلیک کنید'},
-en:{denied:'Location access is blocked. Allow Location for this site in your browser/phone settings, then try again.',unavail:'Could not get your location; turn on GPS, or tap the map.',weak:'Low accuracy (±{m} m). Drag the pin on the map if needed.',ok:'✓ Your current location is saved (±{m} m) — you can drag the pin on the map.',map:'or tap the map'},
-ar:{denied:'الوصول إلى الموقع محظور. فعّل إذن الموقع لهذا الموقع من إعدادات المتصفح/الهاتف ثم أعد المحاولة.',unavail:'تعذّر تحديد موقعك؛ شغّل GPS أو انقر على الخريطة.',weak:'الدقة منخفضة (±{m} م). حرّك الدبوس على الخريطة عند الحاجة.',ok:'✓ تم حفظ موقعك الحالي (±{m} م) — يمكنك تحريك الدبوس على الخريطة.',map:'أو انقر على الخريطة'}};
+const MS={fa:{denied:'دسترسی به موقعیت بسته است. در تنظیمات مرورگر/گوشی اجازه‌ی Location را برای این سایت فعال کنید؛ یا همین حالا روی نقشه‌ی پایین ضربه بزنید.',unavail:'موقعیت دریافت نشد؛ GPS گوشی را روشن کنید یا روی نقشه‌ی پایین ضربه بزنید.',weak:'دقت پایین است (±{m} متر). در صورت نیاز سنجاق را جابه‌جا کنید.',ok:'✓ موقعیت فعلی شما ثبت شد (±{m} متر) — در صورت نیاز سنجاق را جابه‌جا کنید.',pick:'✓ موقعیت روی نقشه ثبت شد',hint:'یا مستقیم روی نقشه ضربه بزنید تا موقعیت ثبت شود.',err:'خطا'},
+en:{denied:'Location access is blocked. Allow Location for this site in your browser/phone settings, or just tap the map below.',unavail:'Could not get your location; turn on GPS or tap the map below.',weak:'Low accuracy (±{m} m). Drag the pin if needed.',ok:'✓ Your current location is saved (±{m} m) — drag the pin if needed.',pick:'✓ Location saved from the map',hint:'Or tap the map directly to set the location.',err:'Error'},
+ar:{denied:'الوصول إلى الموقع محظور. فعّل إذن الموقع لهذا الموقع من إعدادات المتصفح/الهاتف، أو انقر على الخريطة أدناه.',unavail:'تعذّر تحديد موقعك؛ شغّل GPS أو انقر على الخريطة أدناه.',weak:'الدقة منخفضة (±{m} م). حرّك الدبوس عند الحاجة.',ok:'✓ تم حفظ موقعك الحالي (±{m} م) — حرّك الدبوس عند الحاجة.',pick:'✓ تم حفظ الموقع من الخريطة',hint:'أو انقر على الخريطة مباشرة لتحديد الموقع.',err:'خطأ'}};
 const ms=()=>MS[(typeof lang!=='undefined'&&MS[lang])?lang:'fa'];
-function showMap(lat,lng){const el=$('s1-map');if(!el)return;el.style.display='block';if(typeof L==='undefined')return;
- if(!M){M=L.map('s1-map').setView([lat,lng],17);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(M);M.on('click',e=>setP(e.latlng.lat,e.latlng.lng))}
- else M.setView([lat,lng],Math.max(M.getZoom(),16));
- if(K)K.setLatLng([lat,lng]);else{K=L.marker([lat,lng],{draggable:true}).addTo(M);K.on('dragend',()=>{const p=K.getLatLng();setP(p.lat,p.lng)})}
- setTimeout(()=>M.invalidateSize(),60)}
-function setP(lat,lng){$('manual-lat').value=lat.toFixed(6);$('manual-lng').value=lng.toFixed(6);applyManualGPS()}
-const _am=window.applyManualGPS;window.applyManualGPS=function(){_am();if(gpsData)showMap(+gpsData.lat,+gpsData.lng)};
+function initMap(){const el=$('s1-map');if(!el||typeof L==='undefined'||M)return;
+ try{M=L.map('s1-map').setView([23.588,58.383],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(M);M.on('click',e=>{setP(e.latlng.lat,e.latlng.lng);const st=$('loc-status');st.style.color='#0d6e4a';st.textContent=ms().pick})}catch(e){M=null}}
+function pin(lat,lng,zoom){if(!M)return;if(zoom)M.setView([lat,lng],Math.max(M.getZoom(),16));if(K)K.setLatLng([lat,lng]);else{K=L.marker([lat,lng],{draggable:true}).addTo(M);K.on('dragend',()=>{const p=K.getLatLng();setP(p.lat,p.lng)})}}
+function setP(lat,lng){$('manual-lat').value=(+lat).toFixed(6);$('manual-lng').value=(+lng).toFixed(6);applyManualGPS()}
+const _am=window.applyManualGPS;window.applyManualGPS=function(){_am();if(gpsData){initMap();pin(+gpsData.lat,+gpsData.lng,false);if(M)setTimeout(()=>M.invalidateSize(),60)}};
 window.getLocation=function(){const btn=$('loc-btn'),st=$('loc-status'),m=ms();st.style.color='';st.textContent=T[lang]['loc-searching'];btn.disabled=true;
  const fail=t=>{st.style.color='#b91c1c';st.textContent=t;btn.disabled=false};
- const ok=pos=>{const lat=pos.coords.latitude,lng=pos.coords.longitude,acc=Math.round(pos.coords.accuracy||0);setP(lat,lng);gpsData.acc=String(acc);
-  $('loc-coords').textContent=gpsData.lat+', '+gpsData.lng+'  (±'+acc+'m)';st.style.color=acc>100?'#92590a':'#0d6e4a';st.textContent=(acc>100?m.weak:m.ok).replace('{m}',acc);btn.disabled=false};
+ const ok=pos=>{try{const lat=pos.coords.latitude,lng=pos.coords.longitude,acc=Math.round(pos.coords.accuracy||0);setP(lat,lng);if(gpsData)gpsData.acc=String(acc);initMap();pin(lat,lng,true);
+  $('loc-coords').textContent=lat.toFixed(6)+', '+lng.toFixed(6)+'  (±'+acc+'m)';st.style.color=acc>100?'#92590a':'#0d6e4a';st.textContent=(acc>100?m.weak:m.ok).replace('{m}',acc)}catch(x){st.style.color='#b91c1c';st.textContent=m.err+': '+x.message}btn.disabled=false};
  if(!navigator.geolocation){fail(m.unavail);return}
- const go=hi=>navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)fail(m.denied);else if(hi)go(false);else fail(m.unavail)},{enableHighAccuracy:hi,timeout:hi?12000:15000,maximumAge:hi?0:60000});
- go(true)};
-const _sn=window.startNew;window.startNew=function(){_sn();const el=$('s1-map');if(el)el.style.display='none'};
+ const go=hi=>navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)fail(m.denied);else if(hi)go(false);else fail(m.unavail+' ('+e.code+(e.message?': '+e.message:'')+')')},{enableHighAccuracy:hi,timeout:hi?12000:15000,maximumAge:hi?0:60000});
+ try{go(true)}catch(x){fail(m.unavail+' ('+x.message+')')}};
+const _sn=window.startNew;window.startNew=function(){_sn();const el=$('s1-map');if(el)el.style.display='block';const h=$('t-or-manual');setTimeout(()=>{initMap();if(M){M.invalidateSize();M.setView([23.588,58.383],11);if(K){M.removeLayer(K);K=null}}},80)};
 })();
 </script>
 </body>
