@@ -111,12 +111,16 @@ function home(){const ul=TAB==='u';
  :`<div class="grid">${UN.map(u=>{const rs=RL.filter(r=>r.unit===u.id),n=new Set(rs.flatMap(r=>holders(r.id).map(x=>x.id))).size;return `<div class="card" onclick="go('#/w/${u.id}')"><div class="ic">${esc(u.icon)}</div><h3>${esc(u.name)}</h3><div class="ct">${rs.length} نقش · ${n} نفر ←</div></div>`}).join('')}</div>`}`}
 function user(id){const u=us(id);if(!u)return home();const l=rolesOf(id);setTimeout(()=>showProf(id),0);
  $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / ${esc(u.name)}</div><h2 class="pt">👤 ${esc(u.name)}</h2><p class="sub">@${esc(u.username)} · نقش سیستمی: ${esc(u.role)}</p>
- ${ADM?`<div class="bar"><button class="btn" onclick="editRoles('${id}')">✎ افزودن / تغییر / حذف نقش‌ها</button><button class="btn" onclick="uEdit('${id}')">✎ ویرایش کاربر</button>${u.role!=='admin'?`<button class="btn" onclick="uDel('${id}')">🗑 آرشیو کاربر</button>`:''}</div>`:''}
+ ${ADM?`<div class="bar"><button class="btn" onclick="editRoles('${id}')">✎ افزودن / تغییر / حذف نقش‌ها</button><button class="btn" onclick="uEdit('${id}')">✎ ویرایش مشخصات</button><button class="btn" onclick="accForm('${id}')">🔑 حساب کاربری</button>${u.role!=='admin'?`<button class="btn" onclick="uDel('${id}')">🗑 آرشیو کاربر</button>`:''}</div>`:''}
  <div class="sec"><h4>مشخصات کاربر</h4><div id="prof" style="padding:14px 16px"><span style="color:var(--mu)">در حال بارگذاری…</span></div></div>
  <div class="sec"><h4>نقش‌های این کاربر</h4>${thermoBox(l.length)}<div class="tw"><table><tr><th>نقش</th><th>واحد</th></tr>${l.map(r=>`<tr onclick="go('#/r/${r.id}')" style="cursor:pointer"><td>${esc(r.name)}</td><td>${esc(U(r.unit).icon)} ${esc(U(r.unit).name)}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">نقشی تعریف نشده است.</td></tr>'}</table></div></div>`}
+function age(d){const t=new Date(d);if(isNaN(t))return null;const n=new Date();let a=n.getFullYear()-t.getFullYear();if(n.getMonth()<t.getMonth()||(n.getMonth()==t.getMonth()&&n.getDate()<t.getDate()))a--;return a}
 async function showProf(id){const p=await getProf(id),el=$('prof');if(!el||location.hash!=='#/u/'+id)return;
  el.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><div style="width:96px;height:96px;border-radius:50%;background:var(--b4);border:1px solid var(--gold-d);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:38px;flex-shrink:0">${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`:'👤'}</div>
- <div style="flex:1;min-width:200px;font-size:13.5px;line-height:2"><div><span style="color:var(--mu)">شماره تماس:</span> ${p.phone?`<a href="tel:${esc(p.phone)}" style="color:var(--gold-l)" dir="ltr">${esc(p.phone)}</a>`:'—'}</div><div><span style="color:var(--mu)">آدرس:</span> ${esc(p.address)||'—'}</div>
+ <div style="flex:1;min-width:200px;font-size:13.5px;line-height:2"><div><span style="color:var(--mu)">شماره موبایل:</span> ${p.phone?`<a href="tel:${esc(p.phone)}" style="color:var(--gold-l)" dir="ltr">${esc(p.phone)}</a>`:'—'}</div><div><span style="color:var(--mu)">تاریخ تولد:</span> ${p.birth_date?esc(p.birth_date)+(age(p.birth_date)!=null?' ('+age(p.birth_date)+' ساله)':''):'—'} · <span style="color:var(--mu)">جنسیت:</span> ${{male:'مرد',female:'زن'}[p.gender]||'—'}</div>
+ <div><span style="color:var(--mu)">تأهل:</span> ${{single:'مجرد',married:'متأهل'}[p.marital]||'—'}${p.marital==='married'&&p.marriage_date?' · تاریخ ازدواج: '+esc(p.marriage_date):''} · <span style="color:var(--mu)">فرزندان:</span> ${p.children==null?'—':p.children}</div>
+ <div><span style="color:var(--mu)">معرف:</span> ${esc(p.referrer)||'—'}</div>
+ <div><span style="color:var(--mu)">آدرس:</span> ${esc(p.address)||'—'}</div>
  ${ADM?`<div><span style="color:var(--mu)">کارت شناسایی:</span> ${p.id_photo?`<img src="${p.id_photo}" style="max-height:70px;border-radius:6px;vertical-align:middle;cursor:pointer;border:1px solid var(--b4)" onclick="bigImg(this.src)">`:'—'}</div>`:''}</div></div>`}
 function bigImg(src){$('bx').innerHTML=`<img src="${src}" style="width:100%;border-radius:8px"><div class="bb"><button class="btn" onclick="closeM()">بستن</button></div>`;$('ov').classList.add('on')}
 const thermoBox=n=>`<div style="padding:10px 16px">${thermo(n)}</div>`;
@@ -141,35 +145,50 @@ function orgRender(){const ch=[...SEL].map(R).filter(Boolean);
  const un=$('ounit').value;$('orl').innerHTML=un?RL.filter(r=>r.unit===un).map(r=>`<label><input type="checkbox" ${SEL.has(r.id)?'checked':''} onchange="orgTog('${r.id}')"> ${esc(r.name)}</label>`).join('')||'<div class="empty">این واحد نقشی ندارد</div>':'<div class="empty" style="padding:10px">ابتدا یک واحد انتخاب کنید</div>';
  $('ocnt').textContent=SEL.size+' نقش'}
 function orgTog(id){SEL.has(id)?SEL.delete(id):SEL.add(id);orgRender()}
-async function uForm(id){const u=id?us(id):null;SEL=new Set(id?(AS[id]||[]):[]);PH={};const pf=id?await getProf(id):{};const sys=u?(SYS[u.role]?u.role:'agent'):'field_visitor';
- const so=(u&&u.role==='admin')?[['admin','مدیر سیستم']]:SYSOPT();
- $('bx').innerHTML=`<h3>${u?'✎ ویرایش کاربر':'➕ کاربر جدید'}</h3>
- <label>نام و نام خانوادگی</label><input id="fn" value="${esc(u?u.name:'')}" autocomplete="off">
- <label>نام کاربری</label><input id="fu" value="${esc(u?u.username:'')}" autocomplete="off">
- <label>شماره تماس</label><input id="fph" value="${esc(pf.phone||'')}" autocomplete="off" inputmode="tel" dir="ltr" style="text-align:right">
+function pfFields(pf){const g=pf.gender||'',m=pf.marital||'';
+ return `<label>شماره موبایل</label><input id="fph" value="${esc(pf.phone||'')}" autocomplete="off" inputmode="tel" dir="ltr" style="text-align:right">
+ <label>تاریخ تولد</label><input id="fbd" type="date" value="${esc(pf.birth_date||'')}">
+ <label>جنسیت</label><select id="fgd"><option value="">—</option><option value="male" ${g==='male'?'selected':''}>مرد</option><option value="female" ${g==='female'?'selected':''}>زن</option></select>
+ <label>وضعیت تأهل</label><select id="fmr" onchange="$('mdw').style.display=this.value==='married'?'':'none'"><option value="">—</option><option value="single" ${m==='single'?'selected':''}>مجرد</option><option value="married" ${m==='married'?'selected':''}>متأهل</option></select>
+ <div id="mdw" style="display:${m==='married'?'':'none'}"><label>تاریخ ازدواج</label><input id="fmd" type="date" value="${esc(pf.marriage_date||'')}"></div>
+ <label>تعداد فرزندان</label><input id="fch" type="number" min="0" max="30" value="${pf.children==null?'':pf.children}">
+ <label>معرف</label><input id="frf" value="${esc(pf.referrer||'')}" autocomplete="off">
  <label>آدرس</label><textarea id="fad">${esc(pf.address||'')}</textarea>
- ${imgBox('photo','عکس پرسنلی',pf.photo)}${imgBox('id_photo','عکس کارت شناسایی (فقط برای ادمین دیده می‌شود)',pf.id_photo)}
- <label>${u?'رمز جدید (اگر نمی‌خواهید عوض شود خالی بگذارید)':'رمز عبور (حداقل ۴ کاراکتر)'}</label><input id="fp" type="password" autocomplete="new-password">
- <label>نقش سیستمی (دسترسی پیش‌فرض به برنامه‌ها)</label><select id="fs">${so.map(o=>`<option value="${o[0]}" ${o[0]===sys?'selected':''}>${o[1]}</option>`).join('')}</select>
- <label>نقش‌های سازمانی — <b id="ocnt"></b> (می‌توانید از چند واحد، چند نقش اضافه کنید)</label>
- <div class="chips" id="osel" style="margin:0 0 8px"></div>
- <select id="ounit" onchange="orgRender()"><option value="">— ابتدا واحد را انتخاب کنید —</option>${UN.map(x=>`<option value="${x.id}">${esc(x.icon)} ${esc(x.name)}</option>`).join('')}</select>
- <div class="ck" id="orl"></div>
+ ${imgBox('photo','عکس شخصی',pf.photo)}${imgBox('id_photo','عکس کارت شناسایی (فقط برای ادمین دیده می‌شود)',pf.id_photo)}`}
+function pfCollect(){const pp={phone:$('fph').value,address:$('fad').value,birth_date:$('fbd').value,gender:$('fgd').value,marital:$('fmr').value,marriage_date:$('fmr').value==='married'?$('fmd').value:'',children:$('fch').value,referrer:$('frf').value};if('photo' in PH)pp.photo=PH.photo;if('id_photo' in PH)pp.id_photo=PH.id_photo;return pp}
+/* new user: account + profile + roles */
+async function uAdd(){SEL=new Set();PH={};
+ $('bx').innerHTML=`<h3>➕ کاربر جدید</h3>
+ <label>نام و نام خانوادگی</label><input id="fn" autocomplete="off">
+ <label>نام کاربری (انگلیسی)</label><input id="fu" autocomplete="off">
+ <label>رمز عبور (حداقل ۴ کاراکتر)</label><input id="fp" type="password" autocomplete="new-password">
+ <label>نقش سیستمی (دسترسی پیش‌فرض به برنامه‌ها)</label><select id="fs">${SYSOPT().map(o=>`<option value="${o[0]}" ${o[0]==='field_visitor'?'selected':''}>${o[1]}</option>`).join('')}</select>
+ ${pfFields({})}
+ <label>نقش‌های سازمانی — <b id="ocnt"></b></label><div class="chips" id="osel" style="margin:0 0 8px"></div>
+ <select id="ounit" onchange="orgRender()"><option value="">— ابتدا واحد را انتخاب کنید —</option>${UN.map(x=>`<option value="${x.id}">${esc(x.icon)} ${esc(x.name)}</option>`).join('')}</select><div class="ck" id="orl"></div>
  <div class="bb"><button class="btn pri" id="fok">ذخیره</button><button class="btn" onclick="closeM()">انصراف</button></div>`;
  $('ov').classList.add('on');orgRender();$('fn').focus();
  $('fok').onclick=async()=>{const n=$('fn').value.trim(),un=$('fu').value.trim(),pw=$('fp').value,rl=$('fs').value;
-  if(!n||!un){toast('نام و نام کاربری لازم است',1);return}
-  if(!u&&pw.length<4){toast('رمز حداقل ۴ کاراکتر',1);return}
-  if(u&&pw&&pw.length<4){toast('رمز حداقل ۴ کاراکتر',1);return}
+  if(!n||!un){toast('نام و نام کاربری لازم است',1);return}if(pw.length<4){toast('رمز حداقل ۴ کاراکتر',1);return}
   const b=$('fok');b.disabled=true;
-  try{let uid=id;
-   if(u){await rpc('atg_hr_user_edit',{p_token:TK,p_id:id,p_name:n,p_username:un});if(rl!==u.role)await rpc('atg_user_update',{p_token:TK,p_id:id,p_patch:{role:rl}});if(pw)await rpc('atg_user_setpass',{p_token:TK,p_id:id,p_new:pw})}
-   else{const apps=SYS[rl][1];const r=await rpc('atg_user_add',{p_token:TK,p_name:n,p_username:un,p_password:pw,p_role:rl,p_rd:apps.includes('price'),p_apps:apps});uid=r.id}
-   await rpc('atg_hr_set_roles',{p_token:TK,p_user:uid,p_roles:[...SEL]});
-   const pp={phone:$('fph').value,address:$('fad').value};if('photo' in PH)pp.photo=PH.photo;if('id_photo' in PH)pp.id_photo=PH.id_photo;await rpc('atg_hr_profile_save',{p_token:TK,p_user:uid,p:pp});delete PROF[uid];
-   await reload();toast('✔ ذخیره شد');closeM();if(!u)go('#/u/'+uid);route()
+  try{const apps=SYS[rl][1];const r=await rpc('atg_user_add',{p_token:TK,p_name:n,p_username:un,p_password:pw,p_role:rl,p_rd:apps.includes('price'),p_apps:apps});
+   await rpc('atg_hr_set_roles',{p_token:TK,p_user:r.id,p_roles:[...SEL]});await rpc('atg_hr_profile_save',{p_token:TK,p_user:r.id,p:pfCollect()});
+   await reload();toast('✔ کاربر ساخته شد');closeM();go('#/u/'+r.id);route()
   }catch(e){toast('خطا: '+(e.message==='exists'?'این نام کاربری قبلاً وجود دارد':e.message),1)}b.disabled=false}}
-const uAdd=()=>uForm(),uEdit=id=>uForm(id);
+/* edit: profile only (roles are managed by the separate roles button) */
+async function uEdit(id){const u=us(id);PH={};const pf=await getProf(id);
+ $('bx').innerHTML=`<h3>✎ ویرایش مشخصات کاربر</h3><label>نام و نام خانوادگی</label><input id="fn" value="${esc(u.name)}" autocomplete="off">${pfFields(pf)}
+ <div class="bb"><button class="btn pri" id="fok">ذخیره</button><button class="btn" onclick="closeM()">انصراف</button></div>`;$('ov').classList.add('on');
+ $('fok').onclick=async()=>{const n=$('fn').value.trim();if(!n){toast('نام لازم است',1);return}const b=$('fok');b.disabled=true;
+  try{await rpc('atg_hr_user_edit',{p_token:TK,p_id:id,p_name:n,p_username:u.username});await rpc('atg_hr_profile_save',{p_token:TK,p_user:id,p:pfCollect()});delete PROF[id];await reload();toast('✔ ذخیره شد');closeM();route()}catch(e){toast('خطا: '+e.message,1)}b.disabled=false}}
+/* account: username / system role / password */
+function accForm(id){const u=us(id),sys=SYS[u.role]?u.role:'agent',so=u.role==='admin'?[['admin','مدیر سیستم']]:SYSOPT();
+ $('bx').innerHTML=`<h3>🔑 حساب کاربری</h3><label>نام کاربری</label><input id="fu" value="${esc(u.username)}" autocomplete="off">
+ <label>نقش سیستمی (دسترسی پیش‌فرض)</label><select id="fs">${so.map(o=>`<option value="${o[0]}" ${o[0]===sys?'selected':''}>${o[1]}</option>`).join('')}</select>
+ <label>رمز جدید (اگر نمی‌خواهید عوض شود خالی بگذارید)</label><input id="fp" type="password" autocomplete="new-password">
+ <div class="bb"><button class="btn pri" id="fok">ذخیره</button><button class="btn" onclick="closeM()">انصراف</button></div>`;$('ov').classList.add('on');
+ $('fok').onclick=async()=>{const un=$('fu').value.trim(),pw=$('fp').value,rl=$('fs').value;if(!un){toast('نام کاربری لازم است',1);return}if(pw&&pw.length<4){toast('رمز حداقل ۴ کاراکتر',1);return}const b=$('fok');b.disabled=true;
+  try{await rpc('atg_hr_user_edit',{p_token:TK,p_id:id,p_name:u.name,p_username:un});if(rl!==u.role)await rpc('atg_user_update',{p_token:TK,p_id:id,p_patch:{role:rl}});if(pw)await rpc('atg_user_setpass',{p_token:TK,p_id:id,p_new:pw});await reload();toast('✔ ذخیره شد');closeM();route()}catch(e){toast('خطا: '+(e.message==='exists'?'این نام کاربری قبلاً وجود دارد':e.message),1)}b.disabled=false}}
 async function uDel(id){if(!confirm(CONF))return;try{await rpc('atg_user_delete',{p_token:TK,p_id:id});await reload();toast('📦 به آرشیو منتقل شد');go('#/');route()}catch(e){toast(e.message==='self'?'نمی‌توانید حساب خودتان را آرشیو کنید':'خطا: '+e.message,1)}}
 async function uRes(id){try{await rpc('atg_user_restore',{p_token:TK,p_id:id});await reload();toast('↩ بازگردانی شد');route()}catch(e){toast('خطا: '+e.message,1)}}
 /* edit */
