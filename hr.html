@@ -44,7 +44,7 @@ td.ra{white-space:nowrap;width:1%}
 .ai{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--b3);border:1px solid var(--b4);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px;color:var(--mu)}
 .bar{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
 #ov{display:none;position:fixed;inset:0;background:rgba(4,13,26,.85);z-index:50;align-items:center;justify-content:center;padding:14px}
-#ov.on{display:flex}#ov2{display:none;position:fixed;inset:0;background:rgba(4,13,26,.9);z-index:70;align-items:center;justify-content:center;padding:14px}#ov2.on{display:flex}#bx2{background:var(--b2);border:1px solid var(--gold-d);border-radius:10px;width:100%;max-width:640px;max-height:94vh;overflow:auto;padding:18px}#bx2 h3{color:var(--gold-l);margin-bottom:10px;font-size:16px}#bx2 input{background:var(--b3);border:1px solid var(--b4);border-radius:6px;color:var(--wh);font:inherit;padding:8px 10px}
+#ov.on{display:flex}#rem{max-width:1080px;margin:10px auto 0;background:var(--b3);border:1px solid var(--gold-d);border-radius:10px}#rem summary{padding:9px 16px;cursor:pointer;color:var(--gold-l);font-size:13.5px;font-weight:700}#rem.hot{border-color:#ffa24a}#rem.hot summary{color:#ffa24a}#rem .ri{display:flex;gap:10px;align-items:center;padding:7px 16px;border-top:1px solid var(--b4);font-size:13px;cursor:pointer}#rem .ri:hover{background:var(--b4)}#rem .ri b{color:var(--gold-l)}#rem .ri small{margin-inline-start:auto;color:var(--mu)}#rem .ri.td small{color:#ffa24a;font-weight:700}.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.fl select,.fl input{background:var(--b3);border:1px solid var(--b4);color:var(--wh);border-radius:6px;font:inherit;font-size:13px;padding:6px 9px}.cols{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.cols label{font-size:12px;color:var(--mu);background:var(--b3);border:1px solid var(--b4);border-radius:20px;padding:2px 10px;cursor:pointer}.cols label.on{color:var(--gold-l);border-color:var(--gold-d)}.cols input{display:none}#ov2{display:none;position:fixed;inset:0;background:rgba(4,13,26,.9);z-index:70;align-items:center;justify-content:center;padding:14px}#ov2.on{display:flex}#bx2{background:var(--b2);border:1px solid var(--gold-d);border-radius:10px;width:100%;max-width:640px;max-height:94vh;overflow:auto;padding:18px}#bx2 h3{color:var(--gold-l);margin-bottom:10px;font-size:16px}#bx2 input{background:var(--b3);border:1px solid var(--b4);border-radius:6px;color:var(--wh);font:inherit;padding:8px 10px}
 #bx{background:var(--b2);border:1px solid var(--gold-d);border-radius:10px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:20px}
 #bx h3{color:var(--gold-l);margin-bottom:12px;font-size:16px}
 #bx label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
@@ -73,7 +73,8 @@ td.ra{white-space:nowrap;width:1%}
 </style>
 </head>
 <body>
-<header><h1>👥 منابع انسانی — ATG</h1><div class="sw"><input id="q" type="search" autocomplete="off" placeholder="جست‌وجوی کاربر، واحد یا نقش…" oninput="sugg(this.value)"><div id="sg"></div></div><a href="roles.html">🏢 واحدها و نقش‌ها</a><a href="index.html">← پورتال</a></header>
+<header><h1>👥 منابع انسانی — ATG</h1><div class="sw"><input id="q" type="search" autocomplete="off" placeholder="جست‌وجوی کاربر، واحد یا نقش…" oninput="sugg(this.value)"><div id="sg"></div></div><a href="#/list">📋 لیست و خروجی</a><a href="roles.html">🏢 واحدها و نقش‌ها</a><a href="index.html">← پورتال</a></header>
+<details id="rem" style="display:none"></details>
 <main id="app"><div class="empty">در حال بارگذاری…</div></main>
 <div id="ov"><div id="bx"></div></div><div id="ov2"><div id="bx2"></div></div><div id="ts"></div>
 <script>
@@ -84,7 +85,7 @@ const TK=SS.token||'',ADM=SS.role==='admin';
 async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||r.status);return j}
 function toast(m,bad){const t=$('ts');t.textContent=m;t.style.display='block';t.style.borderColor=bad?'#e07070':'';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 const nz=s=>String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase();
-let USERS=[],ARCH=[],AS={},UN=[],RL=[],TAB='u';
+let ALLP={},USERS=[],ARCH=[],AS={},UN=[],RL=[],TAB='u';
 const SYS={admin:['مدیر سیستم',['field','phone','carwash','route','price','sales','plan','catalog','carcat']],sales_manager:['مدیر فروش',['field','phone','carwash','route','price','sales','plan','catalog','carcat']],field_visitor:['ویزیتور حضوری',['field','carwash','sales','catalog','carcat']],phone_visitor:['ویزیتور تلفنی',['phone']],salesperson:['بازاریاب (فروشنده)',['field','carwash','sales','catalog','carcat']],supervisor:['سرپرست',['field','route']],agent:['کارشناس میدانی',['field','route']]};
 const CONF='به آرشیو منتقل شود؟\n\n(حذف کامل انجام نمی‌شود. کاربر دیگر نمی‌تواند وارد شود، ولی اطلاعات و نقش‌هایش می‌ماند و هر زمان قابل بازگردانی است.)';
 const SYSOPT=()=>Object.keys(SYS).filter(k=>k!=='admin').map(k=>[k,SYS[k][0]]);
@@ -92,10 +93,11 @@ const U=id=>UN.find(x=>x.id===id),R=id=>RL.find(x=>x.id===id),us=id=>USERS.find(
 const rolesOf=uid=>(AS[uid]||[]).map(R).filter(Boolean);
 const holders=rid=>USERS.filter(u=>(AS[u.id]||[]).includes(rid));
 function setUsers(h){const all=h.users||[];USERS=all.filter(x=>!x.arch);ARCH=all.filter(x=>x.arch);AS={};(h.assign||[]).forEach(a=>(AS[a.user_id]=AS[a.user_id]||[]).push(a.role_id))}
-async function reload(){try{setUsers(await rpc('atg_hr_users',{p_token:TK}))}catch(e){toast('خطا: '+e.message,1)}}
+async function loadAllP(){try{ALLP={};(await rpc('atg_hr_profiles_all',{p_token:TK})||[]).forEach(x=>ALLP[x.user_id]=x)}catch(e){}remRender()}
+async function reload(){try{setUsers(await rpc('atg_hr_users',{p_token:TK}))}catch(e){toast('خطا: '+e.message,1)}await loadAllP()}
 async function init(){
  try{const [h,rows]=await Promise.all([rpc('atg_hr_users',{p_token:TK}),rpc('atg_org_list',{p_token:TK})]);
-  setUsers(h);
+  setUsers(h);await loadAllP();
   (rows||[]).forEach(x=>{const d=x.data||{};if(x.archived_at)return;if(x.kind==='unit')UN.push({id:x.id,icon:d.icon||'📁',name:d.name,sort:x.sort});else RL.push({id:x.id,unit:d.unit,name:d.name,sort:x.sort})});
   RL=RL.filter(r=>U(r.unit));
   if(!RL.length){$('app').innerHTML='<div class="ro">فهرست نقش‌ها هنوز ساخته نشده است. یک‌بار صفحه‌ی «Units &amp; Roles» را با حساب ادمین باز کنید و دوباره به اینجا بیایید.</div>';return}
@@ -119,11 +121,11 @@ const DL={male:'مرد',female:'زن',single:'مجرد',married:'متأهل',per
 function expiry(d){if(!d)return '';const t=new Date(d);if(isNaN(t))return '';const n=Math.ceil((t-new Date())/864e5);return n<0?` <b style="color:#ff7070">⚠ منقضی شده (${-n} روز پیش)</b>`:n<=60?` <b style="color:#ffa24a">⚠ ${n} روز تا انقضا</b>`:''}
 function dur(d){const t=new Date(d);if(isNaN(t))return '';let m=(new Date().getFullYear()-t.getFullYear())*12+new Date().getMonth()-t.getMonth();if(m<0)return '';return ` (${Math.floor(m/12)} سال و ${m%12} ماه)`}
 async function showProf(id){const p=await getProf(id),el=$('prof');if(!el||location.hash!=='#/u/'+id)return;
- const row=(l,v)=>`<div><span style="color:var(--mu)">${l}:</span> ${v||'—'}</div>`,tel=v=>v?`<a href="tel:${esc(v)}" style="color:var(--gold-l)" dir="ltr">${esc(v)}</a>`:'',st={active:'#4ac98a',leave:'#ffa24a',left:'#ff7070'}[p.emp_status];
+ const row=(l,v)=>`<div><span style="color:var(--mu)">${l}:</span> ${v||'—'}</div>`,tel=v=>v?`<a href="tel:${esc(String(v).replace(/\s/g,''))}" style="color:var(--gold-l)" dir="ltr">${esc(v)}</a>`:'',st={active:'#4ac98a',leave:'#ffa24a',left:'#ff7070'}[p.emp_status];
  el.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><div style="width:96px;height:96px;border-radius:50%;background:var(--b4);border:1px solid var(--gold-d);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:38px;flex-shrink:0">${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`:'👤'}</div>
  <div style="flex:1;min-width:240px;font-size:13.5px;line-height:2">
  ${p.emp_status?`<div><span class="tag" style="border-color:${st};color:${st}">${DL[p.emp_status]}</span></div>`:''}
- ${row('شماره موبایل',tel(p.phone))}${row('تلفن دوم',tel(p.phone2))}${row('ایمیل',p.email?`<a href="mailto:${esc(p.email)}" style="color:var(--gold-l)" dir="ltr">${esc(p.email)}</a>`:'')}
+ ${row('کشور / شهر',esc([p.country,p.city].filter(Boolean).join(' / ')))}${row('شماره موبایل',tel(p.phone))}${row('تلفن دوم',tel(p.phone2))}${row('ایمیل',p.email?`<a href="mailto:${esc(p.email)}" style="color:var(--gold-l)" dir="ltr">${esc(p.email)}</a>`:'')}
  ${row('تماس اضطراری',(p.emergency_name||p.emergency_phone)?esc(p.emergency_name||'')+' '+tel(p.emergency_phone):'')}
  ${row('تاریخ تولد',p.birth_date?esc(p.birth_date)+(age(p.birth_date)!=null?' ('+age(p.birth_date)+' ساله)':''):'')}${row('جنسیت',DL[p.gender])}
  ${row('تأهل',(DL[p.marital]||'')+(p.marital==='married'&&p.marriage_date?' · تاریخ ازدواج: '+esc(p.marriage_date):''))}${row('فرزندان',p.children==null?'':p.children)}
@@ -150,7 +152,7 @@ function img2url(file,max,q){return new Promise((ok,no)=>{const fr=new FileReade
 async function pickImg(inp,key,max){const f=inp.files[0];if(!f)return;try{PH[key]=await img2url(f,max,.78);$('pv_'+key).innerHTML=`<img src="${PH[key]}" style="max-height:90px;border-radius:6px">`}catch(e){toast(e.message,1)}inp.value=''}
 function clrImg(key){PH[key]=null;$('pv_'+key).innerHTML='<span style="color:var(--mu);font-size:12px">بدون تصویر</span>'}
 function imgBox(key,label,cur){return `<label>${label}</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div id="pv_${key}">${cur?`<img src="${cur}" style="max-height:90px;border-radius:6px">`:'<span style="color:var(--mu);font-size:12px">بدون تصویر</span>'}</div><input type="file" accept="image/*" style="width:auto;max-width:210px" onchange="pickImg(this,'${key}',${key==='photo'?480:1000})"><button type="button" class="btn" onclick="clrImg('${key}')">حذف تصویر</button></div>`}
-async function getProf(id){try{PROF[id]=await rpc('atg_hr_profile_get',{p_token:TK,p_user:id})}catch(e){PROF[id]={}}return PROF[id]}
+async function getProf(id){try{PROF[id]=(await rpc('atg_hr_profile_get',{p_token:TK,p_user:id}))||{}}catch(e){PROF[id]={}}return PROF[id]}
 function orgRender(){const ch=[...SEL].map(R).filter(Boolean);
  $('osel').innerHTML=ch.length?ch.map(r=>`<span class="chip" onclick="orgTog('${r.id}')">${esc(r.name)} ✕</span>`).join(''):'<span style="color:var(--mu);font-size:12px">نقشی انتخاب نشده</span>';
  const un=$('ounit').value;$('orl').innerHTML=un?RL.filter(r=>r.unit===un).map(r=>`<label><input type="checkbox" ${SEL.has(r.id)?'checked':''} onchange="orgTog('${r.id}')"> ${esc(r.name)}</label>`).join('')||'<div class="empty">این واحد نقشی ندارد</div>':'<div class="empty" style="padding:10px">ابتدا یک واحد انتخاب کنید</div>';
@@ -159,20 +161,27 @@ function orgTog(id){SEL.has(id)?SEL.delete(id):SEL.add(id);orgRender()}
 const OPT={gender:[['','—'],['male','مرد'],['female','زن']],marital:[['','—'],['single','مجرد'],['married','متأهل']],contract:[['','—'],['permanent','دائم'],['fixed','مدت‌دار'],['probation','آزمایشی'],['daily','روزمزد / پروژه‌ای']],emp_status:[['','—'],['active','فعال'],['leave','مرخصی'],['left','ترک کار']]};
 const PF=[{h:'مشخصات شخصی'},['phone','شماره موبایل','tel'],['birth_date','تاریخ تولد','date'],['gender','جنسیت','sel'],['marital','وضعیت تأهل','sel'],['marriage_date','تاریخ ازدواج','date'],['children','تعداد فرزندان','number'],['referrer','معرف','text'],['education','مدرک تحصیلی','text'],
  {h:'تماس'},['phone2','تلفن دوم','tel'],['email','ایمیل','email'],['emergency_name','تماس اضطراری — نام','text'],['emergency_phone','تماس اضطراری — شماره','tel'],
+ {h:'محل سکونت'},['country','کشور','country'],['city','شهر','city'],
  {h:'اشتغال'},['start_date','تاریخ شروع کار','date'],['contract','نوع قرارداد','sel'],['emp_status','وضعیت اشتغال','sel'],
  {h:'مدارک'},['id_number','شماره کارت شناسایی / اقامت','text'],['id_expiry','تاریخ انقضای کارت شناسایی','date'],['license_no','شماره گواهینامه‌ی رانندگی','text'],['license_expiry','تاریخ انقضای گواهینامه','date']];
+const CC=[['968','🇴🇲 عمان'],['98','🇮🇷 ایران'],['971','🇦🇪 امارات'],['966','🇸🇦 عربستان'],['965','🇰🇼 کویت'],['974','🇶🇦 قطر'],['973','🇧🇭 بحرین'],['964','🇮🇶 عراق'],['967','🇾🇪 یمن'],['962','🇯🇴 اردن'],['963','🇸🇾 سوریه'],['961','🇱🇧 لبنان'],['90','🇹🇷 ترکیه'],['20','🇪🇬 مصر'],['249','🇸🇩 سودان'],['91','🇮🇳 هند'],['92','🇵🇰 پاکستان'],['880','🇧🇩 بنگلادش'],['93','🇦🇫 افغانستان'],['94','🇱🇰 سریلانکا'],['977','🇳🇵 نپال'],['63','🇵🇭 فیلیپین'],['62','🇮🇩 اندونزی'],['251','🇪🇹 اتیوپی'],['254','🇰🇪 کنیا'],['255','🇹🇿 تانزانیا'],['1','🇨🇦🇺🇸 کانادا / آمریکا'],['44','🇬🇧 بریتانیا'],['49','🇩🇪 آلمان'],['7','🇷🇺 روسیه'],['86','🇨🇳 چین']];
+function splitPhone(v){v=String(v||'').replace(/[\s\-()]/g,'');if(!v)return{cc:'968',n:''};if(v[0]!=='+')return{cc:'968',n:v.replace(/^0+/,'')};const d=v.slice(1);const m=CC.map(c=>c[0]).filter(c=>d.startsWith(c)).sort((a,b)=>b.length-a.length)[0];return m?{cc:m,n:d.slice(m.length)}:{cc:'968',n:d}}
+function joinPhone(cc,raw){raw=String(raw||'').trim().replace(/[\s\-()]/g,'');if(!raw)return '';if(/^(\+|00)/.test(raw)){const x=splitPhone('+'+raw.replace(/^(\+|00)/,''));return '+'+x.cc+' '+x.n}return '+'+cc+' '+raw.replace(/^0+/,'')}
 let GEO={};
+const COUNTRIES=CC.map(c=>{const n=c[1].split(' ').slice(1).join(' ');return [n,c[1]]});
+const CITIES={'عمان':['مسقط','سیب','مطرح','بوشر','عامرات','قریات','صحار','صلاله','نزوی','صور','عبری','بریمی','رستاق','بهلا','ادم','سمائل','ابراء','خصب','هیماء','ایبی'],'ایران':['تهران','مشهد','اصفهان','شیراز','تبریز','کرج','قم','اهواز','بندرعباس','رشت','کرمان','یزد','ارومیه','زاهدان','همدان','ساری','گرگان','بوشهر','قزوین','اراک'],'امارات':['دبی','ابوظبی','شارجه','عجمان','العین','رأس‌الخیمه','فجیره','ام‌القیوین'],'عربستان':['ریاض','جده','مکه','مدینه','دمام'],'کانادا / آمریکا':['تورنتو','ونکوور','مونترال','کلگری','نیویورک','لس‌آنجلس']};
+function cityOpts(){const d=$('cities');if(d)d.innerHTML=(CITIES[$('pf_country').value]||[]).map(c=>`<option value="${c}">`).join('')}
 function pfFields(pf){GEO=pf.lat!=null?{lat:pf.lat,lng:pf.lng}:{};let h='';
  PF.forEach(f=>{if(f.h){h+=`<h5 style="color:var(--gold);margin:16px 0 0;font-size:13px;border-bottom:1px solid var(--b4);padding-bottom:3px">${f.h}</h5>`;return}
   const [k,l,t]=f,v=pf[k]==null?'':pf[k];
   const w=k==='marriage_date'?` id="mdw" style="display:${pf.marital==='married'?'':'none'}"`:'';
-  h+=`<div${w}><label>${l}</label>`+(t==='sel'?`<select id="pf_${k}" ${k==='marital'?`onchange="$('mdw').style.display=this.value==='married'?'':'none'"`:''}>${OPT[k].map(o=>`<option value="${o[0]}" ${o[0]===v?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="pf_${k}" type="${t}" value="${esc(v)}" autocomplete="off" ${t==='tel'||t==='email'?'dir="ltr" style="text-align:right"':''} ${t==='number'?'min="0" max="30"':''}>`)+`</div>`});
+  h+=`<div${w}><label>${l}</label>`+(t==='country'?`<select id="pf_country" onchange="cityOpts()"><option value="">—</option>${COUNTRIES.map(c=>`<option value="${c[0]}" ${c[0]===v?'selected':''}>${c[1]}</option>`).join('')}</select>`:t==='city'?`<input id="pf_city" list="cities" value="${esc(v)}" autocomplete="off" placeholder="انتخاب از فهرست یا تایپ شهر"><datalist id="cities"></datalist>`:t==='sel'?`<select id="pf_${k}" ${k==='marital'?`onchange="$('mdw').style.display=this.value==='married'?'':'none'"`:''}>${OPT[k].map(o=>`<option value="${o[0]}" ${o[0]===v?'selected':''}>${o[1]}</option>`).join('')}</select>`:(t==='tel'?(()=>{const x=splitPhone(v);return `<div style="display:flex;gap:6px"><select id="pf_${k}_cc" style="width:auto;max-width:46%;flex-shrink:0">${CC.map(c=>`<option value="${c[0]}" ${c[0]===x.cc?'selected':''}>+${c[0]} ${c[1]}</option>`).join('')}</select><input id="pf_${k}" type="tel" value="${esc(x.n)}" autocomplete="off" dir="ltr" inputmode="tel" style="text-align:left"></div>`})():`<input id="pf_${k}" type="${t}" value="${esc(v)}" autocomplete="off" ${t==='email'?'dir="ltr" style="text-align:right"':''} ${t==='number'?'min="0" max="30"':''}>`))+`</div>`});
  h+=`<h5 style="color:var(--gold);margin:16px 0 0;font-size:13px;border-bottom:1px solid var(--b4);padding-bottom:3px">آدرس و تصاویر</h5><label>آدرس</label><textarea id="pf_address">${esc(pf.address||'')}</textarea><div id="geo" style="margin-top:6px"></div>
  ${imgBox('photo','عکس شخصی',pf.photo)}${imgBox('id_photo','عکس کارت شناسایی (فقط برای ادمین دیده می‌شود)',pf.id_photo)}`;
- setTimeout(geoRender,0);return h}
+ setTimeout(()=>{geoRender();cityOpts()},0);return h}
 const gmap=g=>`https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}`;
 function geoRender(){const el=$('geo');if(!el)return;el.innerHTML=GEO.lat!=null?`<a href="${gmap(GEO)}" target="_blank" rel="noopener" dir="ltr" style="color:var(--gold-l);font-size:12px;word-break:break-all;display:block">${gmap(GEO)}</a><div class="bar" style="margin:6px 0 0"><button type="button" class="btn" onclick="openMap()">✎ تغییر موقعیت</button><button type="button" class="btn" onclick="GEO={};geoRender()">✕ حذف موقعیت</button></div>`:`<button type="button" class="btn" onclick="openMap()">📍 انتخاب آدرس از روی نقشه</button>`}
-function pfCollect(){const pp={};PF.forEach(f=>{if(!f.h)pp[f[0]]=$('pf_'+f[0]).value});if(pp.marital!=='married')pp.marriage_date='';pp.address=$('pf_address').value;pp.lat=GEO.lat!=null?String(GEO.lat):'';pp.lng=GEO.lat!=null?String(GEO.lng):'';if('photo' in PH)pp.photo=PH.photo;if('id_photo' in PH)pp.id_photo=PH.id_photo;return pp}
+function pfCollect(){const pp={};PF.forEach(f=>{if(!f.h)pp[f[0]]=f[2]==='tel'?joinPhone($('pf_'+f[0]+'_cc').value,$('pf_'+f[0]).value):$('pf_'+f[0]).value});if(pp.marital!=='married')pp.marriage_date='';pp.address=$('pf_address').value;pp.lat=GEO.lat!=null?String(GEO.lat):'';pp.lng=GEO.lat!=null?String(GEO.lng):'';if('photo' in PH)pp.photo=PH.photo;if('id_photo' in PH)pp.id_photo=PH.id_photo;return pp}
 /* map picker (Leaflet + OpenStreetMap) */
 let MP=null,MK=null,MA='';
 function loadLeaflet(){return new Promise((ok,no)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const j=document.createElement('script');j.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';j.onload=ok;j.onerror=()=>no(new Error('بارگذاری نقشه ممکن نشد (اینترنت را بررسی کنید)'));document.head.appendChild(j)})}
@@ -196,7 +205,7 @@ async function uAdd(){SEL=new Set();PH={};
  <label>نام کاربری (انگلیسی)</label><input id="fu" autocomplete="off">
  <label>رمز عبور (حداقل ۴ کاراکتر)</label><input id="fp" type="password" autocomplete="new-password">
  <label>نقش سیستمی (دسترسی پیش‌فرض به برنامه‌ها)</label><select id="fs">${SYSOPT().map(o=>`<option value="${o[0]}" ${o[0]==='field_visitor'?'selected':''}>${o[1]}</option>`).join('')}</select>
- ${pfFields({})}
+ ${pfFields({country:'عمان'})}
  <label>نقش‌های سازمانی — <b id="ocnt"></b></label><div class="chips" id="osel" style="margin:0 0 8px"></div>
  <select id="ounit" onchange="orgRender()"><option value="">— ابتدا واحد را انتخاب کنید —</option>${UN.map(x=>`<option value="${x.id}">${esc(x.icon)} ${esc(x.name)}</option>`).join('')}</select><div class="ck" id="orl"></div>
  <div class="bb"><button class="btn pri" id="fok">ذخیره</button><button class="btn" onclick="closeM()">انصراف</button></div>`;
@@ -241,7 +250,42 @@ function sugg(v){const q=nz(v.trim()),g=$('sg');if(!q){g.style.display='none';re
 function pick(h){$('sg').style.display='none';$('q').value='';location.hash=h}
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('sg').querySelector('div[onclick]');if(f)f.click()}});
 document.addEventListener('click',e=>{if(!e.target.closest('.sw'))$('sg').style.display='none'});
+function remItems(){const out=[],t0=new Date();t0.setHours(0,0,0,0);
+ const nxt=(d)=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');if(!m)return null;let y=t0.getFullYear(),o=new Date(y,+m[2]-1,+m[3]);if(o<t0)o=new Date(y+1,+m[2]-1,+m[3]);return{days:Math.round((o-t0)/864e5),n:o.getFullYear()-(+m[1]),date:o}};
+ USERS.forEach(u=>{const p=ALLP[u.id];if(!p||p.emp_status==='left')return;
+  const b=nxt(p.birth_date);if(b&&b.days<=7)out.push({u,k:'b',days:b.days,n:b.n,date:b.date});
+  if(p.marital==='married'){const m=nxt(p.marriage_date);if(m&&m.days<=7)out.push({u,k:'m',days:m.days,n:m.n,date:m.date})}});
+ return out.sort((a,b)=>a.days-b.days)}
+function remRender(){const el=$('rem');if(!el)return;const it=remItems();const was=el.open;
+ el.style.display='';el.className=it.some(x=>x.days===0)?'hot':'';
+ el.innerHTML=`<summary>🔔 یادآوری تولد و سالگرد ازدواج — ${it.length?it.length+' مورد در ۷ روز آینده':'موردی در ۷ روز آینده نیست'}</summary>`+it.map(x=>`<div class="ri ${x.days===0?'td':''}" onclick="go('#/u/${x.u.id}')"><span>${x.k==='b'?'🎂':'💍'}</span><span><b>${esc(x.u.name)}</b> — ${x.k==='b'?'تولد'+(x.n>0&&x.n<100?' '+x.n+' سالگی':''):'سالگرد ازدواج'+(x.n>0&&x.n<80?' ('+x.n+' سال)':'')}</span><small>${x.days===0?'امروز':x.days===1?'فردا':x.days+' روز دیگر'} · ${x.date.toLocaleDateString('fa-IR-u-ca-gregory',{month:'long',day:'numeric'})}</small></div>`).join('');
+ if(it.length&&!remRender.done){el.open=true;remRender.done=1}else el.open=was}
+/* list & export */
+const LC=[['name','نام',1,u=>u.name],['un','نام کاربری',0,u=>u.username],['sys','نقش سیستمی',0,u=>(SYS[u.role]||[u.role])[0]],['org','نقش‌های سازمانی',1,u=>rolesOf(u.id).map(r=>r.name).join('، ')],['unit','واحد',1,u=>[...new Set(rolesOf(u.id).map(r=>U(r.unit).name))].join('، ')],['country','کشور',1,(u,p)=>p.country],['city','شهر',1,(u,p)=>p.city],['phone','موبایل',1,(u,p)=>p.phone],['phone2','تلفن دوم',0,(u,p)=>p.phone2],['email','ایمیل',0,(u,p)=>p.email],['em','تماس اضطراری',0,(u,p)=>[p.emergency_name,p.emergency_phone].filter(Boolean).join(' ')],['bd','تاریخ تولد',0,(u,p)=>p.birth_date],['age','سن',0,(u,p)=>p.birth_date&&age(p.birth_date)!=null?age(p.birth_date):''],['gender','جنسیت',0,(u,p)=>DL[p.gender]],['marital','تأهل',0,(u,p)=>DL[p.marital]],['md','تاریخ ازدواج',0,(u,p)=>p.marriage_date],['ch','فرزندان',0,(u,p)=>p.children],['ref','معرف',0,(u,p)=>p.referrer],['edu','تحصیلات',0,(u,p)=>p.education],['start','شروع کار',0,(u,p)=>p.start_date],['con','قرارداد',0,(u,p)=>DL[p.contract]],['st','وضعیت اشتغال',1,(u,p)=>DL[p.emp_status]],['idn','شماره کارت شناسایی',0,(u,p)=>p.id_number,1],['ide','انقضای کارت شناسایی',0,(u,p)=>p.id_expiry],['lic','شماره گواهینامه',0,(u,p)=>p.license_no],['lice','انقضای گواهینامه',0,(u,p)=>p.license_expiry],['addr','آدرس',0,(u,p)=>p.address],['map','لینک نقشه',0,(u,p)=>p.lat!=null?gmap(p):'']].filter(c=>!c[4]||ADM);
+let LCOLS=null,LF={};
+const uniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'fa'));
+function listRows(){const q=nz((LF.q||'').trim());return USERS.filter(u=>{const p=ALLP[u.id]||{},rs=rolesOf(u.id);
+ if(LF.country&&p.country!==LF.country)return false;if(LF.city&&p.city!==LF.city)return false;if(LF.sys&&u.role!==LF.sys)return false;
+ if(LF.unit&&!rs.some(r=>r.unit===LF.unit))return false;if(LF.role&&!rs.some(r=>r.id===LF.role))return false;
+ if(LF.st&&p.emp_status!==LF.st)return false;if(LF.con&&p.contract!==LF.con)return false;if(LF.gender&&p.gender!==LF.gender)return false;if(LF.marital&&p.marital!==LF.marital)return false;
+ if(q&&!nz(u.name+' '+u.username+' '+(p.phone||'')+' '+(p.city||'')).includes(q))return false;return true})}
+function listView(){if(!LCOLS)LCOLS=new Set(LC.filter(c=>c[2]).map(c=>c[0]));
+ const ps=USERS.map(u=>ALLP[u.id]||{}),sel=(k,l,o)=>`<select onchange="LF.${k}=this.value;listView()"><option value="">${l}: همه</option>${o.map(x=>`<option value="${esc(x[0])}" ${LF[k]===x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
+ const cols=LC.filter(c=>LCOLS.has(c[0])),rows=listRows();
+ $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / لیست و خروجی</div><h2 class="pt">📋 لیست و خروجی پرسنل</h2><p class="sub">${rows.length} نفر از ${USERS.length} — فیلتر کنید، ستون‌ها را انتخاب کنید و خروجی بگیرید.</p>
+ <div class="fl"><input placeholder="جست‌وجوی نام / موبایل / شهر" value="${esc(LF.q||'')}" oninput="LF.q=this.value;listBody()" id="lq">
+ ${sel('country','کشور',uniq(ps.map(p=>p.country)).map(x=>[x,x]))}${sel('city','شهر',uniq(ps.filter(p=>!LF.country||p.country===LF.country).map(p=>p.city)).map(x=>[x,x]))}
+ ${sel('unit','واحد',UN.map(x=>[x.id,x.name]))}${sel('role','نقش سازمانی',RL.filter(r=>!LF.unit||r.unit===LF.unit).map(x=>[x.id,x.name]))}${sel('sys','نقش سیستمی',Object.keys(SYS).map(k=>[k,SYS[k][0]]))}
+ ${sel('st','وضعیت اشتغال',['active','leave','left'].map(k=>[k,DL[k]]))}${sel('con','قرارداد',['permanent','fixed','probation','daily'].map(k=>[k,DL[k]]))}${sel('gender','جنسیت',[['male','مرد'],['female','زن']])}${sel('marital','تأهل',[['single','مجرد'],['married','متأهل']])}
+ <button class="btn" onclick="LF={};listView()">پاک کردن فیلترها</button></div>
+ <div class="cols">${LC.map(c=>`<label class="${LCOLS.has(c[0])?'on':''}"><input type="checkbox" ${LCOLS.has(c[0])?'checked':''} onchange="colTog('${c[0]}')">${c[1]}</label>`).join('')}</div>
+ <div class="bar"><button class="btn" onclick="exportCSV()">⬇️ خروجی Excel (CSV)</button><button class="btn" onclick="window.print()">🖨️ چاپ</button></div><div id="lb"></div>`;listBody()}
+function listBody(){const cols=LC.filter(c=>LCOLS.has(c[0])),rows=listRows();$('lb').innerHTML=`<div class="sec"><div class="tw"><table><tr><th>#</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${rows.map((u,i)=>{const p=ALLP[u.id]||{};return `<tr onclick="go('#/u/${u.id}')" style="cursor:pointer"><td>${i+1}</td>${cols.map(c=>`<td>${esc(c[3](u,p)??'')}</td>`).join('')}</tr>`}).join('')||`<tr><td colspan="${cols.length+1}" class="empty">موردی پیدا نشد</td></tr>`}</table></div></div>`}
+function colTog(k){LCOLS.has(k)?LCOLS.delete(k):LCOLS.add(k);listView()}
+function exportCSV(){const cols=LC.filter(c=>LCOLS.has(c[0])),rows=listRows(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\ufeff'+[cols.map(c=>q(c[1])).join(',')].concat(rows.map(u=>{const p=ALLP[u.id]||{};return cols.map(c=>q(c[3](u,p))).join(',')})).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ATG_personnel_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()}
 function go(h){location.hash=h}
-function route(){const h=location.hash.split('/');if(h[1]==='u')user(h[2]);else if(h[1]==='w')wunit(h[2]);else if(h[1]==='r'||h[1]==='r_')wrole(h[2]);else home();window.scrollTo(0,0)}
+function route(){const h=location.hash.split('/');if(h[1]==='list')listView();else if(h[1]==='u')user(h[2]);else if(h[1]==='w')wunit(h[2]);else if(h[1]==='r'||h[1]==='r_')wrole(h[2]);else home();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);init();
 </script></body></html>
