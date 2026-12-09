@@ -44,7 +44,7 @@ td.ra{white-space:nowrap;width:1%}
 .ai{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--b3);border:1px solid var(--b4);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px;color:var(--mu)}
 .bar{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
 #ov{display:none;position:fixed;inset:0;background:rgba(4,13,26,.85);z-index:50;align-items:center;justify-content:center;padding:14px}
-#ov.on{display:flex}
+#ov.on{display:flex}#ov2{display:none;position:fixed;inset:0;background:rgba(4,13,26,.9);z-index:70;align-items:center;justify-content:center;padding:14px}#ov2.on{display:flex}#bx2{background:var(--b2);border:1px solid var(--gold-d);border-radius:10px;width:100%;max-width:640px;max-height:94vh;overflow:auto;padding:18px}#bx2 h3{color:var(--gold-l);margin-bottom:10px;font-size:16px}#bx2 input{background:var(--b3);border:1px solid var(--b4);border-radius:6px;color:var(--wh);font:inherit;padding:8px 10px}
 #bx{background:var(--b2);border:1px solid var(--gold-d);border-radius:10px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:20px}
 #bx h3{color:var(--gold-l);margin-bottom:12px;font-size:16px}
 #bx label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
@@ -75,7 +75,7 @@ td.ra{white-space:nowrap;width:1%}
 <body>
 <header><h1>👥 منابع انسانی — ATG</h1><div class="sw"><input id="q" type="search" autocomplete="off" placeholder="جست‌وجوی کاربر، واحد یا نقش…" oninput="sugg(this.value)"><div id="sg"></div></div><a href="roles.html">🏢 واحدها و نقش‌ها</a><a href="index.html">← پورتال</a></header>
 <main id="app"><div class="empty">در حال بارگذاری…</div></main>
-<div id="ov"><div id="bx"></div></div><div id="ts"></div>
+<div id="ov"><div id="bx"></div></div><div id="ov2"><div id="bx2"></div></div><div id="ts"></div>
 <script>
 const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -115,12 +115,23 @@ function user(id){const u=us(id);if(!u)return home();const l=rolesOf(id);setTime
  <div class="sec"><h4>مشخصات کاربر</h4><div id="prof" style="padding:14px 16px"><span style="color:var(--mu)">در حال بارگذاری…</span></div></div>
  <div class="sec"><h4>نقش‌های این کاربر</h4>${thermoBox(l.length)}<div class="tw"><table><tr><th>نقش</th><th>واحد</th></tr>${l.map(r=>`<tr onclick="go('#/r/${r.id}')" style="cursor:pointer"><td>${esc(r.name)}</td><td>${esc(U(r.unit).icon)} ${esc(U(r.unit).name)}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">نقشی تعریف نشده است.</td></tr>'}</table></div></div>`}
 function age(d){const t=new Date(d);if(isNaN(t))return null;const n=new Date();let a=n.getFullYear()-t.getFullYear();if(n.getMonth()<t.getMonth()||(n.getMonth()==t.getMonth()&&n.getDate()<t.getDate()))a--;return a}
+const DL={male:'مرد',female:'زن',single:'مجرد',married:'متأهل',permanent:'دائم',fixed:'مدت‌دار',probation:'آزمایشی',daily:'روزمزد / پروژه‌ای',active:'فعال',leave:'مرخصی',left:'ترک کار'};
+function expiry(d){if(!d)return '';const t=new Date(d);if(isNaN(t))return '';const n=Math.ceil((t-new Date())/864e5);return n<0?` <b style="color:#ff7070">⚠ منقضی شده (${-n} روز پیش)</b>`:n<=60?` <b style="color:#ffa24a">⚠ ${n} روز تا انقضا</b>`:''}
+function dur(d){const t=new Date(d);if(isNaN(t))return '';let m=(new Date().getFullYear()-t.getFullYear())*12+new Date().getMonth()-t.getMonth();if(m<0)return '';return ` (${Math.floor(m/12)} سال و ${m%12} ماه)`}
 async function showProf(id){const p=await getProf(id),el=$('prof');if(!el||location.hash!=='#/u/'+id)return;
+ const row=(l,v)=>`<div><span style="color:var(--mu)">${l}:</span> ${v||'—'}</div>`,tel=v=>v?`<a href="tel:${esc(v)}" style="color:var(--gold-l)" dir="ltr">${esc(v)}</a>`:'',st={active:'#4ac98a',leave:'#ffa24a',left:'#ff7070'}[p.emp_status];
  el.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><div style="width:96px;height:96px;border-radius:50%;background:var(--b4);border:1px solid var(--gold-d);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:38px;flex-shrink:0">${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`:'👤'}</div>
- <div style="flex:1;min-width:200px;font-size:13.5px;line-height:2"><div><span style="color:var(--mu)">شماره موبایل:</span> ${p.phone?`<a href="tel:${esc(p.phone)}" style="color:var(--gold-l)" dir="ltr">${esc(p.phone)}</a>`:'—'}</div><div><span style="color:var(--mu)">تاریخ تولد:</span> ${p.birth_date?esc(p.birth_date)+(age(p.birth_date)!=null?' ('+age(p.birth_date)+' ساله)':''):'—'} · <span style="color:var(--mu)">جنسیت:</span> ${{male:'مرد',female:'زن'}[p.gender]||'—'}</div>
- <div><span style="color:var(--mu)">تأهل:</span> ${{single:'مجرد',married:'متأهل'}[p.marital]||'—'}${p.marital==='married'&&p.marriage_date?' · تاریخ ازدواج: '+esc(p.marriage_date):''} · <span style="color:var(--mu)">فرزندان:</span> ${p.children==null?'—':p.children}</div>
- <div><span style="color:var(--mu)">معرف:</span> ${esc(p.referrer)||'—'}</div>
- <div><span style="color:var(--mu)">آدرس:</span> ${esc(p.address)||'—'}</div>
+ <div style="flex:1;min-width:240px;font-size:13.5px;line-height:2">
+ ${p.emp_status?`<div><span class="tag" style="border-color:${st};color:${st}">${DL[p.emp_status]}</span></div>`:''}
+ ${row('شماره موبایل',tel(p.phone))}${row('تلفن دوم',tel(p.phone2))}${row('ایمیل',p.email?`<a href="mailto:${esc(p.email)}" style="color:var(--gold-l)" dir="ltr">${esc(p.email)}</a>`:'')}
+ ${row('تماس اضطراری',(p.emergency_name||p.emergency_phone)?esc(p.emergency_name||'')+' '+tel(p.emergency_phone):'')}
+ ${row('تاریخ تولد',p.birth_date?esc(p.birth_date)+(age(p.birth_date)!=null?' ('+age(p.birth_date)+' ساله)':''):'')}${row('جنسیت',DL[p.gender])}
+ ${row('تأهل',(DL[p.marital]||'')+(p.marital==='married'&&p.marriage_date?' · تاریخ ازدواج: '+esc(p.marriage_date):''))}${row('فرزندان',p.children==null?'':p.children)}
+ ${row('معرف',esc(p.referrer))}${row('مدرک تحصیلی',esc(p.education))}
+ ${row('شروع کار',p.start_date?esc(p.start_date)+dur(p.start_date):'')}${row('نوع قرارداد',DL[p.contract])}
+ ${ADM?row('شماره کارت شناسایی',esc(p.id_number)):''}${row('انقضای کارت شناسایی',p.id_expiry?esc(p.id_expiry)+expiry(p.id_expiry):'')}
+ ${row('گواهینامه‌ی رانندگی',(p.license_no||p.license_expiry)?esc(p.license_no||'')+(p.license_expiry?' · انقضا: '+esc(p.license_expiry)+expiry(p.license_expiry):''):'')}
+ ${row('آدرس',esc(p.address))}${p.lat!=null?`<div><a href="${gmap(p)}" target="_blank" rel="noopener" dir="ltr" style="color:var(--gold-l);font-size:12px;word-break:break-all">🗺️ ${gmap(p)}</a></div>`:''}
  ${ADM?`<div><span style="color:var(--mu)">کارت شناسایی:</span> ${p.id_photo?`<img src="${p.id_photo}" style="max-height:70px;border-radius:6px;vertical-align:middle;cursor:pointer;border:1px solid var(--b4)" onclick="bigImg(this.src)">`:'—'}</div>`:''}</div></div>`}
 function bigImg(src){$('bx').innerHTML=`<img src="${src}" style="width:100%;border-radius:8px"><div class="bb"><button class="btn" onclick="closeM()">بستن</button></div>`;$('ov').classList.add('on')}
 const thermoBox=n=>`<div style="padding:10px 16px">${thermo(n)}</div>`;
@@ -145,17 +156,39 @@ function orgRender(){const ch=[...SEL].map(R).filter(Boolean);
  const un=$('ounit').value;$('orl').innerHTML=un?RL.filter(r=>r.unit===un).map(r=>`<label><input type="checkbox" ${SEL.has(r.id)?'checked':''} onchange="orgTog('${r.id}')"> ${esc(r.name)}</label>`).join('')||'<div class="empty">این واحد نقشی ندارد</div>':'<div class="empty" style="padding:10px">ابتدا یک واحد انتخاب کنید</div>';
  $('ocnt').textContent=SEL.size+' نقش'}
 function orgTog(id){SEL.has(id)?SEL.delete(id):SEL.add(id);orgRender()}
-function pfFields(pf){const g=pf.gender||'',m=pf.marital||'';
- return `<label>شماره موبایل</label><input id="fph" value="${esc(pf.phone||'')}" autocomplete="off" inputmode="tel" dir="ltr" style="text-align:right">
- <label>تاریخ تولد</label><input id="fbd" type="date" value="${esc(pf.birth_date||'')}">
- <label>جنسیت</label><select id="fgd"><option value="">—</option><option value="male" ${g==='male'?'selected':''}>مرد</option><option value="female" ${g==='female'?'selected':''}>زن</option></select>
- <label>وضعیت تأهل</label><select id="fmr" onchange="$('mdw').style.display=this.value==='married'?'':'none'"><option value="">—</option><option value="single" ${m==='single'?'selected':''}>مجرد</option><option value="married" ${m==='married'?'selected':''}>متأهل</option></select>
- <div id="mdw" style="display:${m==='married'?'':'none'}"><label>تاریخ ازدواج</label><input id="fmd" type="date" value="${esc(pf.marriage_date||'')}"></div>
- <label>تعداد فرزندان</label><input id="fch" type="number" min="0" max="30" value="${pf.children==null?'':pf.children}">
- <label>معرف</label><input id="frf" value="${esc(pf.referrer||'')}" autocomplete="off">
- <label>آدرس</label><textarea id="fad">${esc(pf.address||'')}</textarea>
- ${imgBox('photo','عکس شخصی',pf.photo)}${imgBox('id_photo','عکس کارت شناسایی (فقط برای ادمین دیده می‌شود)',pf.id_photo)}`}
-function pfCollect(){const pp={phone:$('fph').value,address:$('fad').value,birth_date:$('fbd').value,gender:$('fgd').value,marital:$('fmr').value,marriage_date:$('fmr').value==='married'?$('fmd').value:'',children:$('fch').value,referrer:$('frf').value};if('photo' in PH)pp.photo=PH.photo;if('id_photo' in PH)pp.id_photo=PH.id_photo;return pp}
+const OPT={gender:[['','—'],['male','مرد'],['female','زن']],marital:[['','—'],['single','مجرد'],['married','متأهل']],contract:[['','—'],['permanent','دائم'],['fixed','مدت‌دار'],['probation','آزمایشی'],['daily','روزمزد / پروژه‌ای']],emp_status:[['','—'],['active','فعال'],['leave','مرخصی'],['left','ترک کار']]};
+const PF=[{h:'مشخصات شخصی'},['phone','شماره موبایل','tel'],['birth_date','تاریخ تولد','date'],['gender','جنسیت','sel'],['marital','وضعیت تأهل','sel'],['marriage_date','تاریخ ازدواج','date'],['children','تعداد فرزندان','number'],['referrer','معرف','text'],['education','مدرک تحصیلی','text'],
+ {h:'تماس'},['phone2','تلفن دوم','tel'],['email','ایمیل','email'],['emergency_name','تماس اضطراری — نام','text'],['emergency_phone','تماس اضطراری — شماره','tel'],
+ {h:'اشتغال'},['start_date','تاریخ شروع کار','date'],['contract','نوع قرارداد','sel'],['emp_status','وضعیت اشتغال','sel'],
+ {h:'مدارک'},['id_number','شماره کارت شناسایی / اقامت','text'],['id_expiry','تاریخ انقضای کارت شناسایی','date'],['license_no','شماره گواهینامه‌ی رانندگی','text'],['license_expiry','تاریخ انقضای گواهینامه','date']];
+let GEO={};
+function pfFields(pf){GEO=pf.lat!=null?{lat:pf.lat,lng:pf.lng}:{};let h='';
+ PF.forEach(f=>{if(f.h){h+=`<h5 style="color:var(--gold);margin:16px 0 0;font-size:13px;border-bottom:1px solid var(--b4);padding-bottom:3px">${f.h}</h5>`;return}
+  const [k,l,t]=f,v=pf[k]==null?'':pf[k];
+  const w=k==='marriage_date'?` id="mdw" style="display:${pf.marital==='married'?'':'none'}"`:'';
+  h+=`<div${w}><label>${l}</label>`+(t==='sel'?`<select id="pf_${k}" ${k==='marital'?`onchange="$('mdw').style.display=this.value==='married'?'':'none'"`:''}>${OPT[k].map(o=>`<option value="${o[0]}" ${o[0]===v?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="pf_${k}" type="${t}" value="${esc(v)}" autocomplete="off" ${t==='tel'||t==='email'?'dir="ltr" style="text-align:right"':''} ${t==='number'?'min="0" max="30"':''}>`)+`</div>`});
+ h+=`<h5 style="color:var(--gold);margin:16px 0 0;font-size:13px;border-bottom:1px solid var(--b4);padding-bottom:3px">آدرس و تصاویر</h5><label>آدرس</label><textarea id="pf_address">${esc(pf.address||'')}</textarea><div id="geo" style="margin-top:6px"></div>
+ ${imgBox('photo','عکس شخصی',pf.photo)}${imgBox('id_photo','عکس کارت شناسایی (فقط برای ادمین دیده می‌شود)',pf.id_photo)}`;
+ setTimeout(geoRender,0);return h}
+const gmap=g=>`https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}`;
+function geoRender(){const el=$('geo');if(!el)return;el.innerHTML=GEO.lat!=null?`<a href="${gmap(GEO)}" target="_blank" rel="noopener" dir="ltr" style="color:var(--gold-l);font-size:12px;word-break:break-all;display:block">${gmap(GEO)}</a><div class="bar" style="margin:6px 0 0"><button type="button" class="btn" onclick="openMap()">✎ تغییر موقعیت</button><button type="button" class="btn" onclick="GEO={};geoRender()">✕ حذف موقعیت</button></div>`:`<button type="button" class="btn" onclick="openMap()">📍 انتخاب آدرس از روی نقشه</button>`}
+function pfCollect(){const pp={};PF.forEach(f=>{if(!f.h)pp[f[0]]=$('pf_'+f[0]).value});if(pp.marital!=='married')pp.marriage_date='';pp.address=$('pf_address').value;pp.lat=GEO.lat!=null?String(GEO.lat):'';pp.lng=GEO.lat!=null?String(GEO.lng):'';if('photo' in PH)pp.photo=PH.photo;if('id_photo' in PH)pp.id_photo=PH.id_photo;return pp}
+/* map picker (Leaflet + OpenStreetMap) */
+let MP=null,MK=null,MA='';
+function loadLeaflet(){return new Promise((ok,no)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const j=document.createElement('script');j.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';j.onload=ok;j.onerror=()=>no(new Error('بارگذاری نقشه ممکن نشد (اینترنت را بررسی کنید)'));document.head.appendChild(j)})}
+async function openMap(){try{await loadLeaflet()}catch(e){toast(e.message,1);return}
+ $('bx2').innerHTML=`<h3>📍 انتخاب موقعیت روی نقشه</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="msq" placeholder="جست‌وجوی نام مکان…" style="flex:1;min-width:140px" onkeydown="if(event.key==='Enter')mapSearch()"><button type="button" class="btn" onclick="mapSearch()">جست‌وجو</button><button type="button" class="btn" onclick="mapMe()">📡 موقعیت من</button></div><div id="msr"></div><div id="mp" style="height:340px;margin:10px 0;border-radius:8px;direction:ltr"></div><div id="mpa" style="font-size:12px;color:var(--mu);min-height:20px"></div><div class="bb"><button class="btn pri" id="mok">تأیید موقعیت</button><button class="btn" onclick="closeMap()">انصراف</button></div>`;
+ $('ov2').classList.add('on');const c=GEO.lat!=null?[GEO.lat,GEO.lng]:[23.588,58.3829];
+ MP=L.map('mp').setView(c,GEO.lat!=null?16:11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MP);MK=null;MA='';
+ if(GEO.lat!=null)setPin(GEO.lat,GEO.lng,false);MP.on('click',e=>setPin(e.latlng.lat,e.latlng.lng,true));setTimeout(()=>MP.invalidateSize(),150);
+ $('mok').onclick=()=>{if(!MK){toast('روی نقشه یک نقطه انتخاب کنید',1);return}const p=MK.getLatLng();GEO={lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)};const ad=$('pf_address');if(ad&&!ad.value.trim()&&MA)ad.value=MA;closeMap();geoRender();toast('✔ موقعیت انتخاب شد (برای ذخیره، فرم را ذخیره کنید)')}}
+function setPin(lat,lng,rev){if(MK)MK.setLatLng([lat,lng]);else{MK=L.marker([lat,lng],{draggable:true}).addTo(MP);MK.on('dragend',()=>{const p=MK.getLatLng();setPin(p.lat,p.lng,true)})}
+ if(rev){$('mpa').textContent='در حال دریافت آدرس…';fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=fa`).then(r=>r.json()).then(j=>{MA=j.display_name||'';$('mpa').textContent=MA}).catch(()=>{MA='';$('mpa').textContent=''})}}
+async function mapSearch(){const q=$('msq').value.trim();if(!q)return;try{const r=await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=fa&q=${encodeURIComponent(q)}`)).json();
+ $('msr').innerHTML=r.length?r.map((x,i)=>`<div class="ai" style="cursor:pointer;margin-top:6px" onclick="mapGo(${x.lat},${x.lon})">${esc(x.display_name)}</div>`).join(''):'<div class="empty" style="padding:8px">نتیجه‌ای نبود</div>'}catch(e){toast('جست‌وجو ممکن نشد',1)}}
+function mapGo(lat,lng){$('msr').innerHTML='';MP.setView([lat,lng],17);setPin(lat,lng,true)}
+function mapMe(){if(!navigator.geolocation){toast('مرورگر موقعیت‌یابی ندارد',1);return}navigator.geolocation.getCurrentPosition(p=>mapGo(p.coords.latitude,p.coords.longitude),()=>toast('دسترسی به موقعیت داده نشد',1))}
+function closeMap(){$('ov2').classList.remove('on');if(MP){MP.remove();MP=null;MK=null}}
 /* new user: account + profile + roles */
 async function uAdd(){SEL=new Set();PH={};
  $('bx').innerHTML=`<h3>➕ کاربر جدید</h3>
