@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATG | برنامه روزانه ویزیتور</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0d1117;--card:#161c26;--card2:#1c2433;--line:#2a3447;--gold:#d4a843;--text:#e8ecf2;--mut:#8b97ab;--ok:#3fb68b;--bad:#e5645a;--warn:#e0a23a;--inp:#2b2610}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:13px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#0a0e14;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2000}
+header h1{font-size:16px;margin:0;color:var(--gold);flex:1;min-width:200px}
+a.back{color:var(--mut);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:10px}
+select,button,input,textarea{font-family:inherit;font-size:13px}
+select,input[type=text],input[type=number],input[type=date],input[type=tel],textarea{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:54px}
+button{background:linear-gradient(#e2b955,#c39530);color:#1a1405;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #8a6a1c,0 6px 12px rgba(0,0,0,.35)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6a1c}button:disabled{opacity:.5;cursor:default}
+button.sec{background:var(--card2);color:var(--text);box-shadow:0 3px 0 #0006,0 6px 12px rgba(0,0,0,.3);border:1px solid var(--line)}
+button.wa{background:linear-gradient(#2fbf6b,#1f8f4e);color:#fff;box-shadow:0 3px 0 #0f5a30,0 6px 12px rgba(0,0,0,.35)}
+button.dn{background:linear-gradient(#e5645a,#b8423a);color:#fff;box-shadow:0 3px 0 #7a2620,0 6px 12px rgba(0,0,0,.35)}
+button.s{padding:4px 9px;font-size:11px;margin:0 2px}
+#st{color:var(--mut);font-size:12px}
+main{padding:14px 18px;max-width:1300px;margin:auto}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:0 0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--gold)}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+label{display:block;color:var(--mut);font-size:11px;margin-bottom:4px}
+.note{color:var(--mut);font-size:11px;margin-top:8px;line-height:1.7}
+#map{height:380px;border-radius:12px;border:1px solid var(--line);margin-top:10px}
+table{border-collapse:collapse;width:100%;margin-top:10px}th,td{border:1px solid var(--line);padding:5px 6px;text-align:center;font-size:12px}th{background:#0f141d;color:var(--mut)}
+td input{padding:4px 6px;border-radius:6px}td.l{text-align:right}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.err{color:var(--bad);white-space:pre-line;margin-top:8px;font-size:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;background:#0006;border:1px solid var(--line)}.pill.ok{color:var(--ok);border-color:var(--ok)}
+.mk{background:#d4a843;color:#1a1405;border:2px solid #fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 2px 6px #0008}.mk.o{background:#3fb68b;color:#fff}
+.leaflet-container{font-family:Tahoma,Arial}
+</style></head><body>
+<header><a class="back" href="index.html">→ بازگشت</a><h1>🗓️ برنامه روزانه ویزیتور: هدف + مسیر + ارسال</h1><span id="st"></span></header>
+<main>
+<div class="tabs"><button id="tN" onclick="tab('new')">➕ برنامه جدید / ویرایش</button><button class="sec" id="tL" onclick="tab('list')">📋 برنامه‌های ثبت‌شده</button></div>
+
+<div id="pNew">
+ <div class="card"><h3>۱) ویزیتور و روز</h3>
+  <div class="g">
+   <div><label>ویزیتور</label><select id="vis" onchange="onVis()"></select></div>
+   <div><label>تاریخ</label><input type="date" id="day" onchange="loadExisting()"></div>
+   <div><label>شماره واتساپ ویزیتور (با کد کشور، مثل 96891234567)</label><input type="tel" id="ph" dir="ltr" placeholder="968XXXXXXXX"></div>
+  </div>
+  <div style="margin-top:10px"><label>یادداشت برای ویزیتور (اختیاری)</label><textarea id="note"></textarea></div>
+ </div>
+
+ <div class="card"><h3>۲) اهداف همین روز</h3>
+  <div class="g">
+   <div><label>هدف تعداد ویزیت (مراجعه)</label><input type="number" id="tv" min="0" step="1" oninput="sugg()"></div>
+   <div><label>هدف ویزیت مثبت (موفق)</label><input type="number" id="ts" min="0" step="1" oninput="sugg()"></div>
+   <div><label>هدف فروش کل (ر.ع، با VAT)</label><input type="number" id="tj" min="0" step="0.001"></div>
+  </div>
+  <div style="margin:12px 0 4px;color:var(--gold);font-weight:700">هدف فروش هر محصول (تعداد)</div>
+  <div class="g" id="prods"></div>
+  <div class="bar"><button class="sec" onclick="autoProd()">⚙ پیشنهاد هدف محصولات از روی ویزیت مثبت</button><button class="sec" onclick="stopsToVisits()">🗺️ هدف ویزیت = تعداد توقف‌های مسیر</button></div>
+  <div class="note">پیشنهاد محصولات همان بسته‌ی جدول هدف است: هر ویزیت مثبت = نیتل ۲۲ (+۱ اضافه در کل روز)، Fluffy ۲، ذغال ۱، شوینده ۱. هر عددی را می‌توانید دستی عوض کنید. با ذخیره، این اعداد مستقیم در «بررسی فروش ویزیتور» به‌عنوان هدف همان روز ثبت می‌شوند.</div>
+ </div>
+
+ <div class="card"><h3>۳) مسیر روز</h3>
+  <div class="bar" style="margin-top:0">
+   <button class="sec" onclick="document.getElementById('fx').click()">⬆ آپلود اکسل نقاط (نام، عرض، طول)</button>
+   <button class="sec" onclick="tpl()">⬇ نمونه اکسل</button>
+   <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text)"><input type="checkbox" id="useOff" checked style="width:auto"> شروع از دفتر ATG</label>
+   <button onclick="optimize()" id="bOpt">🧭 بهینه‌سازی مسیر (جاده‌ای)</button>
+  </div>
+  <input id="fx" type="file" accept=".xlsx,.xls,.csv" hidden>
+  <div class="note">ستون‌های اکسل: <b>Name</b> (نام مشتری)، <b>Latitude</b> (عرض)، <b>Longitude</b> (طول)، و اختیاری <b>Phone</b> و <b>Address</b>. روی نقشه کلیک کنید تا یک توقف دستی هم اضافه شود.</div>
+  <div id="sum" class="note" style="color:var(--text);font-weight:700"></div>
+  <div id="map"></div>
+  <table id="tb"></table>
+ </div>
+
+ <div class="card"><h3>۴) ذخیره و ارسال</h3>
+  <div class="bar" style="margin-top:0">
+   <button onclick="saveAll(false)" id="bSave">💾 ذخیره برنامه (هدف + مسیر + PDF)</button>
+   <button class="wa" onclick="saveAll(true)" id="bWa">📲 ذخیره و ارسال در واتساپ</button>
+   <button class="sec" onclick="copyLink()">🔗 کپی لینک مسیر</button>
+   <button class="sec" onclick="localPdf()">📄 دانلود PDF</button>
+  </div>
+  <div id="lnk" class="note"></div><div id="err" class="err"></div>
+  <div class="note">واتساپ معمولی اجازه ضمیمه‌کردن خودکار فایل از سایت را نمی‌دهد؛ برای همین PDF روی سرور ذخیره می‌شود و لینکش (همراه لینک مسیر و خلاصه اهداف) در پیام واتساپ می‌آید. شما فقط دکمه Send واتساپ را می‌زنید.</div>
+ </div>
+</div>
+
+<div id="pList" style="display:none"><div class="card"><h3>برنامه‌های ثبت‌شده (۳۰ روز گذشته تا ۶۰ روز آینده)</h3><table id="lt"></table></div></div>
+</main>
+<div id="pdfroot" style="position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;direction:rtl;font-family:Tahoma,Arial,sans-serif"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(args||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||String(r.status));return j}
+function sess(){try{var s=JSON.parse(sessionStorage.getItem('atg_session')||'null');if(s)return s;var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now())return x}catch(e){}return null}
+const S=sess();if(!S||!S.token||!(S.role==='admin'||S.role==='sales_manager')){location.href='index.html'}
+const TK=S&&S.token,$=id=>document.getElementById(id);
+const OFFICE={n:'دفتر ATG',lat:23.6830019,lng:58.1889376,s:1};
+const P=[{k:'nitel',n:'نیتل',q:22,x:1,p:1.04},{k:'fluffy',n:'Fluffy',q:2,x:0,p:5.67},{k:'coal',n:'ذغال COCOZAR',q:1,x:0,p:7},{k:'detergent',n:'شوینده پریمیوم',q:1,x:0,p:3.717}];
+let STOPS=[],TOKEN=null,ROUTE_INFO=null,map,mLayer,USERS=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function st(t,c){$('st').textContent=t||'';$('st').style.color=c||''}
+const faDay=d=>new Date(d+'T12:00:00').toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+function tab(t){$('pNew').style.display=t==='new'?'':'none';$('pList').style.display=t==='list'?'':'none';$('tN').className=t==='new'?'':'sec';$('tL').className=t==='list'?'':'sec';if(t==='list')loadList();else setTimeout(()=>map&&map.invalidateSize(),50)}
+function toISO(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
+async function init(){
+ const t=new Date();t.setDate(t.getDate()+1);$('day').value=toISO(t);
+ $('prods').innerHTML=P.map(p=>`<div><label>${p.n}</label><input type="number" min="0" step="1" id="p_${p.k}"></div>`).join('');
+ try{const a=await rpc('atg_users_list',{p_token:TK})||[];USERS=a.filter(u=>['field_visitor','salesperson','supervisor','phone_visitor'].includes(u.role));
+  $('vis').innerHTML=USERS.map(u=>`<option value="${esc(u.username)}">${esc(u.name||u.username)}</option>`).join('')||'<option value="">ویزیتوری تعریف نشده</option>'}catch(e){st('لیست ویزیتورها خوانده نشد: '+e.message,'var(--bad)')}
+ initMap();onVis();
+ $('fx').onchange=handleExcel;
+}
+function initMap(){if(typeof L==='undefined'){$('map').innerHTML='<div class="note" style="padding:20px">نقشه بارگذاری نشد (اینترنت).</div>';return}
+ map=L.map('map').setView([OFFICE.lat,OFFICE.lng],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);mLayer=L.layerGroup().addTo(map);
+ map.on('click',e=>{const n=prompt('نام این توقف (مشتری)؟');if(!n)return;STOPS.push({n:n.trim(),lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6)});ROUTE_INFO=null;draw()})}
+function onVis(){const v=$('vis').value;try{$('ph').value=localStorage.getItem('atg_ph_'+v)||''}catch(e){}loadExisting()}
+async function loadExisting(){const v=$('vis').value,d=$('day').value;if(!v||!d)return;
+ try{const r=await rpc('atg_plan_get',{p_token:TK,p_visitor:v,p_day:d});TOKEN=null;
+  if(r&&(r.plan||r.targets)){const t=r.targets||{};$('tv').value=t.t_visits==null?'':t.t_visits;$('ts').value=t.t_success==null?'':t.t_success;$('tj').value=t.t_sales==null?'':t.t_sales;
+   P.forEach(p=>$('p_'+p.k).value=t.t_prod&&t.t_prod[p.k]!=null?t.t_prod[p.k]:'');
+   if(r.plan){STOPS=(r.plan.route||[]).map(x=>({...x}));$('note').value=r.plan.note||'';TOKEN=r.plan.share_token;ROUTE_INFO=null;$('useOff').checked=STOPS.some(x=>x.s)}
+   st('برنامه ثبت‌شده‌ی این روز بارگذاری شد','var(--ok)')}
+  else{STOPS=[];$('tv').value=$('ts').value=$('tj').value='';$('note').value='';P.forEach(p=>$('p_'+p.k).value='');st('')}
+  showLink();draw()}catch(e){st('خطا: '+e.message,'var(--bad)')}}
+function sugg(){}
+function autoProd(){const ts=+$('ts').value||0;if(!ts){alert('اول هدف ویزیت مثبت را وارد کنید');return}P.forEach(p=>$('p_'+p.k).value=ts*p.q+(p.x||0));
+ const vat=P.reduce((a,p)=>a+(ts*p.q+(p.x||0))*p.p,0);if(!$('tj').value)$('tj').value=+vat.toFixed(3)}
+function stopsToVisits(){const n=STOPS.filter(x=>!x.s).length;if(!n){alert('هنوز توقفی در مسیر نیست');return}$('tv').value=n}
+// ---------- route
+function norm(h){return String(h||'').toLowerCase().replace(/[\s_\-]/g,'')}
+function handleExcel(e){const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});const out=[];
+  rows.forEach(r=>{const g=(...ks)=>{for(const k of Object.keys(r)){if(ks.includes(norm(k)))return r[k]}return ''};
+   const lat=parseFloat(String(g('latitude','lat','y','عرض','عرضجغرافیایی')).replace(',','.')),lng=parseFloat(String(g('longitude','lng','lon','long','x','طول','طولجغرافیایی')).replace(',','.'));
+   if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
+   out.push({n:String(g('name','customer','shop','نام','مشتری','نامفروشگاه')||('توقف '+(out.length+1))).trim(),lat:+lat.toFixed(6),lng:+lng.toFixed(6),phone:String(g('phone','tel','mobile','تلفن','موبایل','شماره')||'').trim(),addr:String(g('address','addr','آدرس')||'').trim()})});
+  if(!out.length){alert('ردیف معتبری پیدا نشد. ستون‌های لازم: Name, Latitude, Longitude');return}
+  STOPS=STOPS.filter(x=>x.s).concat(out);ROUTE_INFO=null;draw();st(out.length+' توقف از اکسل وارد شد','var(--ok)')}catch(err){alert('خواندن فایل ممکن نشد')}$('fx').value=''};rd.readAsArrayBuffer(f)}
+function tpl(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Name','Latitude','Longitude','Phone','Address'],['Example Shop 1',23.5880,58.3829,'96891234567','Al Khuwair'],['Example Shop 2',23.6100,58.5400,'','Seeb']]),'Stops');XLSX.writeFile(wb,'ATG_Day_Route_Template.xlsx')}
+const hav=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function nn2opt(pts,fixedFirst){let rest=pts.slice(),ord=[];let cur=fixedFirst?rest.shift():rest.splice(0,1)[0];ord.push(cur);
+ while(rest.length){let bi=0,bd=1e9;rest.forEach((p,i)=>{const d=hav(cur,p);if(d<bd){bd=d;bi=i}});cur=rest.splice(bi,1)[0];ord.push(cur)}
+ let imp=true,it=0;while(imp&&it++<60){imp=false;for(let i=1;i<ord.length-1;i++)for(let j=i+1;j<ord.length;j++){const a=ord[i-1],b=ord[i],c=ord[j],d=ord[j+1];const before=hav(a,b)+(d?hav(c,d):0),after=hav(a,c)+(d?hav(b,d):0);if(after+1e-9<before){ord.splice(i,j-i+1,...ord.slice(i,j+1).reverse());imp=true}}}return ord}
+async function osrm(path,t=15000){const c=new AbortController(),to=setTimeout(()=>c.abort(),t);try{const r=await fetch('https://router.project-osrm.org/'+path,{signal:c.signal});if(!r.ok)throw new Error('osrm '+r.status);return await r.json()}finally{clearTimeout(to)}}
+async function optimize(){const cust=STOPS.filter(x=>!x.s);if(cust.length<2){alert('حداقل دو توقف لازم است');return}
+ const useOff=$('useOff').checked;let pts=(useOff?[OFFICE]:[]).concat(cust);$('bOpt').disabled=true;st('در حال بهینه‌سازی مسیر جاده‌ای…');
+ let ord=null,how='';
+ try{if(pts.length>100)throw new Error('many');const co=pts.map(p=>p.lng+','+p.lat).join(';');const j=await osrm('trip/v1/driving/'+co+'?source=first&roundtrip=false&overview=false');
+  if(j.code!=='Ok')throw new Error(j.code);const idx=j.waypoints.map((w,i)=>({i,k:w.waypoint_index}));idx.sort((a,b)=>a.k-b.k);ord=idx.map(o=>pts[o.i]);how='OSRM (جاده‌ای)'}
+ catch(e){ord=nn2opt(pts,useOff||true);how='تقریبی (خط مستقیم)'}
+ if(!useOff&&ord[0]!==pts[0]){/* start from first customer as given */}
+ STOPS=ord;ROUTE_INFO=null;await routeInfo();draw();$('bOpt').disabled=false;st('مسیر بهینه شد – روش: '+how,'var(--ok)')}
+async function routeInfo(){ROUTE_INFO=null;if(STOPS.length<2)return;try{const co=STOPS.map(p=>p.lng+','+p.lat).join(';');const j=await osrm('route/v1/driving/'+co+'?overview=full&geometries=geojson');if(j.code==='Ok'){const r=j.routes[0];ROUTE_INFO={km:+(r.distance/1000).toFixed(1),min:Math.round(r.duration/60),geo:r.geometry.coordinates.map(c=>[c[1],c[0]])}}}catch(e){}
+ if(!ROUTE_INFO){let km=0;for(let i=1;i<STOPS.length;i++)km+=hav(STOPS[i-1],STOPS[i]);ROUTE_INFO={km:+(km*1.3).toFixed(1),min:Math.round(km*1.3/35*60),approx:true}}}
+function mv(i,d){const j=i+d;if(j<0||j>=STOPS.length)return;[STOPS[i],STOPS[j]]=[STOPS[j],STOPS[i]];ROUTE_INFO=null;routeInfo().then(draw);draw()}
+function rm(i){STOPS.splice(i,1);ROUTE_INFO=null;routeInfo().then(draw);draw()}
+function draw(){
+ let n=0;$('tb').innerHTML=STOPS.length?`<tr><th>#</th><th>نام</th><th>عرض</th><th>طول</th><th>تلفن</th><th></th></tr>`+STOPS.map((s,i)=>`<tr><td>${s.s?'🏁':++n}</td><td class="l"><input type="text" value="${esc(s.n)}" onchange="STOPS[${i}].n=this.value"></td><td dir="ltr">${s.lat}</td><td dir="ltr">${s.lng}</td><td dir="ltr">${esc(s.phone||'')}</td><td><button class="sec s" onclick="mv(${i},-1)">▲</button><button class="sec s" onclick="mv(${i},1)">▼</button>${s.s?'':`<button class="dn s" onclick="rm(${i})">✕</button>`}</td></tr>`).join(''):'';
+ $('sum').textContent=STOPS.length?`${STOPS.filter(x=>!x.s).length} توقف`+(ROUTE_INFO?` · ${ROUTE_INFO.km} کیلومتر · حدود ${ROUTE_INFO.min} دقیقه رانندگی${ROUTE_INFO.approx?' (تقریبی)':''}`:''):'';
+ if(!map||!mLayer)return;mLayer.clearLayers();const b=[];n=0;
+ STOPS.forEach(s=>{const ic=L.divIcon({className:'',html:`<div class="mk${s.s?' o':''}">${s.s?'S':++n}</div>`,iconSize:[24,24],iconAnchor:[12,12]});L.marker([s.lat,s.lng],{icon:ic}).bindTooltip(esc(s.n)).addTo(mLayer);b.push([s.lat,s.lng])});
+ if(ROUTE_INFO&&ROUTE_INFO.geo)L.polyline(ROUTE_INFO.geo,{color:'#d4a843',weight:4,opacity:.9}).addTo(mLayer);else if(b.length>1)L.polyline(b,{color:'#d4a843',weight:3,dashArray:'6 6'}).addTo(mLayer);
+ if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:15})}
+// ---------- PDF
+function schematic(){const c=document.createElement('canvas');c.width=1400;c.height=560;const x=c.getContext('2d');x.fillStyle='#f3f6fb';x.fillRect(0,0,c.width,c.height);
+ if(!STOPS.length)return c.toDataURL('image/jpeg',.85);const la=STOPS.map(s=>s.lat),lo=STOPS.map(s=>s.lng);let a0=Math.min(...la),a1=Math.max(...la),o0=Math.min(...lo),o1=Math.max(...lo);const pad=.08;const da=Math.max(a1-a0,.002),dO=Math.max(o1-o0,.002);
+ const k=Math.cos((a0+a1)/2*Math.PI/180);const W=c.width-120,Hh=c.height-120;const sc=Math.min(W/(dO*k),Hh/da);const ox=(c.width-dO*k*sc)/2,oy=(c.height-da*sc)/2;
+ const pt=s=>[ox+(s.lng-o0)*k*sc,c.height-oy-(s.lat-a0)*sc];
+ x.strokeStyle='#d4a843';x.lineWidth=5;x.lineJoin='round';x.beginPath();STOPS.forEach((s,i)=>{const p=pt(s);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke();
+ let n=0;STOPS.forEach(s=>{const p=pt(s);x.fillStyle=s.s?'#1f8f4e':'#0b1f44';x.beginPath();x.arc(p[0],p[1],20,0,7);x.fill();x.fillStyle='#fff';x.font='bold 22px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(s.s?'S':String(++n),p[0],p[1]+1)});
+ return c.toDataURL('image/jpeg',.9)}
+function planData(){const v=$('vis');const t_prod={};P.forEach(p=>{const val=$('p_'+p.k).value;t_prod[p.k]=val===''?null:+val});
+ return{visitor:v.value,visitor_name:(v.options[v.selectedIndex]||{}).text||v.value,day:$('day').value,t_visits:$('tv').value===''?null:+$('tv').value,t_success:$('ts').value===''?null:+$('ts').value,t_sales:$('tj').value===''?null:+$('tj').value,t_prod,note:$('note').value.trim()||null,route:STOPS}}
+function pdfHtml(d){let n=0;const tdS='border:1px solid #d9dfe9;padding:6px;text-align:center',pr=P.map(p=>`<tr><td style="${tdS};text-align:right">${p.n}</td><td style="${tdS}">${d.t_prod[p.k]==null?'—':d.t_prod[p.k]}</td></tr>`).join('');
+ return `<div style="padding:30px 34px;background:#fff;width:794px;box-sizing:border-box">
+ <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #d4a843;padding-bottom:10px"><div><div style="font-size:24px;font-weight:700;color:#0b1f44">برنامه روزانه ویزیتور</div><div style="color:#666;margin-top:4px">${esc(faDay(d.day))}</div></div><div style="text-align:left;direction:ltr"><b style="font-size:22px;color:#0b1f44">ATG</b><div style="font-size:11px;color:#777">Advanced Trading Gateways</div></div></div>
+ <div style="margin:14px 0;font-size:16px"><b>ویزیتور:</b> ${esc(d.visitor_name)}</div>
+ <div style="display:flex;gap:10px;margin-bottom:12px">${[['تعداد ویزیت',d.t_visits],['ویزیت مثبت',d.t_success],['هدف فروش (ر.ع)',d.t_sales]].map(a=>`<div style="flex:1;border:1px solid #d9dfe9;border-radius:10px;padding:10px;text-align:center"><div style="color:#777;font-size:12px">${a[0]}</div><div style="font-size:24px;font-weight:700;color:#0b1f44;direction:ltr">${a[1]==null?'—':a[1]}</div></div>`).join('')}</div>
+ <table style="width:100%;border-collapse:collapse;margin-bottom:14px"><tr style="background:#0b1f44;color:#fff"><th style="padding:6px;text-align:right">محصول</th><th style="padding:6px">هدف (تعداد)</th></tr>${pr}</table>
+ ${d.note?`<div style="background:#fff7e0;border:1px solid #e6cf8a;border-radius:8px;padding:8px 10px;margin-bottom:12px;white-space:pre-line">${esc(d.note)}</div>`:''}
+ <div style="font-weight:700;color:#0b1f44;margin-bottom:6px;font-size:15px">مسیر روز${ROUTE_INFO?` — ${ROUTE_INFO.km} کیلومتر، حدود ${ROUTE_INFO.min} دقیقه`:''}</div>
+ ${STOPS.length?`<img src="${schematic()}" style="width:100%;border-radius:8px;border:1px solid #d9dfe9"><table style="width:100%;border-collapse:collapse;margin-top:10px"><tr style="background:#0b1f44;color:#fff"><th style="padding:5px">#</th><th style="padding:5px;text-align:right">مشتری</th><th style="padding:5px">تلفن</th><th style="padding:5px">مختصات</th></tr>${STOPS.map(s=>`<tr style="page-break-inside:avoid"><td style="border:1px solid #d9dfe9;padding:5px;text-align:center">${s.s?'شروع':++n}</td><td style="border:1px solid #d9dfe9;padding:5px">${esc(s.n)}</td><td style="border:1px solid #d9dfe9;padding:5px;text-align:center;direction:ltr">${esc(s.phone||'')}</td><td style="border:1px solid #d9dfe9;padding:5px;text-align:center;direction:ltr;font-size:11px">${s.lat}, ${s.lng}</td></tr>`).join('')}</table>`:'<div style="color:#888">مسیری تعریف نشده است.</div>'}
+ <div style="margin-top:14px;color:#888;font-size:11px;text-align:center">این برنامه توسط مدیریت ATG تنظیم شده است.</div></div>`}
+async function buildPdf(d){if(typeof html2canvas==='undefined'||!(window.jspdf))throw new Error('کتابخانه PDF بارگذاری نشد (اینترنت)');
+ const root=$('pdfroot');root.innerHTML=pdfHtml(d);await new Promise(r=>setTimeout(r,150));
+ const cv=await html2canvas(root,{scale:2,backgroundColor:'#ffffff',useCORS:true});const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+ const pw=210,ph=297,ratio=cv.width/pw,sliceH=Math.floor(ph*ratio);let y=0,first=true;
+ while(y<cv.height){const h=Math.min(sliceH,cv.height-y);const c2=document.createElement('canvas');c2.width=cv.width;c2.height=h;c2.getContext('2d').drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+  if(!first)doc.addPage();doc.addImage(c2.toDataURL('image/jpeg',.82),'JPEG',0,0,pw,h/ratio);first=false;y+=h}
+ root.innerHTML='';return doc}
+async function localPdf(){try{const d=planData();if(!d.visitor)return;st('در حال ساخت PDF…');const doc=await buildPdf(d);doc.save('ATG_Plan_'+d.day+'_'+d.visitor+'.pdf');st('✓ PDF ساخته شد','var(--ok)')}catch(e){st(e.message,'var(--bad)')}}
+// ---------- save / send
+function validate(d){const e=[];if(!d.visitor)e.push('ویزیتور را انتخاب کنید');if(!d.day)e.push('تاریخ را انتخاب کنید');
+ if(d.t_visits==null||d.t_success==null||d.t_sales==null)e.push('هدف ویزیت، ویزیت مثبت و هدف فروش کل را وارد کنید');
+ if(d.t_visits!=null&&d.t_success!=null&&d.t_success>d.t_visits)e.push('ویزیت مثبت نمی‌تواند بیشتر از تعداد ویزیت باشد');
+ if(P.some(p=>d.t_prod[p.k]==null))e.push('هدف هر چهار محصول را وارد کنید (۰ هم قابل قبول است)');
+ if(!d.route.filter(x=>!x.s).length)e.push('مسیر روز خالی است (اکسل نقاط را آپلود کنید)');return e}
+function linkOf(t){return new URL('my_route.html',location.href).href+'?t='+t}
+function showLink(){$('lnk').innerHTML=TOKEN?`لینک مسیر ویزیتور: <a href="${linkOf(TOKEN)}" target="_blank" style="color:var(--gold)" dir="ltr">${linkOf(TOKEN)}</a>`:''}
+function copyLink(){if(!TOKEN){alert('اول برنامه را ذخیره کنید');return}navigator.clipboard&&navigator.clipboard.writeText(linkOf(TOKEN)).then(()=>st('✓ لینک کپی شد','var(--ok)'))}
+async function saveAll(send){$('err').textContent='';const d=planData(),e=validate(d);
+ const ph=$('ph').value.replace(/[^\d]/g,'');if(send&&ph.length<8)e.push('شماره واتساپ ویزیتور را با کد کشور وارد کنید');
+ if(e.length){$('err').textContent=e.join('\n');return}
+ $('bSave').disabled=$('bWa').disabled=true;
+ try{st('در حال ساخت PDF…');if(!ROUTE_INFO)await routeInfo();let pdf=null;
+  try{const doc=await buildPdf(d);pdf=doc.output('datauristring').split(',')[1]}catch(x){$('err').textContent='PDF ساخته نشد ('+x.message+') — برنامه بدون PDF ذخیره می‌شود.'}
+  st('در حال ذخیره…');const r=await rpc('atg_plan_save',{p_token:TK,p:{...d,pdf}});TOKEN=r.share_token;showLink();
+  try{localStorage.setItem('atg_ph_'+d.visitor,$('ph').value)}catch(x){}
+  st('✓ برنامه ذخیره شد و در «بررسی فروش ویزیتور» به‌عنوان هدف همان روز ثبت شد','var(--ok)');
+  if(send)sendWa(d,ph)}
+ catch(x){const m=x.message;st(m==='forbidden'?'اجازه ندارید':m==='unauthorized'?'نشست منقضی شد؛ دوباره وارد شوید':m==='too_big'?'حجم PDF زیاد است':'ذخیره نشد: '+m,'var(--bad)');$('err').textContent='ذخیره نشد: '+m}
+ $('bSave').disabled=$('bWa').disabled=false}
+function waText(d){const n=d.route.filter(x=>!x.s).length;const pl=P.map(p=>`${p.n}: ${d.t_prod[p.k]}`).join(' | ');
+ return `سلام ${d.visitor_name} 👋\nبرنامه ${faDay(d.day)}\n\n🎯 اهداف امروز:\n• تعداد ویزیت: ${d.t_visits}\n• ویزیت مثبت: ${d.t_success}\n• هدف فروش: ${d.t_sales} ر.ع\n• ${pl}\n\n🗺️ مسیر: ${n} توقف${ROUTE_INFO?` (${ROUTE_INFO.km} کیلومتر)`:''}\n${d.note?'\n📝 '+d.note+'\n':''}\n📎 مسیر روی نقشه + فایل PDF برنامه:\n${linkOf(TOKEN)}`}
+function sendWa(d,ph){const u='https://wa.me/'+ph+'?text='+encodeURIComponent(waText(d));window.open(u,'_blank');rpc('atg_plan_sent',{p_token:TK,p_visitor:d.visitor,p_day:d.day}).catch(()=>{})}
+// ---------- list
+async function loadList(){const a=new Date(),f=new Date(a),t=new Date(a);f.setDate(f.getDate()-30);t.setDate(t.getDate()+60);
+ try{const r=await rpc('atg_plan_list',{p_token:TK,p_from:toISO(f),p_to:toISO(t)})||[];
+  $('lt').innerHTML=r.length?'<tr><th>تاریخ</th><th>ویزیتور</th><th>توقف</th><th>وضعیت ارسال</th><th></th></tr>'+r.map(x=>`<tr><td>${esc(faDay(x.day))}<br><small style="color:var(--mut)">${x.day}</small></td><td>${esc(x.visitor_name||x.visitor)}</td><td>${x.stops}</td><td>${x.sent_at?'<span class="pill ok">ارسال شد</span>':'<span class="pill">ارسال نشده</span>'}</td><td><button class="s" onclick="openPlan('${esc(x.visitor)}','${x.day}')">✎ باز کردن</button><button class="sec s" onclick="navigator.clipboard.writeText('${linkOf(x.share_token)}');st('✓ لینک کپی شد','var(--ok)')">🔗</button><button class="dn s" onclick="delPlan('${esc(x.visitor)}','${x.day}')">حذف</button></td></tr>`).join(''):'<tr><td>برنامه‌ای ثبت نشده است.</td></tr>'}catch(e){st('خطا: '+e.message,'var(--bad)')}}
+function openPlan(v,d){tab('new');$('vis').value=v;$('day').value=d;onVis()}
+async function delPlan(v,d){if(!confirm('برنامه '+d+' این ویزیتور و هدف‌های آن روز پاک شود؟'))return;try{await rpc('atg_plan_delete',{p_token:TK,p_visitor:v,p_day:d});loadList()}catch(e){st('پاک نشد: '+e.message,'var(--bad)')}}
+init();
+</script></body></html>
