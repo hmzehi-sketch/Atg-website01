@@ -77,6 +77,8 @@ td input{padding:4px 6px;border-radius:6px}td.l{text-align:right}
 
  <div class="card"><h3>۴) ذخیره و ارسال</h3>
   <div class="bar" style="margin-top:0">
+   <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text)">🌐 زبان PDF و پیام:
+    <select id="plang" onchange="try{localStorage.setItem('atg_plang',this.value)}catch(e){}" style="width:auto"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option></select></label>
    <button onclick="saveAll(false)" id="bSave">💾 ذخیره برنامه (هدف + مسیر + PDF)</button>
    <button class="wa" onclick="saveAll(true)" id="bWa">📲 ذخیره و ارسال در واتساپ</button>
    <button class="sec" onclick="copyLink()">🔗 کپی لینک مسیر</button>
@@ -107,6 +109,7 @@ const MT=new Map([["2026-12-05", "شنبه", 12, 7, 315], ["2026-12-06", "یکش
 let STOPS=[],TOKEN=null,ROUTE_INFO=null,map,mLayer,USERS=[];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function st(t,c){$('st').textContent=t||'';$('st').style.color=c||''}
+try{window.addEventListener('DOMContentLoaded',()=>{const v=localStorage.getItem('atg_plang');if(v&&$('plang'))$('plang').value=v})}catch(e){}
 const faDay=d=>new Date(d+'T12:00:00').toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 function tab(t){$('pNew').style.display=t==='new'?'':'none';$('pList').style.display=t==='list'?'':'none';$('tN').className=t==='new'?'':'sec';$('tL').className=t==='list'?'':'sec';if(t==='list')loadList();else setTimeout(()=>map&&map.invalidateSize(),50)}
 function toISO(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
@@ -197,24 +200,44 @@ function schematic(){const c=document.createElement('canvas');c.width=1400;c.hei
  return c.toDataURL('image/jpeg',.9)}
 function planData(){const v=$('vis');const t_prod={};P.forEach(p=>{const val=$('p_'+p.k).value;t_prod[p.k]=val===''?null:+val});
  return{visitor:v.value,visitor_name:(v.options[v.selectedIndex]||{}).text||v.value,day:$('day').value,t_visits:$('tv').value===''?null:+$('tv').value,t_success:$('ts').value===''?null:+$('ts').value,t_sales:$('tj').value===''?null:+$('tj').value,t_prod,note:$('note').value.trim()||null,route:STOPS}}
-function pdfHtml(d){let n=0;const tdS='border:1px solid #d9dfe9;padding:6px;text-align:center',pr=P.map(p=>`<tr><td style="${tdS};text-align:right">${p.n}</td><td style="${tdS}">${d.t_prod[p.k]==null?'—':d.t_prod[p.k]}</td></tr>`).join('');
- return `<div style="padding:30px 34px;background:#fff;width:794px;box-sizing:border-box">
- <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #d4a843;padding-bottom:10px"><div><div style="font-size:24px;font-weight:700;color:#0b1f44">برنامه روزانه ویزیتور</div><div style="color:#666;margin-top:4px">${esc(faDay(d.day))}</div></div><div style="text-align:left;direction:ltr"><b style="font-size:22px;color:#0b1f44">ATG</b><div style="font-size:11px;color:#777">Advanced Trading Gateways</div></div></div>
- <div style="margin:14px 0;font-size:16px"><b>ویزیتور:</b> ${esc(d.visitor_name)}</div>
- <div style="display:flex;gap:10px;margin-bottom:12px">${[['تعداد ویزیت',d.t_visits],['ویزیت مثبت',d.t_success],['هدف فروش (ر.ع)',d.t_sales]].map(a=>`<div style="flex:1;border:1px solid #d9dfe9;border-radius:10px;padding:10px;text-align:center"><div style="color:#777;font-size:12px">${a[0]}</div><div style="font-size:24px;font-weight:700;color:#0b1f44;direction:ltr">${a[1]==null?'—':a[1]}</div></div>`).join('')}</div>
- <table style="width:100%;border-collapse:collapse;margin-bottom:14px"><tr style="background:#0b1f44;color:#fff"><th style="padding:6px;text-align:right">محصول</th><th style="padding:6px">هدف (تعداد)</th></tr>${pr}</table>
+const TR={
+fa:{dir:'rtl',loc:'fa-IR',title:'برنامه روزانه ویزیتور',visitor:'ویزیتور',visits:'تعداد ویزیت',pos:'ویزیت مثبت',sales:'هدف فروش (ر.ع)',prod:'محصول',tgt:'هدف (تعداد)',route:'مسیر روز',km:'کیلومتر',min:m=>`حدود ${m} دقیقه`,num:'#',cust:'مشتری',phone:'تلفن',nav:'مسیریابی',reg:'ثبت ویزیت و فرم',start:'شروع',noroute:'مسیری تعریف نشده است.',foot:'این برنامه توسط مدیریت ATG تنظیم شده است.',lnkT:'لینک مسیر روی نقشه و ثبت ویزیت',lnkH:'برای هر مشتری روی «ثبت ویزیت و فرم» بزنید؛ ویزیت، نتیجه (مثبت/منفی)، یادداشت و فاکتور را همان‌جا ثبت کنید.',nolnk:'لینک پس از ذخیره‌ی برنامه فعال می‌شود.',stops:'توقف',hello:'سلام',plan:'برنامه',goals:'اهداف امروز',sales2:'هدف فروش',omr:'ر.ع',wr:'مسیر',wlink:'مسیر روی نقشه + ثبت ویزیت + فایل PDF برنامه:',
+ pn:{nitel:'نیتل',fluffy:'Fluffy',coal:'ذغال COCOZAR',detergent:'شوینده پریمیوم'}},
+en:{dir:'ltr',loc:'en-GB',title:'Visitor Daily Plan',visitor:'Visitor',visits:'Visits',pos:'Positive visits',sales:'Sales target (OMR)',prod:'Product',tgt:'Target (qty)',route:'Day route',km:'km',min:m=>`about ${m} min`,num:'#',cust:'Customer',phone:'Phone',nav:'Navigate',reg:'Register visit & form',start:'Start',noroute:'No route defined.',foot:'This plan was set by ATG management.',lnkT:'Route map & visit registration link',lnkH:'For each customer tap “Register visit & form” and record the visit, its result (positive/negative), notes and invoice there.',nolnk:'The link becomes active once the plan is saved.',stops:'stops',hello:'Hello',plan:'Plan for',goals:"Today's targets",sales2:'Sales target',omr:'OMR',wr:'Route',wlink:'Route map + visit registration + plan PDF:',
+ pn:{nitel:'Nitel',fluffy:'Fluffy',coal:'COCOZAR Charcoal',detergent:'Premium Detergent'}},
+ar:{dir:'rtl',loc:'ar-OM-u-nu-latn',title:'الخطة اليومية للمندوب',visitor:'المندوب',visits:'عدد الزيارات',pos:'الزيارات الناجحة',sales:'هدف المبيعات (ر.ع)',prod:'المنتج',tgt:'الهدف (الكمية)',route:'مسار اليوم',km:'كم',min:m=>`حوالي ${m} دقيقة`,num:'#',cust:'العميل',phone:'الهاتف',nav:'الملاحة',reg:'تسجيل الزيارة والنموذج',start:'البداية',noroute:'لم يتم تحديد مسار.',foot:'تم إعداد هذه الخطة من قبل إدارة ATG.',lnkT:'رابط المسار على الخريطة وتسجيل الزيارات',lnkH:'لكل عميل اضغط «تسجيل الزيارة والنموذج» وسجّل الزيارة ونتيجتها (ناجحة/غير ناجحة) والملاحظات والفاتورة هناك.',nolnk:'يتم تفعيل الرابط بعد حفظ الخطة.',stops:'محطة',hello:'مرحباً',plan:'خطة',goals:'أهداف اليوم',sales2:'هدف المبيعات',omr:'ر.ع',wr:'المسار',wlink:'المسار على الخريطة + تسجيل الزيارات + ملف PDF للخطة:',
+ pn:{nitel:'نيتل',fluffy:'فلافي',coal:'فحم COCOZAR',detergent:'منظف بريميوم'}}};
+const curLang=()=>{const v=($('plang')||{}).value;return TR[v]?v:'fa'};
+const dayL=(d,L)=>L==='fa'?faDay(d):new Date(d+'T12:00:00').toLocaleDateString(TR[L].loc,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const absUrl=p=>new URL(p,location.href).href;
+const visitUrl=(tok,s,i)=>absUrl('Point_of_sale.html')+'?plan='+encodeURIComponent(tok)+'&stop='+i+'&name='+encodeURIComponent(s.n)+'&lat='+s.lat+'&lng='+s.lng;
+const navUrl=s=>'https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng+'&travelmode=driving';
+function pdfHtml(d,L,tok){L=L||'fa';const T=TR[L],al='text-align:start',tdS='border:1px solid #d9dfe9;padding:6px;text-align:center';let n=0;
+ const pr=P.map(p=>`<tr><td style="${tdS};${al}">${esc(T.pn[p.k])}</td><td style="${tdS}">${d.t_prod[p.k]==null?'—':d.t_prod[p.k]}</td></tr>`).join('');
+ const lk=(u,t)=>`<a data-u="${esc(u)}" href="${esc(u)}" style="color:#0b5bd3;text-decoration:underline;font-weight:700">${t}</a>`;
+ const rowsHtml=STOPS.map((s,i)=>{const td='border:1px solid #d9dfe9;padding:5px';return `<tr><td style="${td};text-align:center">${s.s?esc(T.start):++n}</td><td style="${td};${al}">${esc(s.n)}</td><td style="${td};text-align:center;direction:ltr">${esc(s.phone||'')}</td><td style="${td};text-align:center">${lk(navUrl(s),'📍 '+esc(T.nav))}</td><td style="${td};text-align:center">${s.s?'':(tok?lk(visitUrl(tok,s,i),'📝 '+esc(T.reg)):'—')}</td></tr>`}).join('');
+ const routeLink=tok?`<div style="background:#eef4ff;border:1px solid #b9cdf2;border-radius:8px;padding:8px 10px;margin-bottom:12px"><div style="font-weight:700;color:#0b1f44;margin-bottom:3px">${esc(T.lnkT)}</div><div style="direction:ltr;text-align:left;font-size:12px;word-break:break-all">${lk(absUrl('my_route.html')+'?t='+encodeURIComponent(tok),esc(absUrl('my_route.html')+'?t='+tok))}</div><div style="font-size:12px;color:#444;margin-top:4px">${esc(T.lnkH)}</div></div>`:`<div style="font-size:12px;color:#888;margin-bottom:10px">${esc(T.nolnk)}</div>`;
+ return `<div dir="${T.dir}" style="direction:${T.dir};padding:30px 34px;background:#fff;width:794px;box-sizing:border-box;${al}">
+ <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #d4a843;padding-bottom:10px"><div><div style="font-size:24px;font-weight:700;color:#0b1f44">${esc(T.title)}</div><div style="color:#666;margin-top:4px">${esc(dayL(d.day,L))}</div></div><div style="direction:ltr;text-align:right"><b style="font-size:22px;color:#0b1f44">ATG</b><div style="font-size:11px;color:#777">Advanced Trading Gateways</div></div></div>
+ <div style="margin:14px 0;font-size:16px"><b>${esc(T.visitor)}:</b> ${esc(d.visitor_name)}</div>
+ ${routeLink}
+ <div style="display:flex;gap:10px;margin-bottom:12px">${[[T.visits,d.t_visits],[T.pos,d.t_success],[T.sales,d.t_sales]].map(a=>`<div style="flex:1;border:1px solid #d9dfe9;border-radius:10px;padding:10px;text-align:center"><div style="color:#777;font-size:12px">${esc(a[0])}</div><div style="font-size:24px;font-weight:700;color:#0b1f44;direction:ltr">${a[1]==null?'—':a[1]}</div></div>`).join('')}</div>
+ <table style="width:100%;border-collapse:collapse;margin-bottom:14px"><tr style="background:#0b1f44;color:#fff"><th style="padding:6px;${al}">${esc(T.prod)}</th><th style="padding:6px">${esc(T.tgt)}</th></tr>${pr}</table>
  ${d.note?`<div style="background:#fff7e0;border:1px solid #e6cf8a;border-radius:8px;padding:8px 10px;margin-bottom:12px;white-space:pre-line">${esc(d.note)}</div>`:''}
- <div style="font-weight:700;color:#0b1f44;margin-bottom:6px;font-size:15px">مسیر روز${ROUTE_INFO?` — ${ROUTE_INFO.km} کیلومتر، حدود ${ROUTE_INFO.min} دقیقه`:''}</div>
- ${STOPS.length?`<img src="${schematic()}" style="width:100%;border-radius:8px;border:1px solid #d9dfe9"><table style="width:100%;border-collapse:collapse;margin-top:10px"><tr style="background:#0b1f44;color:#fff"><th style="padding:5px">#</th><th style="padding:5px;text-align:right">مشتری</th><th style="padding:5px">تلفن</th><th style="padding:5px">مختصات</th></tr>${STOPS.map(s=>`<tr style="page-break-inside:avoid"><td style="border:1px solid #d9dfe9;padding:5px;text-align:center">${s.s?'شروع':++n}</td><td style="border:1px solid #d9dfe9;padding:5px">${esc(s.n)}</td><td style="border:1px solid #d9dfe9;padding:5px;text-align:center;direction:ltr">${esc(s.phone||'')}</td><td style="border:1px solid #d9dfe9;padding:5px;text-align:center;direction:ltr;font-size:11px">${s.lat}, ${s.lng}</td></tr>`).join('')}</table>`:'<div style="color:#888">مسیری تعریف نشده است.</div>'}
- <div style="margin-top:14px;color:#888;font-size:11px;text-align:center">این برنامه توسط مدیریت ATG تنظیم شده است.</div></div>`}
-async function buildPdf(d){if(typeof html2canvas==='undefined'||!(window.jspdf))throw new Error('کتابخانه PDF بارگذاری نشد (اینترنت)');
- const root=$('pdfroot');root.innerHTML=pdfHtml(d);await new Promise(r=>setTimeout(r,150));
+ <div style="font-weight:700;color:#0b1f44;margin-bottom:6px;font-size:15px">${esc(T.route)}${ROUTE_INFO?` — ${ROUTE_INFO.km} ${esc(T.km)}, ${esc(T.min(ROUTE_INFO.min))}`:''}</div>
+ ${STOPS.length?`<img src="${schematic()}" style="width:100%;border-radius:8px;border:1px solid #d9dfe9"><table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px"><tr style="background:#0b1f44;color:#fff"><th style="padding:5px">${esc(T.num)}</th><th style="padding:5px;${al}">${esc(T.cust)}</th><th style="padding:5px">${esc(T.phone)}</th><th style="padding:5px">${esc(T.nav)}</th><th style="padding:5px">${esc(T.reg)}</th></tr>${rowsHtml}</table>`:`<div style="color:#888">${esc(T.noroute)}</div>`}
+ <div style="margin-top:14px;color:#888;font-size:11px;text-align:center">${esc(T.foot)}</div></div>`}
+async function buildPdf(d,L,tok){if(typeof html2canvas==='undefined'||!(window.jspdf))throw new Error('کتابخانه PDF بارگذاری نشد (اینترنت)');
+ const root=$('pdfroot');root.innerHTML=pdfHtml(d,L,tok);await new Promise(r=>setTimeout(r,150));
+ const rr=root.getBoundingClientRect(),links=[...root.querySelectorAll('a[data-u]')].map(a=>{const r=a.getBoundingClientRect();return{u:a.dataset.u,x:r.left-rr.left,y:r.top-rr.top,w:r.width,h:r.height}});
  const cv=await html2canvas(root,{scale:2,backgroundColor:'#ffffff',useCORS:true});const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
  const pw=210,ph=297,ratio=cv.width/pw,sliceH=Math.floor(ph*ratio);let y=0,first=true;
  while(y<cv.height){const h=Math.min(sliceH,cv.height-y);const c2=document.createElement('canvas');c2.width=cv.width;c2.height=h;c2.getContext('2d').drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
   if(!first)doc.addPage();doc.addImage(c2.toDataURL('image/jpeg',.82),'JPEG',0,0,pw,h/ratio);first=false;y+=h}
+ const k=pw/rr.width,pagePx=ph/k;
+ links.forEach(l=>{const pg=Math.floor(l.y/pagePx),yy=(l.y-pg*pagePx)*k,hh=l.h*k;if(yy+hh>ph+.5||pg>=doc.getNumberOfPages())return;doc.setPage(pg+1);doc.link(l.x*k,yy,l.w*k,hh,{url:l.u})});
  root.innerHTML='';return doc}
-async function localPdf(){try{const d=planData();if(!d.visitor)return;st('در حال ساخت PDF…');const doc=await buildPdf(d);doc.save('ATG_Plan_'+d.day+'_'+d.visitor+'.pdf');st('✓ PDF ساخته شد','var(--ok)')}catch(e){st(e.message,'var(--bad)')}}
+async function localPdf(){try{const d=planData();if(!d.visitor)return;st('در حال ساخت PDF…');if(!ROUTE_INFO&&STOPS.length)await routeInfo();const L=curLang(),doc=await buildPdf(d,L,TOKEN);doc.save('ATG_Plan_'+d.day+'_'+d.visitor+'_'+L+'.pdf');st(TOKEN?'✓ PDF ساخته شد':'✓ PDF ساخته شد — لینک‌های ویزیت فقط بعد از «ذخیره برنامه» داخل PDF فعال می‌شوند','var(--ok)')}catch(e){st(e.message,'var(--bad)')}}
 // ---------- save / send
 function validate(d){const e=[];if(!d.visitor)e.push('ویزیتور را انتخاب کنید');if(!d.day)e.push('تاریخ را انتخاب کنید');
  if(d.t_visits==null||d.t_success==null||d.t_sales==null)e.push('هدف ویزیت، ویزیت مثبت و هدف فروش کل را وارد کنید');
@@ -229,15 +252,17 @@ async function saveAll(send){$('err').textContent='';const d=planData(),e=valida
  if(e.length){$('err').textContent=e.join('\n');return}
  $('bSave').disabled=$('bWa').disabled=true;
  try{st('در حال ساخت PDF…');if(!ROUTE_INFO)await routeInfo();let pdf=null;
-  try{const doc=await buildPdf(d);pdf=doc.output('datauristring').split(',')[1]}catch(x){$('err').textContent='PDF ساخته نشد ('+x.message+') — برنامه بدون PDF ذخیره می‌شود.'}
+  const L=curLang();
+  if(!TOKEN){st('در حال ایجاد برنامه…');const r0=await rpc('atg_plan_save',{p_token:TK,p:{...d,pdf:null}});TOKEN=r0.share_token}
+  try{const doc=await buildPdf(d,L,TOKEN);pdf=doc.output('datauristring').split(',')[1]}catch(x){$('err').textContent='PDF ساخته نشد ('+x.message+') — برنامه بدون PDF ذخیره می‌شود.'}
   st('در حال ذخیره…');const r=await rpc('atg_plan_save',{p_token:TK,p:{...d,pdf}});TOKEN=r.share_token;showLink();
   try{localStorage.setItem('atg_ph_'+d.visitor,$('ph').value)}catch(x){}
   st('✓ برنامه ذخیره شد و در «بررسی فروش ویزیتور» به‌عنوان هدف همان روز ثبت شد','var(--ok)');
   if(send)sendWa(d,ph)}
  catch(x){const m=x.message;st(m==='forbidden'?'اجازه ندارید':m==='unauthorized'?'نشست منقضی شد؛ دوباره وارد شوید':m==='too_big'?'حجم PDF زیاد است':'ذخیره نشد: '+m,'var(--bad)');$('err').textContent='ذخیره نشد: '+m}
  $('bSave').disabled=$('bWa').disabled=false}
-function waText(d){const n=d.route.filter(x=>!x.s).length;const pl=P.map(p=>`${p.n}: ${d.t_prod[p.k]}`).join(' | ');
- return `سلام ${d.visitor_name} 👋\nبرنامه ${faDay(d.day)}\n\n🎯 اهداف امروز:\n• تعداد ویزیت: ${d.t_visits}\n• ویزیت مثبت: ${d.t_success}\n• هدف فروش: ${d.t_sales} ر.ع\n• ${pl}\n\n🗺️ مسیر: ${n} توقف${ROUTE_INFO?` (${ROUTE_INFO.km} کیلومتر)`:''}\n${d.note?'\n📝 '+d.note+'\n':''}\n📎 مسیر روی نقشه + فایل PDF برنامه:\n${linkOf(TOKEN)}`}
+function waText(d,L){L=L||curLang();const T=TR[L],n=d.route.filter(x=>!x.s).length,pl=P.map(p=>`${T.pn[p.k]}: ${d.t_prod[p.k]}`).join(' | ');
+ return `${T.hello} ${d.visitor_name} 👋\n${T.plan} ${dayL(d.day,L)}\n\n🎯 ${T.goals}:\n• ${T.visits}: ${d.t_visits}\n• ${T.pos}: ${d.t_success}\n• ${T.sales2}: ${d.t_sales} ${T.omr}\n• ${pl}\n\n🗺️ ${T.wr}: ${n} ${T.stops}${ROUTE_INFO?` (${ROUTE_INFO.km} ${T.km})`:''}\n${d.note?'\n📝 '+d.note+'\n':''}\n📎 ${T.wlink}\n${linkOf(TOKEN)}`}
 function sendWa(d,ph){const u='https://wa.me/'+ph+'?text='+encodeURIComponent(waText(d));window.open(u,'_blank');rpc('atg_plan_sent',{p_token:TK,p_visitor:d.visitor,p_day:d.day}).catch(()=>{})}
 // ---------- list
 async function loadList(){const a=new Date(),f=new Date(a),t=new Date(a);f.setDate(f.getDate()-30);t.setDate(t.getDate()+60);
