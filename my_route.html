@@ -21,7 +21,7 @@ a.btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line)
 .mk{background:#d4a843;color:#1a1405;border:2px solid #fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}.mk.o{background:#3fb68b;color:#fff}
 #msg{padding:30px;text-align:center;color:var(--mut)}
 </style></head><body>
-<header><h1>🗓️ برنامه و مسیر امروز</h1><small id="sub"></small></header>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h1 id="ttl">🗓️ برنامه و مسیر امروز</h1><small id="sub"></small></div><select id="lg" onchange="setLang(this.value)" style="background:#1c2433;color:#e8ecf2;border:1px solid #2a3447;border-radius:10px;padding:7px 9px;font-family:inherit"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option></select></header>
 <main id="m"><div id="msg">در حال بارگذاری…</div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -29,30 +29,38 @@ const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR
 const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(args||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||String(r.status));return j}
 const T=new URLSearchParams(location.search).get('t')||'';
-const P=[['nitel','نیتل'],['fluffy','Fluffy'],['coal','ذغال COCOZAR'],['detergent','شوینده پریمیوم']];
+const TR={
+fa:{dir:'rtl',loc:'fa-IR',title:'🗓️ برنامه و مسیر امروز',load:'در حال بارگذاری…',bad:'این لینک معتبر نیست یا برنامه حذف شده است.',err:'خطا در بارگذاری: ',goals:'🎯 اهداف امروز',visits:'تعداد ویزیت',pos:'ویزیت مثبت',sales:'هدف فروش (ر.ع)',route:'🗺️ مسیر امروز',stopsN:'توقف',gm1:'🧭 مسیر کامل در Google Maps',gmN:'🧭 مسیر بخش ',pdf:'📄 دانلود PDF برنامه',nopdf:'PDF موجود نیست',dlerr:'دانلود نشد: ',list:'📍 توقف‌ها به ترتیب',nav:'🧭 مسیریابی',reg:'📝 ثبت ویزیت',pn:{nitel:'نیتل',fluffy:'Fluffy',coal:'ذغال COCOZAR',detergent:'شوینده پریمیوم'}},
+en:{dir:'ltr',loc:'en-GB',title:"🗓️ Today's plan & route",load:'Loading…',bad:'This link is invalid or the plan was deleted.',err:'Loading error: ',goals:"🎯 Today's targets",visits:'Visits',pos:'Positive visits',sales:'Sales target (OMR)',route:"🗺️ Today's route",stopsN:'stops',gm1:'🧭 Full route in Google Maps',gmN:'🧭 Route part ',pdf:'📄 Download plan PDF',nopdf:'PDF not available',dlerr:'Download failed: ',list:'📍 Stops in order',nav:'🧭 Navigate',reg:'📝 Register visit',pn:{nitel:'Nitel',fluffy:'Fluffy',coal:'COCOZAR Charcoal',detergent:'Premium Detergent'}},
+ar:{dir:'rtl',loc:'ar-OM-u-nu-latn',title:'🗓️ خطة ومسار اليوم',load:'جارٍ التحميل…',bad:'هذا الرابط غير صالح أو تم حذف الخطة.',err:'خطأ في التحميل: ',goals:'🎯 أهداف اليوم',visits:'عدد الزيارات',pos:'الزيارات الناجحة',sales:'هدف المبيعات (ر.ع)',route:'🗺️ مسار اليوم',stopsN:'محطة',gm1:'🧭 المسار كاملاً في Google Maps',gmN:'🧭 مسار الجزء ',pdf:'📄 تنزيل PDF الخطة',nopdf:'ملف PDF غير متوفر',dlerr:'فشل التنزيل: ',list:'📍 المحطات بالترتيب',nav:'🧭 الملاحة',reg:'📝 تسجيل الزيارة',pn:{nitel:'نيتل',fluffy:'فلافي',coal:'فحم COCOZAR',detergent:'منظف بريميوم'}}};
+const PK=['nitel','fluffy','coal','detergent'];
+let LG=(()=>{let v=new URLSearchParams(location.search).get('lang');try{if(!TR[v])v=localStorage.getItem('atg_lang_route')}catch(e){}return TR[v]?v:'fa'})();
+const tr=()=>TR[LG];
+function setLang(v){if(!TR[v])return;LG=v;try{localStorage.setItem('atg_lang_route',v)}catch(e){}applyLang();if(PLAN)render()}
+function applyLang(){const t=tr();document.documentElement.lang=LG;document.documentElement.dir=t.dir;document.getElementById('lg').value=LG;document.getElementById('ttl').textContent=t.title;document.title='ATG | '+t.title.replace(/^\S+\s/,'')}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const faDay=d=>new Date(d+'T12:00:00').toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const faDay=d=>new Date(d+'T12:00:00').toLocaleDateString(tr().loc,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 let PLAN=null;
-async function init(){try{PLAN=await rpc('atg_plan_public',{p_share:T});if(!PLAN){document.getElementById('msg').textContent='این لینک معتبر نیست یا برنامه حذف شده است.';return}render()}catch(e){document.getElementById('msg').textContent='خطا در بارگذاری: '+e.message}}
+async function init(){applyLang();document.getElementById('msg').textContent=tr().load;try{PLAN=await rpc('atg_plan_public',{p_share:T});if(!PLAN){document.getElementById('msg').textContent=tr().bad;return}render()}catch(e){document.getElementById('msg').textContent=tr().err+e.message}}
 function gmDir(a,b){return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+b.lat+','+b.lng+(a?'&origin='+a.lat+','+a.lng:'')}
-function render(){const p=PLAN,R=p.route||[],cust=R.filter(x=>!x.s);document.getElementById('sub').textContent=(p.visitor_name||'')+' · '+faDay(p.day);
+function render(){const t=tr(),p=PLAN,R=p.route||[],cust=R.filter(x=>!x.s);document.getElementById('sub').textContent=(p.visitor_name||'')+' · '+faDay(p.day);
  let n=0;const tp=p.t_prod||{};
  // Google Maps multi-stop (max 9 waypoints per link) – chunked
  const chunks=[];for(let i=0;i<R.length;i+=9)chunks.push(R.slice(Math.max(0,i-(i?1:0)),i+9));
- const gm=chunks.map((c,i)=>{const o=c[0],d=c[c.length-1],w=c.slice(1,-1).map(x=>x.lat+','+x.lng).join('|');return `<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${o.lat},${o.lng}&destination=${d.lat},${d.lng}${w?'&waypoints='+encodeURIComponent(w):''}">🧭 مسیر${chunks.length>1?' بخش '+(i+1):' کامل'} در Google Maps</a>`}).join(' ');
+ const gm=chunks.map((c,i)=>{const o=c[0],d=c[c.length-1],w=c.slice(1,-1).map(x=>x.lat+','+x.lng).join('|');return `<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${o.lat},${o.lng}&destination=${d.lat},${d.lng}${w?'&waypoints='+encodeURIComponent(w):''}">${chunks.length>1?t.gmN+(i+1):t.gm1}</a>`}).join(' ');
  document.getElementById('m').innerHTML=
  `${p.note?`<div class="note">📝 ${esc(p.note)}</div>`:''}
- <div class="card"><h3>🎯 اهداف امروز</h3><div class="k"><div><small>تعداد ویزیت</small><b>${p.t_visits==null?'—':p.t_visits}</b></div><div><small>ویزیت مثبت</small><b>${p.t_success==null?'—':p.t_success}</b></div><div><small>هدف فروش (ر.ع)</small><b>${p.t_sales==null?'—':p.t_sales}</b></div></div>
- <div class="pl">${P.map(a=>`<div><span>${a[1]}</span><b>${tp[a[0]]==null?'—':tp[a[0]]}</b></div>`).join('')}</div></div>
- <div class="card"><h3>🗺️ مسیر امروز (${cust.length} توقف)</h3><div id="map"></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${gm}${p.has_pdf?'<button onclick="dl()">📄 دانلود PDF برنامه</button>':''}</div></div>
- <div class="card"><h3>📍 توقف‌ها به ترتیب</h3>${R.map(s=>{const i=R.indexOf(s);const prev=i>0?R[i-1]:null;
+ <div class="card"><h3>${t.goals}</h3><div class="k"><div><small>${t.visits}</small><b>${p.t_visits==null?'—':p.t_visits}</b></div><div><small>${t.pos}</small><b>${p.t_success==null?'—':p.t_success}</b></div><div><small>${t.sales}</small><b>${p.t_sales==null?'—':p.t_sales}</b></div></div>
+ <div class="pl">${PK.map(k=>`<div><span>${t.pn[k]}</span><b>${tp[k]==null?'—':tp[k]}</b></div>`).join('')}</div></div>
+ <div class="card"><h3>${t.route} (${cust.length} ${t.stopsN})</h3><div id="map"></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${gm}${p.has_pdf?`<button onclick="dl()">${t.pdf}</button>`:''}</div></div>
+ <div class="card"><h3>${t.list}</h3>${R.map(s=>{const i=R.indexOf(s);const prev=i>0?R[i-1]:null;
   return `<div class="stop"><div class="no${s.s?' s':''}">${s.s?'S':++n}</div><div class="nm">${esc(s.n)}${s.addr?`<small style="direction:rtl">${esc(s.addr)}</small>`:''}<small>${s.lat}, ${s.lng}</small></div>
-  <div class="ac"><a class="btn sec" target="_blank" rel="noopener" href="${gmDir(null,s)}">🧭 مسیریابی</a>${s.phone?`<a class="btn sec" href="tel:${esc(s.phone)}">📞</a>`:''}${s.s?'':`<a class="btn ok" href="Point_of_sale.html?plan=${encodeURIComponent(T)}&stop=${i}&name=${encodeURIComponent(s.n)}&lat=${s.lat}&lng=${s.lng}">📝 ثبت ویزیت</a>`}</div></div>`}).join('')}</div>`;
+  <div class="ac"><a class="btn sec" target="_blank" rel="noopener" href="${gmDir(null,s)}">${t.nav}</a>${s.phone?`<a class="btn sec" href="tel:${esc(s.phone)}">📞</a>`:''}${s.s?'':`<a class="btn ok" href="Point_of_sale.html?plan=${encodeURIComponent(T)}&stop=${i}&name=${encodeURIComponent(s.n)}&lat=${s.lat}&lng=${s.lng}&lang=${LG}">${t.reg}</a>`}</div></div>`}).join('')}</div>`;
  if(typeof L!=='undefined'&&R.length){const m=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);let k=0;const b=[];
   R.forEach(s=>{const ic=L.divIcon({className:'',html:`<div class="mk${s.s?' o':''}">${s.s?'S':++k}</div>`,iconSize:[24,24],iconAnchor:[12,12]});L.marker([s.lat,s.lng],{icon:ic}).bindTooltip(esc(s.n)).addTo(m);b.push([s.lat,s.lng])});
   L.polyline(b,{color:'#d4a843',weight:3,dashArray:'6 6'}).addTo(m);m.fitBounds(b,{padding:[25,25],maxZoom:15});
   if(b.length>1&&b.length<=100){fetch('https://router.project-osrm.org/route/v1/driving/'+R.map(s=>s.lng+','+s.lat).join(';')+'?overview=full&geometries=geojson').then(r=>r.json()).then(j=>{if(j.code==='Ok'){L.polyline(j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#d4a843',weight:4}).addTo(m)}}).catch(()=>{})}}}
-async function dl(){try{const b64=await rpc('atg_plan_pdf',{p_share:T});if(!b64){alert('PDF موجود نیست');return}const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
- const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download='ATG_Plan_'+PLAN.day+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},2000)}catch(e){alert('دانلود نشد: '+e.message)}}
+async function dl(){try{const b64=await rpc('atg_plan_pdf',{p_share:T});if(!b64){alert(tr().nopdf);return}const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download='ATG_Plan_'+PLAN.day+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},2000)}catch(e){alert(tr().dlerr+e.message)}}
 init();
 </script></body></html>
