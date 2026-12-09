@@ -63,13 +63,13 @@ td input{padding:4px 6px;border-radius:6px}td.l{text-align:right}
 
  <div class="card"><h3>۳) مسیر روز</h3>
   <div class="bar" style="margin-top:0">
-   <button class="sec" onclick="document.getElementById('fx').click()">⬆ آپلود اکسل نقاط (نام، عرض، طول)</button>
+   <button class="sec" onclick="document.getElementById('fx').click()">⬆ آپلود اکسل نقاط (نام + لینک گوگل مپ)</button>
    <button class="sec" onclick="tpl()">⬇ نمونه اکسل</button>
    <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text)"><input type="checkbox" id="useOff" checked style="width:auto"> شروع از دفتر ATG</label>
    <button onclick="optimize()" id="bOpt">🧭 بهینه‌سازی مسیر (جاده‌ای)</button>
   </div>
   <input id="fx" type="file" accept=".xlsx,.xls,.csv" hidden>
-  <div class="note">ستون‌های اکسل: <b>Name</b> (نام مشتری)، <b>Latitude</b> (عرض)، <b>Longitude</b> (طول)، و اختیاری <b>Phone</b> و <b>Address</b>. روی نقشه کلیک کنید تا یک توقف دستی هم اضافه شود.</div>
+  <div class="note">ستون‌های اکسل: <b>Name</b> (نام مشتری) و <b>Google Maps Link</b> (لینک گوگل مپ؛ هم لینک بلند و هم لینک کوتاه maps.app.goo.gl)، و اختیاری <b>Phone</b> و <b>Address</b>. اگر لینک نبود، ستون‌های Latitude و Longitude هم خوانده می‌شوند. روی نقشه کلیک کنید تا یک توقف دستی هم اضافه شود.</div>
   <div id="sum" class="note" style="color:var(--text);font-weight:700"></div>
   <div id="map"></div>
   <table id="tb"></table>
@@ -141,14 +141,28 @@ function autoProd(){const ts=+$('ts').value||0;if(!ts){alert('اول هدف وی
 function stopsToVisits(){const n=STOPS.filter(x=>!x.s).length;if(!n){alert('هنوز توقفی در مسیر نیست');return}$('tv').value=n}
 // ---------- route
 function norm(h){return String(h||'').toLowerCase().replace(/[\s_\-]/g,'')}
-function handleExcel(e){const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});const out=[];
-  rows.forEach(r=>{const g=(...ks)=>{for(const k of Object.keys(r)){if(ks.includes(norm(k)))return r[k]}return ''};
-   const lat=parseFloat(String(g('latitude','lat','y','عرض','عرضجغرافیایی')).replace(',','.')),lng=parseFloat(String(g('longitude','lng','lon','long','x','طول','طولجغرافیایی')).replace(',','.'));
-   if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
-   out.push({n:String(g('name','customer','shop','نام','مشتری','نامفروشگاه')||('توقف '+(out.length+1))).trim(),lat:+lat.toFixed(6),lng:+lng.toFixed(6),phone:String(g('phone','tel','mobile','تلفن','موبایل','شماره')||'').trim(),addr:String(g('address','addr','آدرس')||'').trim()})});
-  if(!out.length){alert('ردیف معتبری پیدا نشد. ستون‌های لازم: Name, Latitude, Longitude');return}
-  STOPS=STOPS.filter(x=>x.s).concat(out);ROUTE_INFO=null;draw();st(out.length+' توقف از اکسل وارد شد','var(--ok)')}catch(err){alert('خواندن فایل ممکن نشد')}$('fx').value=''};rd.readAsArrayBuffer(f)}
-function tpl(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Name','Latitude','Longitude','Phone','Address'],['Example Shop 1',23.5880,58.3829,'96891234567','Al Khuwair'],['Example Shop 2',23.6100,58.5400,'','Seeb']]),'Stops');XLSX.writeFile(wb,'ATG_Day_Route_Template.xlsx')}
+function parseMaps(u){u=String(u||'');let m=u.match(/!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/)||u.match(/@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/)||u.match(/[?&](?:q|ll|query|destination|center)=(?:loc:)?(-?\d{1,3}\.\d+)(?:,|%2C|%2c)\+?(-?\d{1,3}\.\d+)/)||u.match(/\/search\/(-?\d{1,3}\.\d+),\+?(-?\d{1,3}\.\d+)/);
+ if(!m)return null;const lat=+m[1],lng=+m[2];return Math.abs(lat)>90||Math.abs(lng)>180?null:{lat,lng}}
+function mapsName(u){const m=String(u).match(/\/maps\/place\/([^/@?]+)/);if(!m)return '';try{return decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){return ''}}
+const isMapsLink=v=>/^https?:\/\/\S*(google\.[a-z.]+\/maps|maps\.google|maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/)/i.test(String(v||'').trim());
+async function resolveShort(u){const r=await fetch(SB+'/functions/v1/resolve-maps',{method:'POST',headers:H,body:JSON.stringify({url:u})});const j=await r.json().catch(()=>null);if(!r.ok||!j||j.lat==null)throw new Error((j&&j.error)||('http '+r.status));return j}
+function handleExcel(e){const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=async ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});const out=[],todo=[],bad=[];
+  rows.forEach((r,ri)=>{const g=(...ks)=>{for(const k of Object.keys(r)){if(ks.includes(norm(k)))return r[k]}return ''};
+   let link=String(g('googlemap','googlemaps','googlemaplink','mapslink','maplink','link','url','location','map','لینک','لینکگوگلمپ','لینکگوگل','گوگلمپ','موقعیت','لوکیشن')||'').trim();
+   if(!isMapsLink(link)){link='';for(const k of Object.keys(r)){if(isMapsLink(r[k])){link=String(r[k]).trim();break}}}
+   let lat=parseFloat(String(g('latitude','lat','y','عرض','عرضجغرافیایی')).replace(',','.')),lng=parseFloat(String(g('longitude','lng','lon','long','x','طول','طولجغرافیایی')).replace(',','.'));
+   let nm=String(g('name','customer','shop','نام','مشتری','نامفروشگاه')||'').trim();
+   const o={n:nm,lat:null,lng:null,phone:String(g('phone','tel','mobile','تلفن','موبایل','شماره')||'').trim(),addr:String(g('address','addr','آدرس')||'').trim()};
+   if(link){const p=parseMaps(link);if(p){o.lat=p.lat;o.lng=p.lng;if(!o.n)o.n=mapsName(link)}else{o._link=link;o._row=ri+2}}
+   if(o.lat==null&&isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){o.lat=lat;o.lng=lng}
+   if(link)o.link=link;
+   if(o.lat!=null){o.lat=+o.lat.toFixed(6);o.lng=+o.lng.toFixed(6);out.push(o)}else if(o._link){todo.push(o);out.push(o)}else if(Object.values(r).some(v=>String(v).trim()!==''))bad.push('ردیف '+(ri+2)+': لینک/مختصات پیدا نشد')});
+  if(todo.length){let done=0;const q=todo.slice();const worker=async()=>{while(q.length){const o=q.shift();try{const j=await resolveShort(o._link);o.lat=+(+j.lat).toFixed(6);o.lng=+(+j.lng).toFixed(6);if(!o.n&&j.name)o.n=j.name}catch(err){bad.push('ردیف '+o._row+': لینک کوتاه باز نشد ('+err.message+')')}st('در حال خواندن لینک‌های گوگل مپ… '+(++done)+' از '+todo.length)}};await Promise.all([worker(),worker(),worker(),worker()])}
+  const good=out.filter(o=>o.lat!=null).map(o=>{delete o._link;delete o._row;if(!o.n)o.n='توقف';return o});good.forEach((o,i)=>{if(o.n==='توقف')o.n='توقف '+(i+1)});
+  if(!good.length){alert('هیچ ردیف معتبری پیدا نشد.\nستون لازم: لینک گوگل مپ (Google Maps Link) و نام مشتری (Name).'+(bad.length?'\n\n'+bad.slice(0,8).join('\n'):''));return}
+  STOPS=STOPS.filter(x=>x.s).concat(good);ROUTE_INFO=null;draw();st(good.length+' توقف از اکسل وارد شد'+(bad.length?' — '+bad.length+' ردیف مشکل داشت':''),bad.length?'var(--warn)':'var(--ok)');
+  if(bad.length)alert(bad.length+' ردیف وارد نشد:\n'+bad.slice(0,10).join('\n')+(bad.length>10?'\n…':''))}catch(err){alert('خواندن فایل ممکن نشد')}$('fx').value=''};rd.readAsArrayBuffer(f)}
+function tpl(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Name','Google Maps Link','Phone','Address'],['Example Shop 1','https://maps.app.goo.gl/XXXXXXXX','96891234567','Al Khuwair'],['Example Shop 2','https://www.google.com/maps/place/Seeb/@23.6700,58.1900,15z','','Seeb']]),'Stops');XLSX.writeFile(wb,'ATG_Day_Route_Template.xlsx')}
 const hav=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 function nn2opt(pts,fixedFirst){let rest=pts.slice(),ord=[];let cur=fixedFirst?rest.shift():rest.splice(0,1)[0];ord.push(cur);
  while(rest.length){let bi=0,bd=1e9;rest.forEach((p,i)=>{const d=hav(cur,p);if(d<bd){bd=d;bi=i}});cur=rest.splice(bi,1)[0];ord.push(cur)}
