@@ -206,6 +206,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
 .shact{display:flex;gap:4px;flex-shrink:0}.shb{width:28px;height:28px;border-radius:6px;border:1px solid var(--atg-border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;color:var(--atg-text);font-family:inherit}.shb.d{background:var(--atg-err-bg);color:var(--atg-err);border-color:transparent}
 #shm{display:none;position:fixed;inset:0;background:rgba(10,22,40,.6);z-index:300;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
 .shm-box{background:#fff;border-radius:12px;max-width:560px;width:100%;margin:auto}.shm-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--atg-border)}
+body.is-vis #s1>.fnav,body.is-vis #t-prev2{display:none}
 #shm-map{height:240px;border-radius:10px;border:1px solid var(--atg-border)}
 </style>
 </head>
@@ -242,6 +243,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
     </div>
   </div>
   <div id="sync-status" style="font-size:12px;color:var(--atg-muted);padding:5px 16px;display:none;background:var(--atg-white);border-bottom:1px solid var(--atg-border)"></div>
+  <div id="rv-chips" class="shbar" style="display:none"></div>
   <div id="records-list">
     <div class="empty"><div class="ei">📋</div><span id="t-empty">هنوز بازدیدی ثبت نشده.</span></div>
   </div>
@@ -593,6 +595,8 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
     <div class="fnav"><span class="ni" id="ni6">بخش ۶ از ۶</span><div class="nbtns"><button class="btn bg" onclick="prevStep()" id="t-prev6">← قبلی</button><button class="btn bk" onclick="saveRecord()" id="t-save">✓ ذخیره</button></div></div>
   </div>
 </div>
+
+<div class="vw" id="view-detail"></div>
 
 <!-- VIEW: SHOPS (admin / sales manager) -->
 <div class="vw" id="view-shops"><div id="shops-head"></div><div id="shops-list"></div></div>
@@ -1113,7 +1117,8 @@ function fromRow(r) {
     readiness: r.readiness || 0, marketScore: r.market_score || 0, rivals: s(r.rivals), barriers: s(r.barriers),
     nextStep: s(r.next_step), notes: s(r.notes), outcome: s(r.outcome), strengths: s(r.strengths), risks: s(r.risks),
     todos: s(r.todos), followup: s(r.followup), nextOwner: s(r.next_owner), priority: s(r.priority),
-    agent: s(r.agent), lang: s(r.record_lang) || "fa"
+    agent: s(r.agent), lang: s(r.record_lang) || "fa",
+    visitorUser: s(r.visitor_username), visitorName: s(r.visitor_name), reviewStatus: s(r.review_status), reviewedBy: s(r.reviewed_by), reviewedAt: s(r.reviewed_at), createdAt: s(r.created_at)
   };
 }
 
@@ -1175,6 +1180,7 @@ function saveRecord() {
     next_owner: v("f-nextowner"),
     priority: v("f-priority"),
     agent: v("f-agent") || (sess ? sess.name : ""),
+    visitor_username: sess ? (sess.username || "") : "", visitor_name: sess ? (sess.name || "") : "",
     record_lang: lang,
     district: (() => { const ds = document.getElementById("district-select"); return ds ? ds.value : ""; })()
   };
@@ -1273,7 +1279,7 @@ async function syncFromServer() {
   if (btn) btn.disabled = true;
 
   try {
-    const res = await fetch("https://spvkshylftshggunpnoa.supabase.co/rest/v1/atg_visits?select=*&or=(visit_type.is.null,and(visit_type.neq.phone,visit_type.neq.carwash))&order=created_at.desc&limit=500", {
+    const res = await fetch("https://spvkshylftshggunpnoa.supabase.co/rest/v1/atg_visits?select=*&or=(visit_type.is.null,and(visit_type.neq.phone,visit_type.neq.carwash))&order=created_at.desc&limit=500" + (window.ATG_OWN_FILTER || ""), {
       headers: {
         "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww",
         "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww"
@@ -1310,18 +1316,19 @@ function exportExcel() {
     "Monthly Volume(OMR)","Num Suppliers","Required Products","FMCG Categories","Current Brands",
     "Delivery Time","Payment","Min Order","Problems","Stock Shortages",
     "Readiness(/5)","Market Score(/5)","Competitors","Barriers","Next Step",
-    "Conversation / Meeting Summary","Meeting Outcome","Strengths","Risks","To-Do Actions","Next-step Date","Next-step Owner","Priority","ATG Agent"];
+    "Conversation / Meeting Summary","Meeting Outcome","Strengths","Risks","To-Do Actions","Next-step Date","Next-step Owner","Priority","ATG Agent","Visitor","Visitor username","Review status","Reviewed by","Reviewed at"];
   const rows = records.map(r => [
     r.id, r.city, r.date, r.time, r.company, r.area, r.type, r.lat, r.lng, r.acc, r.gmapLink, r.photos,
     r.contactName, r.contactPhone, r.contactRole, r.ownerName, r.ownerPhone, r.buyerName, r.buyerPhone, r.buyerEmail, r.whatsapp, r.langPref, r.callTime,
     r.volume, r.supCount, r.products, r.categories, r.brands,
     r.delivery, r.payment, r.minOrder, r.problems, r.shortage,
     r.readiness, r.marketScore, r.rivals, r.barriers, r.nextStep,
-    r.notes, r.outcome, r.strengths, r.risks, r.todos, r.followup, r.nextOwner, r.priority, r.agent
+    r.notes, r.outcome, r.strengths, r.risks, r.todos, r.followup, r.nextOwner, r.priority, r.agent,
+    r.visitorName || r.agent, r.visitorUser, r.reviewStatus || "approved", r.reviewedBy, r.reviewedAt ? String(r.reviewedAt).slice(0,16).replace("T"," ") : ""
   ]);
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-  const wc = [10,10,12,8,30,18,18,12,12,10,40,8,22,16,16,22,16,22,16,25,16,12,14,16,12,35,30,30,16,14,18,35,30,10,10,30,30,25,40,22,30,30,35,12,18,16,20];
+  const wc = [10,10,12,8,30,18,18,12,12,10,40,8,22,16,16,22,16,22,16,25,16,12,14,16,12,35,30,30,16,14,18,35,30,10,10,30,30,25,40,22,30,30,35,12,18,16,20,20,18,14,18,17];
   ws["!cols"] = wc.map(w => ({wch:w}));
   XLSX.utils.book_append_sheet(wb, ws, "Visits");
   // Follow-up sheet: only visits that have a next step or a date, soonest date first (no date → last)
@@ -1386,7 +1393,7 @@ renderList();
 /* Export is restricted to admins (UI-level; see note in docs). Session comes from the login on index.html. */
 (function(){
  function sess(){try{var s=JSON.parse(sessionStorage.getItem('atg_session')||'null');if(s)return s;var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now())return x}catch(e){}return null}
- var s=sess();window.ATG_IS_ADMIN=!!(s&&s.role==='admin');
+ var s=sess();window.ATG_IS_ADMIN=!!(s&&(s.role==='admin'||s.role==='sales_manager'));
  if(window.ATG_IS_ADMIN)return;
  var st=document.createElement('style');st.textContent='[onclick*="exportExcel"],[onclick*="exportGeoJSON"],[onclick*="exportReport"]{display:none!important}';document.head.appendChild(st);
  ['exportExcel','exportGeoJSON','exportReport'].forEach(function(n){window[n]=function(){alert('Export is available to administrators only.\nالتصدير متاح للمسؤول فقط.\nخروجی فقط برای ادمین باز است.')}});
@@ -1405,10 +1412,12 @@ const S=sess(),ROLE=(S&&S.role)||'',TK=(S&&S.token)||'',IS_MGR=ROLE==='admin'||R
 document.body.classList.toggle('is-mgr',IS_MGR);
 
 /* ---- 1) visitor sees only: location, contact, opportunity, result ---- */
-const STEPS=IS_MGR?[1,2,3,4,5,6]:[1,2,5,6];
+const STEPS=IS_MGR?[1,2,3,4,5,6]:[1,5,6];
 if(!IS_MGR){
  document.querySelectorAll('.si').forEach(el=>{if(!STEPS.includes(+el.dataset.s))el.style.display='none'});
  STEPS.forEach((n,i)=>{const e=document.querySelector('.si[data-s="'+n+'"] .snum');if(e)e.textContent=i+1});
+ const _gs=window.goStep;window.goStep=function(n){_gs(n);$('s2').style.display=(cur===1?'block':'none')};
+ const _sn=window.startNew;window.startNew=function(){_sn();$('s2').style.display='block'};
  document.querySelectorAll('.fnav .ni').forEach(e=>e.style.display='none');
 }
 window.nextStep=function(){const i=STEPS.indexOf(cur);if(i>=0&&i<STEPS.length-1)goStep(STEPS[i+1])};
@@ -1518,6 +1527,60 @@ if(q.get('shops')==='1'&&IS_MGR){window.__prefillName=q.get('name')||'';openShop
 else if(q.get('new')==='1'||q.get('name')){startNew();if(q.get('name'))$('f-company').value=q.get('name');const la=parseFloat(q.get('lat')),ln=parseFloat(q.get('lng'));if(!isNaN(la)&&!isNaN(ln)){$('manual-lat').value=la;$('manual-lng').value=ln;applyManualGPS()}}
 if(IS_MGR)loadShops();
 shApply();
+})();
+</script>
+<script>
+/* ===== ATG: visit review (visitor name, approve / reject) ===== */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SBU='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+async function rpc(fn,a){const r=await fetch(SBU+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||String(r.status));return j}
+function sess(){try{var s=JSON.parse(sessionStorage.getItem('atg_session')||'null');if(s)return s;var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now())return x}catch(e){}return null}
+const S=sess(),IS_MGR=!!(S&&(S.role==='admin'||S.role==='sales_manager')),TK=(S&&S.token)||'';
+document.body.classList.toggle('is-vis',!IS_MGR);
+if(!IS_MGR&&S&&S.username)window.ATG_OWN_FILTER='&visitor_username=eq.'+encodeURIComponent(S.username);
+
+const RV={
+fa:{pen:'⏳ در انتظار تأیید',ok:'✓ تأییدشده',rej:'✕ ردشده',all:'همه',by:'ویزیتور',back:'← بازگشت به لیست',approve:'✓ تأیید',reject:'✕ رد',reset:'↩ برگرداندن به انتظار',rb:'بررسی‌شده توسط',err:'خطا: ',local:'این گزارش هنوز روی سرور نیست؛ ابتدا «همگام‌سازی» را بزنید.',shopDetails:'مشخصات فروشگاه',g1:'مشخصات فروشگاه و تماس',g2:'بازار و تأمین',g3:'فرصت',g4:'نتیجه',time:'تاریخ و ساعت',loc:'موقعیت',noVal:'—'},
+en:{pen:'⏳ Pending review',ok:'✓ Approved',rej:'✕ Rejected',all:'All',by:'Visitor',back:'← Back to list',approve:'✓ Approve',reject:'✕ Reject',reset:'↩ Back to pending',rb:'Reviewed by',err:'Error: ',local:'This report is not on the server yet; press “Sync” first.',shopDetails:'Shop details',g1:'Shop details & contact',g2:'Market & supply',g3:'Opportunity',g4:'Result',time:'Date & time',loc:'Location',noVal:'—'},
+ar:{pen:'⏳ بانتظار المراجعة',ok:'✓ معتمد',rej:'✕ مرفوض',all:'الكل',by:'المندوب',back:'← رجوع للقائمة',approve:'✓ اعتماد',reject:'✕ رفض',reset:'↩ إرجاع للانتظار',rb:'تمت المراجعة بواسطة',err:'خطأ: ',local:'هذا التقرير غير موجود على الخادم بعد؛ اضغط «مزامنة» أولاً.',shopDetails:'بيانات المتجر',g1:'بيانات المتجر والتواصل',g2:'السوق والتوريد',g3:'الفرصة',g4:'النتيجة',time:'التاريخ والوقت',loc:'الموقع',noVal:'—'}};
+const rv=()=>RV[(typeof lang!=='undefined'&&RV[lang])?lang:'fa'];
+const FL=[ // [group, key, fa, en, ar]
+[1,'company','نام فروشگاه','Shop name','اسم المتجر'],[1,'city','شهر','City','المدينة'],[1,'area','منطقه','Area','المنطقة'],[1,'type','نوع','Type','النوع'],
+[1,'contactName','فرد مقابل','Contact person','الشخص المسؤول'],[1,'contactPhone','موبایل','Mobile','الجوال'],[1,'contactRole','سمت','Job title','المنصب'],
+[1,'ownerName','مسئول اصلی','Owner','المالك'],[1,'ownerPhone','موبایل مسئول','Owner phone','جوال المالك'],[1,'buyerName','مسئول خرید','Purchasing manager','مسؤول المشتريات'],[1,'buyerPhone','موبایل خرید','Purchasing phone','جوال المشتريات'],[1,'buyerEmail','ایمیل','Email','البريد'],
+[1,'whatsapp','واتساپ','WhatsApp','واتساب'],[1,'langPref','زبان ترجیحی','Preferred language','اللغة'],[1,'callTime','زمان تماس','Call time','وقت الاتصال'],
+[2,'volume','حجم ماهانه','Monthly volume','الحجم الشهري'],[2,'supCount','تعداد تامین‌کننده','Suppliers','عدد الموردين'],[2,'products','محصولات','Products','المنتجات'],[2,'categories','دسته‌بندی‌ها','Categories','الفئات'],[2,'brands','برندها','Brands','العلامات'],[2,'delivery','تحویل','Delivery','التسليم'],[2,'payment','پرداخت','Payment','الدفع'],[2,'minOrder','حداقل سفارش','Min order','الحد الأدنى'],[2,'problems','مشکلات','Problems','المشاكل'],[2,'shortage','کمبودها','Shortages','النواقص'],
+[3,'readiness','آمادگی همکاری (از ۵)','Readiness (/5)','الجاهزية (/5)'],[3,'marketScore','جذابیت بازار (از ۵)','Market score (/5)','جاذبية السوق (/5)'],[3,'rivals','رقبا','Competitors','المنافسون'],[3,'barriers','موانع ورود','Barriers','العوائق'],[3,'nextStep','قدم بعدی','Next step','الخطوة التالية'],
+[4,'notes','خلاصه مذاکره','Meeting summary','ملخص الاجتماع'],[4,'outcome','نتیجه جلسه','Outcome','النتيجة'],[4,'strengths','نقاط قوت','Strengths','نقاط القوة'],[4,'risks','ریسک‌ها','Risks','المخاطر'],[4,'todos','اقدامات پیگیری','To-do','المتابعة'],[4,'followup','تاریخ قدم بعدی','Next-step date','تاريخ الخطوة'],[4,'nextOwner','مسئول قدم بعدی','Next-step owner','مسؤول المتابعة'],[4,'priority','اولویت','Priority','الأولوية'],[4,'agent','کارشناس ATG','ATG agent','مندوب ATG']];
+const LI={fa:2,en:3,ar:4};
+const stOf=r=>r.reviewStatus||'approved';
+function pill(r){const t=rv(),s=stOf(r);return `<span class="shpill ${s==='approved'?'ok':'pen'}"${s==='rejected'?' style="background:#fef2f2;color:#b91c1c"':''}>${s==='approved'?t.ok:s==='rejected'?t.rej:t.pen}</span>`}
+function own(r){if(!S)return true;if(r.visitorUser)return r.visitorUser===S.username;return !!r.agent&&r.agent===S.name}
+let FIL='all';
+window.rvFilter=function(f){FIL=f;renderList()};
+window.renderList=function(){const t=T[lang],x=rv();let rows=records.map((r,i)=>({r,i})).filter(o=>IS_MGR||own(o.r));
+ if(IS_MGR&&FIL!=='all')rows=rows.filter(o=>stOf(o.r)===FIL);
+ $('rec-count').textContent=rows.length;
+ const ch=$('rv-chips');if(ch){if(IS_MGR){const c=k=>records.filter(r=>k==='all'||stOf(r)===k).length;ch.style.display='flex';ch.innerHTML=[['all',x.all],['pending',x.pen],['approved',x.ok],['rejected',x.rej]].map(a=>`<button class="shchip${FIL===a[0]?' on':''}" onclick="rvFilter('${a[0]}')">${a[1]} (${c(a[0])})</button>`).join('')}else ch.style.display='none'}
+ const list=$('records-list');if(!rows.length){list.innerHTML=`<div class="empty"><div class="ei">📋</div>${t['t-empty']}</div>`;return}
+ list.innerHTML=rows.slice().reverse().map(o=>{const r=o.r,i=o.i,ms=+r.marketScore||0,sc=ms>=4?'sh':ms===3?'sm':ms>0?'sl':'sm',who=r.visitorName||r.agent||'—';
+  return `<div class="ri" onclick="showRec(${i})"><div class="rcb">${esc(r.city)}</div><div class="rinfo"><div class="rname">${esc(r.company)}</div><div class="rmeta">${esc(r.date)} · ${esc(r.type||r.area||'—')}</div><div class="rmeta">👤 ${x.by}: <b>${esc(who)}</b>${r.contactName?' · '+esc(r.contactName):''}${r.nextStep?' · ➜ '+esc(r.nextStep):''}</div></div>${pill(r)}${ms?`<div class="rscore ${sc}">⭐ ${ms}/5</div>`:''}${IS_MGR?`<button class="rdel" onclick="event.stopPropagation();delRec(${i})" title="del">×</button>`:''}</div>`}).join('')};
+window.showRec=function(i){const r=records[i];if(!r)return;const x=rv(),li=LI[lang]||2,gs=[[1,x.g1],[2,x.g2],[3,x.g3],[4,x.g4]];const s=stOf(r);
+ let h=`<div class="rbar"><div><div class="rname" style="font-size:16px;white-space:normal">${esc(r.company)}</div><div class="rmeta">👤 ${x.by}: <b>${esc(r.visitorName||r.agent||'—')}</b>${r.visitorUser?` (${esc(r.visitorUser)})`:''} · ${esc(r.date)} ${esc(r.time)}</div></div>${pill(r)}</div>`;
+ if(r.reviewedBy)h+=`<div class="rmeta" style="margin:-6px 4px 10px">${x.rb}: ${esc(r.reviewedBy)}${r.reviewedAt?' · '+esc(String(r.reviewedAt).slice(0,16).replace('T',' ')):''}</div>`;
+ gs.forEach(g=>{if(g[0]===2&&!IS_MGR)return;const rows=FL.filter(f=>f[0]===g[0]&&r[f[1]]!==''&&r[f[1]]!=null&&r[f[1]]!==0).map(f=>`<tr><td style="color:var(--atg-muted);width:38%;padding:5px 8px;vertical-align:top;font-size:12px">${f[li]}</td><td style="padding:5px 8px;font-size:13px;white-space:pre-line">${esc(r[f[1]])}</td></tr>`).join('');
+  let loc='';if(g[0]===1&&r.lat&&r.lng)loc=`<tr><td style="color:var(--atg-muted);padding:5px 8px;font-size:12px">${x.loc}</td><td style="padding:5px 8px;font-size:13px" dir="ltr"><a href="${esc(r.gmapLink||('https://www.google.com/maps?q='+r.lat+','+r.lng))}" target="_blank" rel="noopener">🗺️ ${esc(r.lat)}, ${esc(r.lng)}</a></td></tr>`;
+  if(rows||loc)h+=`<div class="card"><div class="ch"><div class="ct">${g[1]}</div></div><div class="cb" style="padding:6px 8px"><table style="width:100%;border-collapse:collapse">${rows}${loc}</table></div></div>`});
+ const server=r.id<1e11;
+ h+=`<div class="fnav"><span></span><div class="nbtns"><button class="btn bg" onclick="goHome()">${x.back}</button>${IS_MGR?(server?`${s!=='approved'?`<button class="btn bk" onclick="reviewRec(${i},'approved')">${x.approve}</button>`:''}${s!=='rejected'?`<button class="btn" style="background:#b91c1c;color:#fff" onclick="reviewRec(${i},'rejected')">${x.reject}</button>`:''}${s!=='pending'?`<button class="btn bg" onclick="reviewRec(${i},'pending')">${x.reset}</button>`:''}`:`<span class="rmeta">${x.local}</span>`):''}</div></div>`;
+ $('view-detail').innerHTML=h;showView('detail');window.scrollTo(0,0)};
+window.reviewRec=async function(i,st){const r=records[i];if(!r||!IS_MGR)return;try{const o=await rpc('atg_visit_review',{p_token:TK,p_id:r.id,p_status:st});r.reviewStatus=o.review_status;r.reviewedBy=o.reviewed_by||'';r.reviewedAt=o.reviewed_at||'';try{localStorage.setItem('atg_rec2',JSON.stringify(records))}catch(e){}showRec(i)}catch(e){alert(rv().err+e.message)}};
+function labels(){const x=rv();if(!IS_MGR){const e=$('sl1');if(e)e.textContent=x.shopDetails}}
+const _sl=window.setLang;window.setLang=function(l){_sl(l);labels();renderList()};
+labels();
+if(TK){syncFromServer().then(()=>renderList()).catch(()=>{})}else renderList();
 })();
 </script>
 </body>
