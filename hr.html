@@ -63,7 +63,7 @@ td.ra{white-space:nowrap;width:1%}
 #sg div{padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--b4)}#sg div:hover{background:var(--b4)}#sg small{color:var(--mu);margin-inline-start:6px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip{font-size:11.5px;background:rgba(201,168,76,.12);border:1px solid var(--gold-d);color:var(--gold-l);border-radius:20px;padding:1px 10px;cursor:pointer}.chip:hover{background:var(--gold);color:var(--b1)}
-.th{height:7px;border-radius:5px;background:var(--b4);margin-top:10px;overflow:hidden}.th i{display:block;height:100%;border-radius:5px}
+.th{height:10px;border-radius:6px;background:linear-gradient(90deg,hsla(210,85%,55%,.22),hsla(28,92%,54%,.22) 55%,hsla(0,82%,52%,.25));border:1px solid var(--gold-d);margin-top:10px;overflow:hidden}.th i{display:block;height:100%;border-radius:5px}
 .thl{font-size:11px;color:var(--mu);margin-top:3px}
 .tabs{display:flex;gap:8px;margin-bottom:14px}.tabs .btn.on{background:var(--gold);color:var(--b1)}
 .ck{max-height:50vh;overflow:auto;border:1px solid var(--b4);border-radius:8px;margin-top:8px}
@@ -100,9 +100,9 @@ async function init(){
   RL=RL.filter(r=>U(r.unit));
   if(!RL.length){$('app').innerHTML='<div class="ro">فهرست نقش‌ها هنوز ساخته نشده است. یک‌بار صفحه‌ی «Units &amp; Roles» را با حساب ادمین باز کنید و دوباره به اینجا بیایید.</div>';return}
   route()}catch(e){$('app').innerHTML='<div class="ro">خطا در بارگذاری: '+esc(e.message)+'</div>'}}
-/* thermometer: 1 role = blue (210deg) -> 6+ roles = purple (280deg) */
-function thermo(n){if(!n)return `<div class="th"></div><div class="thl">بدون نقش</div>`;const k=Math.min(n,6),t=(k-1)/5,h=210+70*t,w=Math.max(14,Math.round(k/6*100));
- return `<div class="th"><i style="width:${w}%;background:linear-gradient(90deg,hsl(210,85%,55%),hsl(${h},80%,${58-8*t}%))"></i></div><div class="thl">${n} نقش${n>=6?' (حداکثر)':''}</div>`}
+/* thermometer: 1 role blue, 2-3 orange, 4+ red */
+function thermo(n){if(!n)return `<div class="th"></div><div class="thl">بدون نقش</div>`;const k=Math.min(n,4),w=k*25,c=n>=4?'hsl(0,82%,52%)':n>=2?'hsl(28,92%,54%)':'hsl(210,85%,55%)';
+ return `<div class="th"><i style="width:${w}%;background:linear-gradient(90deg,hsl(210,85%,55%),${c})"></i></div><div class="thl">${n} نقش${n>=4?' (زیاد)':''}</div>`}
 const chips=(l)=>l.length?`<div class="chips">${l.map(r=>`<span class="chip" onclick="event.stopPropagation();go('#/r/${r.id}')">${esc(r.name)}</span>`).join('')}</div>`:'';
 function home(){const ul=TAB==='u';
  $('app').innerHTML=`<h2 class="pt">منابع انسانی</h2><p class="sub">${USERS.length} کاربر · ${UN.length} واحد · ${RL.length} نقش — برای جست‌وجو از کادر بالا استفاده کنید.</p>
@@ -124,17 +124,37 @@ function wrole(id){const r=R(id);if(!r)return home();const u=U(r.unit),h=holders
 function form(title,fields,ok,label){let h=`<h3>${title}</h3>`;fields.forEach((f,i)=>{h+=`<label>${f.l}</label>`+(f.t==='sel'?`<select id="f${i}">${f.o.map(o=>`<option value="${o[0]}" ${o[0]==f.v?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="f${i}" type="${f.t||'text'}" value="${esc(f.v||'')}" autocomplete="off">`)});
  h+=`<div class="bb"><button class="btn pri" id="fok">${label||'ذخیره'}</button><button class="btn" onclick="closeM()">انصراف</button></div>`;$('bx').innerHTML=h;$('ov').classList.add('on');
  $('fok').onclick=async()=>{const b=$('fok');b.disabled=true;try{const r=await ok(fields.map((f,i)=>$('f'+i).value));if(r!==false)closeM()}catch(e){toast('خطا: '+(e.message==='exists'?'این نام کاربری قبلاً وجود دارد':e.message),1)}b.disabled=false};$('f0').focus()}
-function uAdd(){form('➕ کاربر جدید',[{l:'نام و نام خانوادگی',v:''},{l:'نام کاربری (انگلیسی)',v:''},{l:'رمز عبور (حداقل ۴ کاراکتر)',t:'password',v:''},{l:'نقش سیستمی (تعیین‌کننده‌ی دسترسی پیش‌فرض)',t:'sel',v:'field_visitor',o:SYSOPT()}],async v=>{
- if(!v[0].trim()||!v[1].trim()||v[2].length<4){toast('نام، نام کاربری و رمز (حداقل ۴ کاراکتر) لازم است',1);return false}
- const apps=SYS[v[3]][1];const r=await rpc('atg_user_add',{p_token:TK,p_name:v[0].trim(),p_username:v[1].trim(),p_password:v[2],p_role:v[3],p_rd:apps.includes('price'),p_apps:apps});
- await reload();toast('✔ کاربر ساخته شد');go('#/u/'+r.id);route()})}
-function uEdit(id){const u=us(id);const sys=SYS[u.role]?u.role:'agent';form('✎ ویرایش کاربر',[{l:'نام و نام خانوادگی',v:u.name},{l:'نام کاربری',v:u.username},{l:'نقش سیستمی',t:'sel',v:sys,o:u.role==='admin'?[['admin','مدیر سیستم']]:SYSOPT()},{l:'رمز جدید (اگر نمی‌خواهید عوض شود خالی بگذارید)',t:'password',v:''}],async v=>{
- if(!v[0].trim()||!v[1].trim()){toast('نام و نام کاربری لازم است',1);return false}
- if(v[3]&&v[3].length<4){toast('رمز حداقل ۴ کاراکتر',1);return false}
- await rpc('atg_hr_user_edit',{p_token:TK,p_id:id,p_name:v[0].trim(),p_username:v[1].trim()});
- if(v[2]!==u.role)await rpc('atg_user_update',{p_token:TK,p_id:id,p_patch:{role:v[2]}});
- if(v[3])await rpc('atg_user_setpass',{p_token:TK,p_id:id,p_new:v[3]});
- await reload();toast('✔ ذخیره شد');route()})}
+let SEL=new Set();
+function orgRender(){const ch=[...SEL].map(R).filter(Boolean);
+ $('osel').innerHTML=ch.length?ch.map(r=>`<span class="chip" onclick="orgTog('${r.id}')">${esc(r.name)} ✕</span>`).join(''):'<span style="color:var(--mu);font-size:12px">نقشی انتخاب نشده</span>';
+ const un=$('ounit').value;$('orl').innerHTML=un?RL.filter(r=>r.unit===un).map(r=>`<label><input type="checkbox" ${SEL.has(r.id)?'checked':''} onchange="orgTog('${r.id}')"> ${esc(r.name)}</label>`).join('')||'<div class="empty">این واحد نقشی ندارد</div>':'<div class="empty" style="padding:10px">ابتدا یک واحد انتخاب کنید</div>';
+ $('ocnt').textContent=SEL.size+' نقش'}
+function orgTog(id){SEL.has(id)?SEL.delete(id):SEL.add(id);orgRender()}
+function uForm(id){const u=id?us(id):null;SEL=new Set(id?(AS[id]||[]):[]);const sys=u?(SYS[u.role]?u.role:'agent'):'field_visitor';
+ const so=(u&&u.role==='admin')?[['admin','مدیر سیستم']]:SYSOPT();
+ $('bx').innerHTML=`<h3>${u?'✎ ویرایش کاربر':'➕ کاربر جدید'}</h3>
+ <label>نام و نام خانوادگی</label><input id="fn" value="${esc(u?u.name:'')}" autocomplete="off">
+ <label>نام کاربری</label><input id="fu" value="${esc(u?u.username:'')}" autocomplete="off">
+ <label>${u?'رمز جدید (اگر نمی‌خواهید عوض شود خالی بگذارید)':'رمز عبور (حداقل ۴ کاراکتر)'}</label><input id="fp" type="password" autocomplete="new-password">
+ <label>نقش سیستمی (دسترسی پیش‌فرض به برنامه‌ها)</label><select id="fs">${so.map(o=>`<option value="${o[0]}" ${o[0]===sys?'selected':''}>${o[1]}</option>`).join('')}</select>
+ <label>نقش‌های سازمانی — <b id="ocnt"></b> (می‌توانید از چند واحد، چند نقش اضافه کنید)</label>
+ <div class="chips" id="osel" style="margin:0 0 8px"></div>
+ <select id="ounit" onchange="orgRender()"><option value="">— ابتدا واحد را انتخاب کنید —</option>${UN.map(x=>`<option value="${x.id}">${esc(x.icon)} ${esc(x.name)}</option>`).join('')}</select>
+ <div class="ck" id="orl"></div>
+ <div class="bb"><button class="btn pri" id="fok">ذخیره</button><button class="btn" onclick="closeM()">انصراف</button></div>`;
+ $('ov').classList.add('on');orgRender();$('fn').focus();
+ $('fok').onclick=async()=>{const n=$('fn').value.trim(),un=$('fu').value.trim(),pw=$('fp').value,rl=$('fs').value;
+  if(!n||!un){toast('نام و نام کاربری لازم است',1);return}
+  if(!u&&pw.length<4){toast('رمز حداقل ۴ کاراکتر',1);return}
+  if(u&&pw&&pw.length<4){toast('رمز حداقل ۴ کاراکتر',1);return}
+  const b=$('fok');b.disabled=true;
+  try{let uid=id;
+   if(u){await rpc('atg_hr_user_edit',{p_token:TK,p_id:id,p_name:n,p_username:un});if(rl!==u.role)await rpc('atg_user_update',{p_token:TK,p_id:id,p_patch:{role:rl}});if(pw)await rpc('atg_user_setpass',{p_token:TK,p_id:id,p_new:pw})}
+   else{const apps=SYS[rl][1];const r=await rpc('atg_user_add',{p_token:TK,p_name:n,p_username:un,p_password:pw,p_role:rl,p_rd:apps.includes('price'),p_apps:apps});uid=r.id}
+   await rpc('atg_hr_set_roles',{p_token:TK,p_user:uid,p_roles:[...SEL]});
+   await reload();toast('✔ ذخیره شد');closeM();if(!u)go('#/u/'+uid);route()
+  }catch(e){toast('خطا: '+(e.message==='exists'?'این نام کاربری قبلاً وجود دارد':e.message),1)}b.disabled=false}}
+const uAdd=()=>uForm(),uEdit=id=>uForm(id);
 async function uDel(id){if(!confirm(CONF))return;try{await rpc('atg_user_delete',{p_token:TK,p_id:id});await reload();toast('📦 به آرشیو منتقل شد');go('#/');route()}catch(e){toast(e.message==='self'?'نمی‌توانید حساب خودتان را آرشیو کنید':'خطا: '+e.message,1)}}
 async function uRes(id){try{await rpc('atg_user_restore',{p_token:TK,p_id:id});await reload();toast('↩ بازگردانی شد');route()}catch(e){toast('خطا: '+e.message,1)}}
 /* edit */
