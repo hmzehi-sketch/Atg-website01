@@ -56,8 +56,9 @@ td input{padding:4px 6px;border-radius:6px}td.l{text-align:right}
   </div>
   <div style="margin:12px 0 4px;color:var(--gold);font-weight:700">هدف فروش هر محصول (تعداد)</div>
   <div class="g" id="prods"></div>
-  <div class="bar"><button class="sec" onclick="autoProd()">⚙ پیشنهاد هدف محصولات از روی ویزیت مثبت</button><button class="sec" onclick="stopsToVisits()">🗺️ هدف ویزیت = تعداد توقف‌های مسیر</button></div>
-  <div class="note">پیشنهاد محصولات همان بسته‌ی جدول هدف است: هر ویزیت مثبت = نیتل ۲۲ (+۱ اضافه در کل روز)، Fluffy ۲، ذغال ۱، شوینده ۱. هر عددی را می‌توانید دستی عوض کنید. با ذخیره، این اعداد مستقیم در «بررسی فروش ویزیتور» به‌عنوان هدف همان روز ثبت می‌شوند.</div>
+  <div id="src" class="note" style="color:var(--ok)"></div>
+  <div class="bar"><button class="sec" onclick="fillMain(false)">↺ برگرداندن به هدف جدول اصلی این روز</button><button class="sec" onclick="autoProd()">⚙ پیشنهاد هدف محصولات از روی ویزیت مثبت</button><button class="sec" onclick="stopsToVisits()">🗺️ هدف ویزیت = تعداد توقف‌های مسیر</button></div>
+  <div class="note">هدف‌ها به‌طور پیش‌فرض از جدول هدف اصلی «بررسی فروش ویزیتور» پر می‌شوند و ادمین یا مدیر فروش می‌توانند هر عدد را عوض کنند؛ برنامه‌ی ذخیره‌شده‌ی هر روز بر عدد پیش‌فرض اولویت دارد. محصولات هم بر اساس همان بسته‌ی جدول هدف حساب می‌شوند: هر ویزیت مثبت = نیتل ۲۲ (+۱ اضافه در کل روز)، Fluffy ۲، ذغال ۱، شوینده ۱. هر عددی را می‌توانید دستی عوض کنید. با ذخیره، این اعداد مستقیم در «بررسی فروش ویزیتور» به‌عنوان هدف همان روز ثبت می‌شوند.</div>
  </div>
 
  <div class="card"><h3>۳) مسیر روز</h3>
@@ -102,6 +103,7 @@ const S=sess();if(!S||!S.token||!(S.role==='admin'||S.role==='sales_manager')){l
 const TK=S&&S.token,$=id=>document.getElementById(id);
 const OFFICE={n:'دفتر ATG',lat:23.6830019,lng:58.1889376,s:1};
 const P=[{k:'nitel',n:'نیتل',q:22,x:1,p:1.04},{k:'fluffy',n:'Fluffy',q:2,x:0,p:5.67},{k:'coal',n:'ذغال COCOZAR',q:1,x:0,p:7},{k:'detergent',n:'شوینده پریمیوم',q:1,x:0,p:3.717}];
+const MT=new Map([["2026-12-05", "شنبه", 12, 7, 315], ["2026-12-06", "یکشنبه", 24, 14, 630], ["2026-12-07", "دوشنبه", 23, 14, 630], ["2026-12-08", "سه‌شنبه", 23, 14, 630], ["2026-12-09", "چهارشنبه", 23, 14, 630], ["2026-12-10", "پنج‌شنبه", 23, 14, 630], ["2026-12-11", "جمعه", 0, 0, 0], ["2026-12-12", "شنبه", 12, 7, 315], ["2026-12-13", "یکشنبه", 24, 14, 630], ["2026-12-14", "دوشنبه", 23, 14, 630], ["2026-12-15", "سه‌شنبه", 23, 14, 630], ["2026-12-16", "چهارشنبه", 23, 14, 630], ["2026-12-17", "پنج‌شنبه", 23, 14, 630], ["2026-12-18", "جمعه", 0, 0, 0], ["2026-12-19", "شنبه", 12, 7, 315], ["2026-12-20", "یکشنبه", 24, 14, 630], ["2026-12-21", "دوشنبه", 23, 14, 630], ["2026-12-22", "سه‌شنبه", 23, 14, 630], ["2026-12-23", "چهارشنبه", 23, 14, 630], ["2026-12-24", "پنج‌شنبه", 23, 14, 630], ["2026-12-25", "جمعه", 0, 0, 0], ["2026-12-26", "شنبه", 12, 7, 315], ["2026-12-27", "یکشنبه", 24, 14, 630], ["2026-12-28", "دوشنبه", 23, 14, 630], ["2026-12-29", "سه‌شنبه", 23, 14, 630], ["2026-12-30", "چهارشنبه", 23, 14, 630], ["2026-12-31", "پنج‌شنبه", 24, 14, 630]].map(t=>[t[0],{v:t[2],s:t[3],j:t[4]}]));
 let STOPS=[],TOKEN=null,ROUTE_INFO=null,map,mLayer,USERS=[];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function st(t,c){$('st').textContent=t||'';$('st').style.color=c||''}
@@ -127,8 +129,13 @@ async function loadExisting(){const v=$('vis').value,d=$('day').value;if(!v||!d)
    if(r.plan){STOPS=(r.plan.route||[]).map(x=>({...x}));$('note').value=r.plan.note||'';TOKEN=r.plan.share_token;ROUTE_INFO=null;$('useOff').checked=STOPS.some(x=>x.s)}
    st('برنامه ثبت‌شده‌ی این روز بارگذاری شد','var(--ok)')}
   else{STOPS=[];$('tv').value=$('ts').value=$('tj').value='';$('note').value='';P.forEach(p=>$('p_'+p.k).value='');st('')}
+  $('src').textContent='';fillMain(true)
   showLink();draw()}catch(e){st('خطا: '+e.message,'var(--bad)')}}
 function sugg(){}
+function mainTarget(d){return MT.get(d)||null}
+function fillMain(onlyEmpty){const d=$('day').value,t=mainTarget(d);if(!t){if(!onlyEmpty)alert('برای این تاریخ در جدول هدف اصلی عددی تعریف نشده است');return}
+ const set=(id,v)=>{if(!onlyEmpty||$(id).value==='')$(id).value=v};set('tv',t.v);set('ts',t.s);set('tj',t.j);
+ P.forEach(p=>set('p_'+p.k,t.s?t.s*p.q+(p.x||0):0));$('src').textContent='هدف‌ها از جدول هدف اصلی «بررسی فروش ویزیتور» آمده‌اند؛ هر عددی را می‌توانید تغییر دهید.'}
 function autoProd(){const ts=+$('ts').value||0;if(!ts){alert('اول هدف ویزیت مثبت را وارد کنید');return}P.forEach(p=>$('p_'+p.k).value=ts*p.q+(p.x||0));
  const vat=P.reduce((a,p)=>a+(ts*p.q+(p.x||0))*p.p,0);if(!$('tj').value)$('tj').value=+vat.toFixed(3)}
 function stopsToVisits(){const n=STOPS.filter(x=>!x.s).length;if(!n){alert('هنوز توقفی در مسیر نیست');return}$('tv').value=n}
