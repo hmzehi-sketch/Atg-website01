@@ -1474,7 +1474,7 @@ window.exportShops=function(){const t=sh();if(!IS_MGR)return;const rows=SHOPS.fi
 let SM=null,SMK=null,SLL=null,EDIT=null;
 function setLL(lat,lng,still){SLL={lat:+(+lat).toFixed(6),lng:+(+lng).toFixed(6)};if(SM){if(SMK)SMK.setLatLng([SLL.lat,SLL.lng]);else SMK=L.marker([SLL.lat,SLL.lng]).addTo(SM);if(!still)SM.setView([SLL.lat,SLL.lng],Math.max(SM.getZoom(),15))}
  const e=$('shm-ll');if(e)e.textContent=SLL?SLL.lat+', '+SLL.lng:''}
-window.openShopModal=function(id){const t=sh();EDIT=id?SHOPS.find(s=>s.id===id):null;const s=EDIT||{country:'oman',city:'muscat'};SLL=(s.lat!=null&&s.lng!=null)?{lat:s.lat,lng:s.lng}:null;
+window.openShopModal=function(id){const t=sh();EDIT=id?SHOPS.find(s=>s.id===id):null;const s=EDIT||{country:'oman',city:'muscat',name:window.__prefillName||''};window.__prefillName='';SLL=(s.lat!=null&&s.lng!=null)?{lat:s.lat,lng:s.lng}:null;
  $('shm').innerHTML=`<div class="shm-box"><div class="shm-h"><b>${EDIT?t.edit:t.add}</b><button class="shb" onclick="closeShopModal()">✕</button></div><div class="cb">
  <div class="f"><label>${t.name} <span class="req">*</span></label><input id="shm-name" value="${esc(s.name||'')}"></div>
  <div class="fr"><div class="f"><label>${t.country}</label><select id="shm-country" onchange="shCountry(this.value)">${countryOpts(s.country||'oman')}</select></div>
@@ -1514,7 +1514,8 @@ window.saveRecord=function(){const snap={name:($('f-company')||{}).value||'',cou
 const cs=$('city-select');if(cs)cs.value='muscat';try{selCityDrop('muscat')}catch(e){}
 const q=new URLSearchParams(location.search);
 if(q.get('lang')&&T[q.get('lang')])setLang(q.get('lang'));
-if(q.get('new')==='1'||q.get('name')){startNew();if(q.get('name'))$('f-company').value=q.get('name');const la=parseFloat(q.get('lat')),ln=parseFloat(q.get('lng'));if(!isNaN(la)&&!isNaN(ln)){$('manual-lat').value=la;$('manual-lng').value=ln;applyManualGPS()}}
+if(q.get('shops')==='1'&&IS_MGR){window.__prefillName=q.get('name')||'';openShops().then(()=>openShopModal())}
+else if(q.get('new')==='1'||q.get('name')){startNew();if(q.get('name'))$('f-company').value=q.get('name');const la=parseFloat(q.get('lat')),ln=parseFloat(q.get('lng'));if(!isNaN(la)&&!isNaN(ln)){$('manual-lat').value=la;$('manual-lng').value=ln;applyManualGPS()}}
 if(IS_MGR)loadShops();
 shApply();
 })();
