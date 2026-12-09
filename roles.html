@@ -5,42 +5,64 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{var _s=sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x');if(!_s)location.replace('index.html')}catch(e){}</script>
 <title>ATG — واحدها و نقش‌ها</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--dark:#0a1628;--navy:#0f2044;--blue:#1a3a6e;--gold:#c8960a;--gold-l:#f0b429;--gold-p:#fef3d0;--off:#f7f8fa;--bd:#e2e6ed;--tx:#1a2332;--mu:#6b7a8d}
+:root{--gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#A07830;--b1:#040D1A;--b2:#071220;--b3:#0C1A2E;--b4:#132540;--wh:#EEF2F8;--mu:#7A90B0;--bd:rgba(201,168,76,.22);--red:#e07070}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--off);color:var(--tx);min-height:100vh;line-height:1.7}
-header{background:var(--navy);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--gold)}
-header h1{font-size:16px;flex:1;min-width:180px}
-header a,header button{color:#fff;text-decoration:none;font:inherit;font-size:13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:8px;cursor:pointer}
-header a:hover,header button:hover{background:rgba(255,255,255,.22)}
-#q{padding:7px 11px;border-radius:8px;border:none;font:inherit;font-size:13px;min-width:200px;color:var(--tx)}
+body{font-family:Tajawal,Tahoma,"Segoe UI",Arial,sans-serif;background:var(--b1);color:var(--wh);min-height:100vh;line-height:1.7}
+header{background:var(--b2);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--gold-d)}
+header h1{font-size:16px;flex:1;min-width:170px;color:var(--gold-l)}
+header a,header button,.btn{color:var(--gold);text-decoration:none;font:inherit;font-size:13px;background:transparent;border:1px solid var(--gold-d);padding:6px 12px;border-radius:6px;cursor:pointer}
+header a:hover,header button:hover,.btn:hover{background:var(--gold);color:var(--b1)}
+header button.on{background:var(--gold);color:var(--b1)}
+#q{padding:7px 11px;border-radius:6px;border:1px solid var(--b4);background:var(--b3);font:inherit;font-size:13px;min-width:190px;color:var(--wh)}
 main{max-width:1080px;margin:0 auto;padding:18px 14px 50px}
-.crumb{font-size:12.5px;color:var(--mu);margin-bottom:12px}.crumb a{color:var(--blue);cursor:pointer;text-decoration:none}.crumb a:hover{text-decoration:underline}
+.crumb{font-size:12.5px;color:var(--mu);margin-bottom:12px}.crumb a{color:var(--gold);cursor:pointer}.crumb a:hover{text-decoration:underline}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:18px;cursor:pointer;transition:.15s;box-shadow:0 1px 3px rgba(15,32,68,.06)}
-.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,32,68,.12);border-color:var(--gold)}
-.card .ic{font-size:30px}.card h3{font-size:15px;margin:8px 0 4px;color:var(--navy)}.card .ds{font-size:12px;color:var(--mu);min-height:36px}.card .ct{margin-top:10px;font-size:12px;font-weight:700;color:var(--gold)}
+.card{background:var(--b3);border:1px solid var(--b4);border-radius:10px;padding:18px;cursor:pointer;transition:.15s;position:relative}
+.card:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card .ic{font-size:30px}.card h3{font-size:15px;margin:8px 0 4px;color:var(--gold-l)}.card .ds{font-size:12px;color:var(--mu);min-height:36px}.card .ct{margin-top:10px;font-size:12px;font-weight:700;color:var(--gold)}
 .rc h3{font-size:14.5px}.rc .ds{min-height:0}
-.tag{display:inline-block;font-size:10.5px;background:var(--gold-p);color:#8a6405;border:1px solid #ecd596;border-radius:20px;padding:1px 8px;margin-inline-start:6px;font-weight:600;white-space:nowrap}
-h2.pt{font-size:20px;color:var(--navy);margin-bottom:4px}.sub{font-size:13px;color:var(--mu);margin-bottom:16px}
-.mis{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:14px;padding:16px 18px;margin:12px 0 18px}.mis b{color:var(--gold-l);display:block;font-size:12px;margin-bottom:4px}
-.sec{background:#fff;border:1px solid var(--bd);border-radius:14px;margin-bottom:16px;overflow:hidden}
-.sec h4{background:var(--navy);color:#fff;font-size:14px;padding:10px 16px;border-bottom:2px solid var(--gold)}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 14px;text-align:right;vertical-align:top;border-bottom:1px solid var(--bd)}
-th{background:#eef1f6;color:var(--navy);font-size:12.5px}tr:last-child td{border-bottom:none}
-td:first-child{font-weight:700;color:var(--navy);white-space:nowrap}
-.t1 td:first-child{background:#f1f3f7;width:200px;white-space:normal}
+.card.add{border:1px dashed var(--gold-d);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;min-height:110px}
+.card .ac{position:absolute;top:8px;left:8px;display:flex;gap:4px}
+.ac button{background:var(--b1);border:1px solid var(--b4);color:var(--wh);border-radius:5px;padding:1px 8px;font:inherit;font-size:12px;cursor:pointer}.ac button:hover{border-color:var(--gold);color:var(--gold)}
+.tag{display:inline-block;font-size:10.5px;background:rgba(201,168,76,.12);color:var(--gold-l);border:1px solid var(--gold-d);border-radius:20px;padding:1px 8px;margin-inline-start:6px;font-weight:600;white-space:nowrap}
+h2.pt{font-size:20px;color:var(--gold-l);margin-bottom:4px}.sub{font-size:13px;color:var(--mu);margin-bottom:16px}
+.mis{background:var(--b3);border:1px solid var(--gold-d);border-radius:10px;padding:16px 18px;margin:12px 0 18px;position:relative}.mis b{color:var(--gold);display:block;font-size:12px;margin-bottom:4px}
+.sec{background:var(--b2);border:1px solid var(--b4);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.sec h4{background:var(--b3);color:var(--gold-l);font-size:14px;padding:10px 16px;border-bottom:1px solid var(--gold-d);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sec h4 .ac{display:flex;gap:4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 14px;text-align:right;vertical-align:top;border-bottom:1px solid var(--b4)}
+th{background:var(--b4);color:var(--gold);font-size:12.5px}tr:last-child td{border-bottom:none}
+td:first-child{font-weight:700;color:var(--gold-l)}
+td.ra{white-space:nowrap;width:1%}
 .navr{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
-.btn{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--navy)}.btn:hover{border-color:var(--gold)}
 .note{font-size:12px;color:var(--mu);text-align:center;margin-top:20px}
-.empty{text-align:center;color:var(--mu);padding:30px}
-@media(max-width:640px){th,td{padding:8px 9px;font-size:12px}td:first-child{white-space:normal}.t1 td:first-child{width:110px}.sec{overflow-x:auto}}
-@media print{header,.navr,.crumb{display:none}body{background:#fff}.sec,.mis{break-inside:avoid;box-shadow:none}.mis{background:#fff;color:#000;border:1px solid #999}.mis b{color:#000}}
+.empty{text-align:center;color:var(--mu);padding:22px}
+.arch{margin-top:26px;border-top:1px dashed var(--gold-d);padding-top:14px}.arch h4{color:var(--mu);font-size:13px;margin-bottom:8px}
+.ai{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--b3);border:1px solid var(--b4);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px;color:var(--mu)}
+.bar{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+#ov{display:none;position:fixed;inset:0;background:rgba(4,13,26,.85);z-index:50;align-items:center;justify-content:center;padding:14px}
+#ov.on{display:flex}
+#bx{background:var(--b2);border:1px solid var(--gold-d);border-radius:10px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:20px}
+#bx h3{color:var(--gold-l);margin-bottom:12px;font-size:16px}
+#bx label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
+#bx input,#bx textarea,#bx select{width:100%;background:var(--b3);border:1px solid var(--b4);border-radius:6px;color:var(--wh);font:inherit;font-size:13.5px;padding:8px 10px}
+#bx textarea{min-height:70px;resize:vertical}
+#bx input:focus,#bx textarea:focus,#bx select:focus{outline:none;border-color:var(--gold)}
+.bb{display:flex;gap:8px;margin-top:16px;justify-content:flex-start}
+.bb .pri{background:var(--gold);color:var(--b1);font-weight:700}
+#ts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--b4);border:1px solid var(--gold);color:var(--wh);padding:9px 18px;border-radius:8px;font-size:13px;z-index:60;display:none}
+.ro{background:rgba(224,112,112,.12);border:1px solid var(--red);color:#f0b0b0;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+@media(max-width:640px){th,td{padding:8px 9px;font-size:12px}}
+@media print{header,.navr,.crumb,.ac,.bar,.arch,.card.add{display:none!important}body{background:#fff;color:#000}.sec,.mis{break-inside:avoid;background:#fff;border-color:#999}.sec h4,th{background:#eee;color:#000}td,td:first-child,.mis b,h2.pt{color:#000}.sub{color:#444}}
 </style>
 </head>
 <body>
-<header><h1>🏢 واحدها و نقش‌های شرکت ATG</h1><input id="q" type="search" placeholder="جست‌وجوی نقش…" oninput="search(this.value)"><button onclick="window.print()">🖨️ چاپ / PDF</button><a href="index.html">← پورتال</a></header>
+<header><h1>🏢 واحدها و نقش‌های شرکت ATG</h1><input id="q" type="search" placeholder="جست‌وجوی نقش…" oninput="search(this.value)"><button id="eb" onclick="toggleEdit()" style="display:none">✏️ حالت ویرایش</button><button onclick="window.print()">🖨️ چاپ / PDF</button><a href="index.html">← پورتال</a></header>
 <main id="app"></main>
+<div id="ov"><div id="bx"></div></div><div id="ts"></div>
 <script>
 const UNITS=[
 ['mgmt','🏛️','مدیریت و راهبری','راهبری شرکت، هماهنگی بین واحدها و مدیریت سیستم'],
@@ -116,6 +138,7 @@ R('sales','مرچندایزر',1,'حفظ حضور و چیدمان درست مح�
 [['صبح','رفتن به فروشگاه‌های برنامه','شروع چیدمان'],['حین روز','چیدمان و نصب مواد','فروشگاه تکمیل‌شده'],['بعد از هر فروشگاه','ثبت عکس و قیمت‌ها','گزارش'],['هفتگی','جمع‌بندی گزارش‌ها','گزارش هفتگی به مارکتینگ']],
 [['رعایت نقشه‌ی چیدمان','امتیاز بازرسی عکس'],['پوشش فروشگاه','فروشگاه‌های بازدید‌شده به برنامه'],['دقت قیمت رقبا','بازبینی نمونه‌ای'],['به‌موقع بودن گزارش','درصد گزارش در همان روز']],
 [['چیدمان قفسه','انجام طبق نقشه','مسئول تجارت‌بازاریابی'],['سفارش و فاکتور','ندارد','ویزیتور'],['تغییر نقشه‌ی چیدمان','ندارد','مسئول تجارت‌بازاریابی'],['مواد تبلیغاتی','نصب','مسئول تجارت‌بازاریابی']]);
+
 R('phone','فروشنده تلفنی (ویزیتور تلفنی)',0,'فروش از طریق تماس با مشتریان تعریف‌شده و ثبت سفارش تلفنی.',
 ['مدیر فروش','—','اپراتور فروش، CRM','لیست مشتریان تلفنی روز','تماس، پیگیری و ثبت سفارش','مشتریان تلفنی تعریف‌شده','گزارش تماس و سفارش‌ها','فقط لیست مشتریان تلفنی خودش؛ بدون تخفیف'],
 [['تماس','تماس با مشتریان لیست روز'],['سفارش','ثبت سفارش تلفنی'],['پیگیری','پیگیری مشتریان بدون پاسخ'],['گزارش','ثبت نتیجه‌ی هر تماس']],
@@ -182,6 +205,7 @@ R('log','موزع',0,'رساندن کالای فاکتورشده به دست م�
 [['صبح','بارگیری با انباردار','بار تأییدشده'],['حین روز','تحویل‌ها','رسید هر تحویل'],['عصر','تحویل مانده و مرجوعی به انبار','گزارش مرجوعی'],['پایان روز','ثبت تعداد تحویل‌شده','گزارش روز']],
 [['تحویل صحیح','درصد بدون اختلاف'],['تحویل به‌موقع','درصد در بازه'],['رسید ثبت‌شده','درصد تحویل با رسید'],['مرجوعی و آسیب','تعداد']],
 [['تغییر قیمت','ندارد','مدیر مالی'],['ثبت سفارش جدید','ندارد','ویزیتور'],['وصول پول','فقط با مجوز','تحصیلدار'],['پذیرش مرجوعی','ثبت','مسئول مرجوعی']]);
+
 R('fin','مدیر مالی',1,'تضمین سلامت مالی، نقدینگی و قیمت‌گذاری سودآور شرکت.',
 ['مدیرعامل','حسابدار، کنترل اعتبار، تحصیلدار','فروش، خرید، منابع انسانی','گزارش نقدینگی و درخواست پرداخت','قیمت، تخفیف، پرداخت و گزارش مالی','کل شرکت','گزارش سود و زیان و نقدینگی','دسترسی کامل مالی؛ تأیید پرداخت و سقف تخفیف'],
 [['قیمت','تعیین قیمت فروش و حاشیه‌ی سود'],['تخفیف','تعیین سقف تخفیف'],['پرداخت','تأیید پرداخت‌ها'],['گزارش','تهیه‌ی گزارش مالی برای مدیرعامل']],
@@ -242,6 +266,7 @@ R('it','مسئول IT و پشتیبانی سیستم',1,'پایداری سیست
 [['هر صبح','بررسی وضعیت سیستم','سیستم سالم'],['حین روز','رفع مشکلات کاربران','درخواست بسته‌شده'],['هفتگی','پشتیبان‌گیری','نسخه‌ی پشتیبان'],['ماهانه','گزارش حوادث','گزارش به ادمین']],
 [['زمان رفع مشکل','ساعت'],['زمان قطع سیستم','ساعت ماهانه'],['موفقیت پشتیبان‌گیری','درصد'],['حوادث امنیتی','تعداد']],
 [['تغییر نقش کاربر','ندارد','ادمین سیستم'],['ویرایش داده‌ی مالی','ندارد','مدیر مالی'],['نصب برنامه','انجام','ادمین سیستم'],['بازیابی رمز','انجام','ادمین سیستم']]);
+
 R('crm','مدیر CRM و روابط مشتریان',1,'افزایش نگهداشت و وفاداری مشتریان با مدیریت هدفمند ارتباط.',
 ['مدیر فروش','کارشناس داده، مسئول پایگاه داده، مسئول باشگاه، مسئول رضایت‌سنجی، مسئول کمپین','فروش، مارکتینگ، مالی','گزارش مشتریان غیرفعال و کمپین‌ها','استراتژی نگهداشت و دسته‌بندی مشتری','همه‌ی مشتریان','گزارش نگهداشت و برنامه‌ی کمپین‌ها','دیدن داده‌ی مشتری و فروش؛ بدون تعیین قیمت و ویرایش فاکتور'],
 [['استراتژی','تعیین راهبرد نگهداشت مشتری'],['دسته‌بندی','دسته‌بندی مشتریان (عمده، عادی، غیرفعال)'],['هدف','هدف‌گذاری نگهداشت'],['گزارش','گزارش نگهداشت و کمپین‌ها']],
@@ -327,29 +352,107 @@ R('mkt','مسئول رویداد و نمایشگاه',1,'اجرای مؤثر ن�
 [['مشتری جدید از رویداد','تعداد'],['هزینه به نتیجه','هزینه‌ی هر مشتری'],['اجرای برنامه','درصد'],['رضایت بازدیدکننده','نظرسنجی']],
 [['هزینه‌ی رویداد','پیشنهاد','مدیر مالی'],['انتخاب نمایشگاه','پیشنهاد','مدیر مارکتینگ'],['توزیع نمونه‌ی رایگان','انجام طبق برنامه','مسئول رویداد'],['قرارداد غرفه','پیشنهاد','مدیر اجرایی']]);
 
+
 const H1=['مافوق مستقیم','افراد تحت مدیریت','واحدهای همکار','ارتباط کاری روزانه','دامنه مسئولیت','محدوده جغرافیایی','خروجی اصلی','سطح دسترسی'];
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const U=id=>UNITS.find(x=>x[0]===id),inU=id=>ROLES.map((r,i)=>({r,i})).filter(o=>o.r.u===id);
-const tag=r=>r.p?'<span class="tag">پیشنهادی</span>':'';
-function tbl(cls,heads,rows){return `<table class="${cls||''}">${heads?`<tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`}
-function sec(t,b){return `<div class="sec"><h4>${t}</h4>${b}</div>`}
-function home(){$('app').innerHTML=`<h2 class="pt">واحدهای شرکت</h2><p class="sub">${UNITS.length} واحد · ${ROLES.length} نقش — روی هر واحد بزنید تا نقش‌های آن را ببینید.</p><div class="grid">${UNITS.map(u=>`<div class="card" onclick="go('#/u/${u[0]}')"><div class="ic">${u[1]}</div><h3>${u[2]}</h3><div class="ds">${u[3]}</div><div class="ct">${inU(u[0]).length} نقش ←</div></div>`).join('')}</div><p class="note">نقش‌های دارای برچسب «پیشنهادی» افزوده‌ی پیشنهادی‌اند و همه‌ی اعداد و اختیارات نمونه‌ی اولیه‌اند و باید با شرایط واقعی شرکت اصلاح شوند.</p>`}
-function unit(id){const u=U(id);if(!u)return home();$('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">واحدها</a> / ${u[2]}</div><h2 class="pt">${u[1]} ${u[2]}</h2><p class="sub">${u[3]}</p><div class="grid">${inU(id).map(o=>`<div class="card rc" onclick="go('#/r/${o.i}')"><h3>${esc(o.r.n)}${tag(o.r)}</h3><div class="ds">${esc(o.r.m)}</div><div class="ct">شرح نقش ←</div></div>`).join('')}</div>`}
-function role(i){const r=ROLES[i];if(!r)return home();const u=U(r.u),l=inU(r.u),k=l.findIndex(o=>o.i==i),pv=l[k-1],nx=l[k+1];
-$('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">واحدها</a> / <a onclick="go('#/u/${r.u}')">${u[2]}</a> / ${esc(r.n)}</div>
-<h2 class="pt">${esc(r.n)}${tag(r)}</h2><p class="sub">${u[1]} واحد ${u[2]}</p>
-<div class="mis"><b>ماموریت شغل</b>${esc(r.m)}</div>
-${sec('۱) مشخصات نقش',tbl('t1',['مشخصه','تعریف پیشنهادی'],H1.map((h,j)=>[h,r.h[j]])))}
-${sec('۲) شرح وظایف اصلی',tbl('',['حوزه مسئولیت','وظایف'],r.w))}
-${sec('۳) برنامه‌ی کاری و خروجی مورد انتظار',tbl('',['زمان','کار','خروجی مورد انتظار'],r.s))}
-${sec('۴) شاخص‌های ارزیابی',tbl('',['شاخص','روش سنجش'],r.k))}
-${sec('۵) حدود اختیار، مرز مسئولیت و دسترسی',tbl('',['موضوع','اختیار نقش','مرجع تصمیم نهایی'],r.a))}
-<div class="navr"><button class="btn" ${pv?`onclick="go('#/r/${pv.i}')"`:'disabled style="opacity:.4"'}>${pv?'→ '+esc(pv.r.n):''}</button><button class="btn" onclick="go('#/u/${r.u}')">فهرست ${u[2]}</button><button class="btn" ${nx?`onclick="go('#/r/${nx.i}')"`:'disabled style="opacity:.4"'}>${nx?esc(nx.r.n)+' ←':''}</button></div>`;window.scrollTo(0,0)}
-function search(v){v=v.trim();if(!v){route();return}const m=ROLES.map((r,i)=>({r,i})).filter(o=>(o.r.n+' '+o.r.m+' '+U(o.r.u)[2]).includes(v));
-$('app').innerHTML=`<div class="crumb"><a onclick="$('q').value='';go('#/')">واحدها</a> / نتیجه‌ی جست‌وجو</div><h2 class="pt">«${esc(v)}» — ${m.length} نقش</h2>${m.length?`<div class="grid" style="margin-top:14px">${m.map(o=>`<div class="card rc" onclick="go('#/r/${o.i}')"><h3>${esc(o.r.n)}${tag(o.r)}</h3><div class="ds">${U(o.r.u)[1]} ${U(o.r.u)[2]}</div></div>`).join('')}</div>`:'<div class="empty">نقشی پیدا نشد.</div>'}`}
+let SS={};try{SS=JSON.parse(sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x')||'{}')}catch(e){}
+const TK=SS.token||'',ADM=SS.role==='admin';
+let RO=true,EDIT=false,D={units:[],roles:[]};
+const CONF='به آرشیو منتقل شود؟\n\n(حذف کامل انجام نمی‌شود؛ این مورد در بخش «آرشیو» می‌ماند و هر زمان قابل بازگردانی است.)';
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||r.status);return j}
+function toast(m,bad){const t=$('ts');t.textContent=m;t.style.display='block';t.style.borderColor=bad?'#e07070':'';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+const E=()=>ADM&&!RO&&EDIT;
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function builtin(){const us=UNITS.map((u,i)=>({id:'u_'+u[0],icon:u[1],name:u[2],desc:u[3],sort:i,arch:false}));
+const rs=ROLES.map((r,i)=>({id:'r_'+i,unit:'u_'+r.u,name:r.n,proposed:!!r.p,mission:r.m,sort:i,arch:false,tables:[
+ mk('t1','۱) مشخصات نقش',['مشخصه','تعریف پیشنهادی'],H1.map((h,j)=>[h,r.h[j]])),
+ mk('t2','۲) شرح وظایف اصلی',['حوزه مسئولیت','وظایف'],r.w),
+ mk('t3','۳) برنامه‌ی کاری و خروجی مورد انتظار',['زمان','کار','خروجی مورد انتظار'],r.s),
+ mk('t4','۴) شاخص‌های ارزیابی',['شاخص','روش سنجش'],r.k),
+ mk('t5','۵) حدود اختیار، مرز مسئولیت و دسترسی',['موضوع','اختیار نقش','مرجع تصمیم نهایی'],r.a)]}));
+return{units:us,roles:rs}}
+function mk(id,title,cols,rows){return{id,title,cols,rows:rows.map(r=>r.slice()),arch:[],archived:false}}
+function fromRows(rows){const o={units:[],roles:[]};rows.forEach(x=>{const d=x.data||{};if(x.kind==='unit')o.units.push({id:x.id,icon:d.icon||'📁',name:d.name||'',desc:d.desc||'',sort:x.sort,arch:!!x.archived_at});else o.roles.push({id:x.id,unit:d.unit,name:d.name||'',proposed:!!d.proposed,mission:d.mission||'',tables:d.tables||[],sort:x.sort,arch:!!x.archived_at})});return o}
+const uItem=u=>({id:u.id,kind:'unit',sort:u.sort,data:{icon:u.icon,name:u.name,desc:u.desc}});
+const rItem=r=>({id:r.id,kind:'role',sort:r.sort,data:{unit:r.unit,name:r.name,proposed:r.proposed,mission:r.mission,tables:r.tables}});
+async function persist(it){try{await rpc('atg_org_save',{p_token:TK,p:it});toast('✔ ذخیره شد')}catch(e){toast('خطا در ذخیره: '+e.message,1)}}
+async function setArch(id,a){try{await rpc('atg_org_archive',{p_token:TK,p_id:id,p_archive:a});toast(a?'📦 به آرشیو منتقل شد':'↩ بازگردانی شد')}catch(e){toast('خطا: '+e.message,1)}}
+async function init(){
+ try{const rows=await rpc('atg_org_list',{p_token:TK});
+  if(rows&&rows.length){D=fromRows(rows);RO=!ADM}
+  else if(ADM){D=builtin();const items=[...D.units.map(uItem),...D.roles.map(rItem)];await rpc('atg_org_seed',{p_token:TK,p_items:items});RO=false}
+  else{D=builtin();RO=true}
+ }catch(e){D=builtin();RO=true;toast('اتصال به دیتابیس برقرار نشد؛ نمایش فقط‌خواندنی',1)}
+ if(ADM&&!RO)$('eb').style.display='';
+ route()}
+const U=id=>D.units.find(x=>x.id===id),Rl=id=>D.roles.find(x=>x.id===id);
+const actU=()=>D.units.filter(u=>!u.arch),inU=id=>D.roles.filter(r=>r.unit===id&&!r.arch);
+const tag=r=>r.proposed?'<span class="tag">پیشنهادی</span>':'';
+function toggleEdit(){EDIT=!EDIT;$('eb').classList.toggle('on',EDIT);route()}
+/* modal */
+function form(title,fields,ok,okLabel){let h=`<h3>${title}</h3>`;fields.forEach((f,i)=>{h+=`<label>${f.l}</label>`+(f.t==='area'?`<textarea id="f${i}">${esc(f.v)}</textarea>`:f.t==='sel'?`<select id="f${i}">${f.o.map(o=>`<option value="${o[0]}" ${o[0]==f.v?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="f${i}" value="${esc(f.v)}">`)});
+ h+=`<div class="bb"><button class="btn pri" id="fok">${okLabel||'ذخیره'}</button><button class="btn" onclick="closeM()">انصراف</button></div>`;
+ $('bx').innerHTML=h;$('ov').classList.add('on');$('fok').onclick=()=>{const v=fields.map((f,i)=>$('f'+i).value);if(ok(v)!==false)closeM()};const f0=$('f0');if(f0)f0.focus()}
+function closeM(){$('ov').classList.remove('on')}
+$('ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeM()});
+/* units */
+function uAdd(){form('➕ واحد جدید',[{l:'آیکون (ایموجی)',v:'📁'},{l:'نام واحد',v:''},{l:'توضیح کوتاه',t:'area',v:''}],v=>{if(!v[1].trim()){toast('نام واحد لازم است',1);return false}
+ const u={id:uid('u_'),icon:v[0]||'📁',name:v[1].trim(),desc:v[2].trim(),sort:Math.max(-1,...D.units.map(x=>x.sort))+1,arch:false};D.units.push(u);persist(uItem(u));route()})}
+function uEdit(id){const u=U(id);form('✎ ویرایش واحد',[{l:'آیکون',v:u.icon},{l:'نام واحد',v:u.name},{l:'توضیح',t:'area',v:u.desc}],v=>{if(!v[1].trim()){toast('نام واحد لازم است',1);return false}
+ u.icon=v[0]||'📁';u.name=v[1].trim();u.desc=v[2].trim();persist(uItem(u));route()})}
+function uDel(id){if(!confirm(CONF))return;const u=U(id);u.arch=true;setArch(id,true);go('#/')}
+function uRes(id){U(id).arch=false;setArch(id,false);route()}
+/* roles */
+function rAdd(uidv){form('➕ نقش جدید',[{l:'نام نقش',v:''},{l:'نقش پیشنهادی است؟',t:'sel',v:'0',o:[['0','خیر'],['1','بله']]},{l:'ماموریت شغل',t:'area',v:''}],v=>{if(!v[0].trim()){toast('نام نقش لازم است',1);return false}
+ const r={id:uid('r_'),unit:uidv,name:v[0].trim(),proposed:v[1]==='1',mission:v[2].trim(),sort:Math.max(-1,...D.roles.map(x=>x.sort))+1,arch:false,tables:[
+ mk('t1','۱) مشخصات نقش',['مشخصه','تعریف پیشنهادی'],H1.map(h=>[h,''])),mk('t2','۲) شرح وظایف اصلی',['حوزه مسئولیت','وظایف'],[]),mk('t3','۳) برنامه‌ی کاری و خروجی مورد انتظار',['زمان','کار','خروجی مورد انتظار'],[]),mk('t4','۴) شاخص‌های ارزیابی',['شاخص','روش سنجش'],[]),mk('t5','۵) حدود اختیار، مرز مسئولیت و دسترسی',['موضوع','اختیار نقش','مرجع تصمیم نهایی'],[])]};
+ D.roles.push(r);persist(rItem(r));go('#/r/'+r.id)})}
+function rEdit(id){const r=Rl(id);form('✎ ویرایش نقش',[{l:'نام نقش',v:r.name},{l:'نقش پیشنهادی است؟',t:'sel',v:r.proposed?'1':'0',o:[['0','خیر'],['1','بله']]},{l:'ماموریت شغل',t:'area',v:r.mission}],v=>{if(!v[0].trim()){toast('نام نقش لازم است',1);return false}
+ r.name=v[0].trim();r.proposed=v[1]==='1';r.mission=v[2].trim();persist(rItem(r));route()})}
+function rDel(id){if(!confirm(CONF))return;const r=Rl(id);r.arch=true;setArch(id,true);go('#/u/'+r.unit)}
+function rRes(id){Rl(id).arch=false;setArch(id,false);route()}
+/* tables */
+const sv=r=>{persist(rItem(r));route()};
+function tAdd(rid){const r=Rl(rid);form('➕ جدول جدید',[{l:'عنوان جدول',v:''},{l:'ستون‌ها (هر ستون در یک خط)',t:'area',v:'ستون ۱\nستون ۲'}],v=>{const c=v[1].split('\n').map(x=>x.trim()).filter(Boolean);if(!v[0].trim()||!c.length){toast('عنوان و حداقل یک ستون لازم است',1);return false}
+ r.tables.push(mk(uid('t'),v[0].trim(),c,[]));sv(r)})}
+function tEdit(rid,ti){const r=Rl(rid),t=r.tables[ti];form('✎ ویرایش جدول',[{l:'عنوان جدول',v:t.title},{l:'ستون‌ها (هر ستون در یک خط)',t:'area',v:t.cols.join('\n')}],v=>{const c=v[1].split('\n').map(x=>x.trim()).filter(Boolean);if(!v[0].trim()||!c.length){toast('عنوان و حداقل یک ستون لازم است',1);return false}
+ t.title=v[0].trim();t.cols=c;t.rows=t.rows.map(x=>c.map((_,j)=>x[j]||''));sv(r)})}
+function tDel(rid,ti){if(!confirm(CONF))return;const r=Rl(rid);r.tables[ti].archived=true;sv(r)}
+function tRes(rid,ti){const r=Rl(rid);r.tables[ti].archived=false;sv(r)}
+function rowForm(r,t,vals,ok,title){form(title,t.cols.map((c,j)=>({l:c,t:'area',v:vals[j]||''})),v=>{if(!v.some(x=>x.trim())){toast('حداقل یک خانه را پر کنید',1);return false}ok(v.map(x=>x.trim()));sv(r)})}
+function rowAdd(rid,ti){const r=Rl(rid),t=r.tables[ti];rowForm(r,t,[],v=>t.rows.push(v),'➕ ردیف جدید')}
+function rowEdit(rid,ti,ri){const r=Rl(rid),t=r.tables[ti];rowForm(r,t,t.rows[ri],v=>{t.rows[ri]=v},'✎ ویرایش ردیف')}
+function rowDel(rid,ti,ri){if(!confirm(CONF))return;const r=Rl(rid),t=r.tables[ti];t.arch.push({cells:t.rows[ri],at:new Date().toISOString().slice(0,10)});t.rows.splice(ri,1);sv(r)}
+function rowRes(rid,ti,ai){const r=Rl(rid),t=r.tables[ti];t.rows.push(t.arch[ai].cells);t.arch.splice(ai,1);sv(r)}
+/* views */
+const addB=(l,f)=>`<div class="card add" onclick="${f}">＋ ${l}</div>`;
+const ac=(a,b,c)=>`<span class="ac"><button onclick="event.stopPropagation();${a}" title="ویرایش">✎</button><button onclick="event.stopPropagation();${b}" title="آرشیو">🗑</button></span>`;
+function home(){const us=actU(),ar=D.units.filter(u=>u.arch);
+ $('app').innerHTML=`${RO&&ADM?'<div class="ro">ذخیره‌سازی در دسترس نیست؛ فقط نمایش.</div>':''}<h2 class="pt">واحدهای شرکت</h2><p class="sub">${us.length} واحد · ${D.roles.filter(r=>!r.arch&&us.some(u=>u.id===r.unit)).length} نقش — روی هر واحد بزنید تا نقش‌های آن را ببینید.</p><div class="grid">${us.map(u=>`<div class="card" onclick="go('#/u/${u.id}')">${E()?ac(`uEdit('${u.id}')`,`uDel('${u.id}')`):''}<div class="ic">${esc(u.icon)}</div><h3>${esc(u.name)}</h3><div class="ds">${esc(u.desc)}</div><div class="ct">${inU(u.id).length} نقش ←</div></div>`).join('')}${E()?addB('افزودن واحد','uAdd()'):''}</div>
+ ${E()&&ar.length?`<div class="arch"><h4>📦 واحدهای آرشیو‌شده</h4>${ar.map(u=>`<div class="ai"><span>${esc(u.icon)} ${esc(u.name)}</span><button class="btn" onclick="uRes('${u.id}')">↩ بازگردانی</button></div>`).join('')}</div>`:''}
+ <p class="note">${ADM&&!RO?'برای افزودن، ویرایش یا آرشیو، «حالت ویرایش» را روشن کنید.':''}</p>`}
+function unit(id){const u=U(id);if(!u||u.arch)return home();const ar=D.roles.filter(r=>r.unit===id&&r.arch);
+ $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">واحدها</a> / ${esc(u.name)}</div><h2 class="pt">${esc(u.icon)} ${esc(u.name)}</h2><p class="sub">${esc(u.desc)}</p>
+ ${E()?`<div class="bar"><button class="btn" onclick="uEdit('${id}')">✎ ویرایش واحد</button><button class="btn" onclick="uDel('${id}')">🗑 آرشیو واحد</button></div>`:''}
+ <div class="grid">${inU(id).map(r=>`<div class="card rc" onclick="go('#/r/${r.id}')">${E()?ac(`rEdit('${r.id}')`,`rDel('${r.id}')`):''}<h3>${esc(r.name)}${tag(r)}</h3><div class="ds">${esc(r.mission)}</div><div class="ct">شرح نقش ←</div></div>`).join('')}${E()?addB('افزودن نقش','rAdd(\''+id+'\')'):''}</div>
+ ${!inU(id).length&&!E()?'<div class="empty">نقشی ثبت نشده است.</div>':''}
+ ${E()&&ar.length?`<div class="arch"><h4>📦 نقش‌های آرشیو‌شده</h4>${ar.map(r=>`<div class="ai"><span>${esc(r.name)}</span><button class="btn" onclick="rRes('${r.id}')">↩ بازگردانی</button></div>`).join('')}</div>`:''}`}
+function tblSec(r,t,ti){const e=E();return `<div class="sec"><h4><span>${esc(t.title)}</span>${e?`<span class="ac"><button onclick="rowAdd('${r.id}',${ti})">＋ ردیف</button><button onclick="tEdit('${r.id}',${ti})">✎ جدول</button><button onclick="tDel('${r.id}',${ti})">🗑</button></span>`:''}</h4><div class="tw"><table><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}${e?'<th></th>':''}</tr>${t.rows.map((x,ri)=>`<tr>${t.cols.map((_,j)=>`<td>${esc(x[j])}</td>`).join('')}${e?`<td class="ra"><span class="ac"><button onclick="rowEdit('${r.id}',${ti},${ri})">✎</button><button onclick="rowDel('${r.id}',${ti},${ri})">🗑</button></span></td>`:''}</tr>`).join('')}${t.rows.length?'':`<tr><td colspan="${t.cols.length+1}" class="empty">ردیفی ثبت نشده است.</td></tr>`}</table></div></div>`}
+function role(id){const r=Rl(id);if(!r||r.arch)return home();const u=U(r.unit);if(!u||u.arch)return home();const l=inU(r.unit),k=l.findIndex(o=>o.id===id),pv=l[k-1],nx=l[k+1];
+ const at=[],ar=[];r.tables.forEach((t,ti)=>{if(t.archived)at.push([t,ti]);(t.arch||[]).forEach((a,ai)=>{if(!t.archived)ar.push([t,ti,a,ai])})});
+ $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">واحدها</a> / <a onclick="go('#/u/${u.id}')">${esc(u.name)}</a> / ${esc(r.name)}</div>
+ <h2 class="pt">${esc(r.name)}${tag(r)}</h2><p class="sub">${esc(u.icon)} واحد ${esc(u.name)}</p>
+ ${E()?`<div class="bar"><button class="btn" onclick="rEdit('${id}')">✎ ویرایش نقش</button><button class="btn" onclick="tAdd('${id}')">＋ افزودن جدول</button><button class="btn" onclick="rDel('${id}')">🗑 آرشیو نقش</button></div>`:''}
+ <div class="mis"><b>ماموریت شغل</b>${esc(r.mission)||'—'}</div>
+ ${r.tables.map((t,ti)=>t.archived?'':tblSec(r,t,ti)).join('')}
+ ${E()&&(at.length||ar.length)?`<div class="arch"><h4>📦 آرشیو این نقش</h4>${at.map(([t,ti])=>`<div class="ai"><span>جدول: ${esc(t.title)}</span><button class="btn" onclick="tRes('${id}',${ti})">↩ بازگردانی</button></div>`).join('')}${ar.map(([t,ti,a,ai])=>`<div class="ai"><span>ردیف (${esc(t.title)}): ${esc(a.cells.filter(Boolean).join(' | ').slice(0,90))}</span><button class="btn" onclick="rowRes('${id}',${ti},${ai})">↩ بازگردانی</button></div>`).join('')}</div>`:''}
+ <div class="navr"><button class="btn" ${pv?`onclick="go('#/r/${pv.id}')"`:'disabled style="opacity:.4"'}>${pv?'→ '+esc(pv.name):''}</button><button class="btn" onclick="go('#/u/${u.id}')">فهرست ${esc(u.name)}</button><button class="btn" ${nx?`onclick="go('#/r/${nx.id}')"`:'disabled style="opacity:.4"'}>${nx?esc(nx.name)+' ←':''}</button></div>`;window.scrollTo(0,0)}
+function search(v){v=v.trim();if(!v){route();return}const m=D.roles.filter(r=>!r.arch&&U(r.unit)&&!U(r.unit).arch&&(r.name+' '+r.mission+' '+U(r.unit).name).includes(v));
+ $('app').innerHTML=`<div class="crumb"><a onclick="$('q').value='';go('#/')">واحدها</a> / نتیجه‌ی جست‌وجو</div><h2 class="pt">«${esc(v)}» — ${m.length} نقش</h2>${m.length?`<div class="grid" style="margin-top:14px">${m.map(r=>`<div class="card rc" onclick="go('#/r/${r.id}')"><h3>${esc(r.name)}${tag(r)}</h3><div class="ds">${esc(U(r.unit).icon)} ${esc(U(r.unit).name)}</div></div>`).join('')}</div>`:'<div class="empty">نقشی پیدا نشد.</div>'}`}
 function go(h){$('q').value='';location.hash=h}
-function route(){const h=location.hash.split('/');if(h[1]==='u')unit(h[2]);else if(h[1]==='r')role(+h[2]);else home()}
-window.addEventListener('hashchange',route);route();
+function route(){const h=location.hash.split('/');if(h[1]==='u')unit(h[2]);else if(h[1]==='r')role(h[2]);else home()}
+window.addEventListener('hashchange',route);init();
 </script>
 </body>
 </html>
