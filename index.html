@@ -1780,7 +1780,7 @@
   }
 
   async function delUser(id) {
-    if (!confirm('Remove this member?')) return;
+    if (!confirm('Archive this member? / به آرشیو منتقل شود؟\n(Not deleted permanently: login is disabled and the member can be restored from HR page.)')) return;
     try { await rpc('atg_user_delete', { p_token: tok(), p_id: id }); } catch(e) { alert('Could not remove: ' + e.message); }
     renderUsers();
   }
