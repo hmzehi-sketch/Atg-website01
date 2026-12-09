@@ -716,8 +716,6 @@
     <a onclick="goTo('products')" id="nl-2">Products</a>
     <a onclick="goTo('services')" id="nl-3">Services</a>
     <a onclick="goTo('contact')" id="nl-4">Contact</a>
-    <a href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang" id="nl-5">Catalog</a>
-    <a href="catalog_carcare.html" target="_blank" rel="noopener" onclick="this.href='catalog_carcare.html?lang='+lang" id="nl-6">Car Care Catalog</a>
     <a href="card.html" target="_blank" rel="noopener" id="nl-7">Card</a>
   </div>
   <div class="nav-right">
@@ -850,6 +848,14 @@
             <input type="checkbox" id="nu-app-sales"  style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
             📈 Sales Review
           </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
+            <input type="checkbox" id="nu-app-catalog" style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
+            📖 Product Catalog
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--text-muted);font-weight:600;">
+            <input type="checkbox" id="nu-app-carcat" style="accent-color:var(--gold);width:14px;height:14px;cursor:pointer;"/>
+            🚘 Car Care Catalog
+          </label>
         </div>
       </div>
       <button class="btn-add-user" onclick="addUser()">+ Add Member</button>
@@ -926,8 +932,6 @@
   <div class="hero-cta">
     <button class="btn-primary" id="hero-btn1" onclick="goTo('contact')">Partner With Us</button>
     <button class="btn-outline" id="hero-btn2" onclick="goTo('products')">View Products</button>
-    <a class="btn-cat" id="hero-cat" href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="hero-cat-t">Digital Catalog</span></a>
-    <a class="btn-cat" id="hero-cat2" href="catalog_carcare.html" target="_blank" rel="noopener" onclick="this.href='catalog_carcare.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="hero-cat2-t">Car Care Catalog</span></a>
   </div>
 </section>
 
@@ -957,20 +961,6 @@
     <button class="carousel-btn next" onclick="slide(1)" aria-label="Next">&#8594;</button>
   </div>
   <div class="carousel-dots" id="carousel-dots"></div>
-  <div class="cat-banner">
-    <div>
-      <h3 id="cb-title">ATG <span>Digital Catalog</span></h3>
-      <p id="cb-desc">Flip through our product catalog, compare prices by quantity, calculate your order and send a pro-forma quotation on WhatsApp.</p>
-    </div>
-    <a class="btn-cat" id="cat-btn" href="catalog.html" target="_blank" rel="noopener" onclick="this.href='catalog.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="cat-btn-t">Open Catalog</span></a>
-  </div>
-  <div class="cat-banner" style="margin-top:14px">
-    <div>
-      <h3 id="cb2-title">Car Care <span>Product Catalog</span></h3>
-      <p id="cb2-desc">Brillix car-care range: drums, cans and sprays. Browse every product, calculate your order and send it to us on WhatsApp.</p>
-    </div>
-    <a class="btn-cat" id="cat2-btn" href="catalog_carcare.html" target="_blank" rel="noopener" onclick="this.href='catalog_carcare.html?lang='+lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span id="cat2-btn-t">Open Catalog</span></a>
-  </div>
 </div>
 
 <!-- ABOUT -->
@@ -1162,7 +1152,7 @@
       const sub  = lang === 'en' ? p.ar : p.en;
       const cat  = p[d.catKey];
       const card = document.createElement('div');
-      card.className = 'product-card';card.style.cursor='pointer';card.onclick=()=>window.open('catalog.html?lang='+lang,'_blank','noopener');card.style.cursor='pointer';card.onclick=()=>window.open('catalog.html?lang='+lang,'_blank','noopener');
+      card.className = 'product-card';
       card.innerHTML = `<img class="product-img" src="${p.img}" alt="${name}" loading="lazy" onerror="this.style.background='#2A2A2A'">
         <div class="product-body">
           <div class="product-cat">${cat}</div>
@@ -1432,14 +1422,16 @@
     { key:'route', icon:'🗺️', name:'Route Optimizer', desc:'برنامه‌ریزی مسیر<br>توزیع و تحویل', href:'atg_route_optimizer.html', label:'🗺️ Route' },
     { key:'price', icon:'📊', name:'Price Research', desc:'تحقیقات قیمت بازار<br>و بررسی رقبا', href:'atg_price_research.html', label:'📊 Price' },
     { key:'sales', icon:'📈', name:'Sales Review', desc:'بررسی فروش ویزیتور<br>اکسل و نمودارها', href:'Sales_tracker.html', label:'📈 Sales' },
-    { key:'plan', icon:'🗓️', name:'Daily Plan', desc:'هدف و مسیر روزانه<br>ارسال به ویزیتور', href:'Daily_plan.html', label:'🗓️ Plan' }
+    { key:'plan', icon:'🗓️', name:'Daily Plan', desc:'هدف و مسیر روزانه<br>ارسال به ویزیتور', href:'Daily_plan.html', label:'🗓️ Plan' },
+    { key:'catalog', icon:'📖', name:'Product Catalog', desc:'کاتالوگ محصولات<br>و عرض سعر', href:'catalog.html', label:'📖 Catalog' },
+    { key:'carcat', icon:'🚘', name:'Car Care Catalog', desc:'کاتالوگ محصولات<br>مراقبت خودرو', href:'catalog_carcare.html', label:'🚘 Car Care Cat.' }
   ];
   const ROLES = {
-    admin:         { label:'Administrator',  fa:'مدیر سیستم',   apps:['field','phone','carwash','route','price','sales','plan'] },
-    sales_manager: { label:'Sales Manager',  fa:'مدیر فروش',    apps:['field','phone','carwash','route','price','sales','plan'] },
-    field_visitor: { label:'Field Visitor',  fa:'ویزیتور حضوری', apps:['field','carwash','sales'] },
+    admin:         { label:'Administrator',  fa:'مدیر سیستم',   apps:['field','phone','carwash','route','price','sales','plan','catalog','carcat'] },
+    sales_manager: { label:'Sales Manager',  fa:'مدیر فروش',    apps:['field','phone','carwash','route','price','sales','plan','catalog','carcat'] },
+    field_visitor: { label:'Field Visitor',  fa:'ویزیتور حضوری', apps:['field','carwash','sales','catalog','carcat'] },
     phone_visitor: { label:'Phone Visitor',  fa:'ویزیتور تلفنی', apps:['phone'] },
-    salesperson:   { label:'Salesperson',    fa:'بازاریاب (فروشنده)', apps:['field','carwash','sales'] },
+    salesperson:   { label:'Salesperson',    fa:'بازاریاب (فروشنده)', apps:['field','carwash','sales','catalog','carcat'] },
     supervisor:    { label:'Supervisor',     fa:'سرپرست',       apps:['field','route'] },
     agent:         { label:'Field Agent',    fa:'کارشناس میدانی', apps:['field','route'] }
   };
@@ -1447,7 +1439,7 @@
   function roleDefaultApps(r) { return (ROLES[r] || ROLES.agent).apps.slice(); }
   function applyRoleDefaults(role) {
     const a = roleDefaultApps(role);
-    ['field','phone','carwash','route','price','sales'].forEach(k => { const e = document.getElementById('nu-app-' + k); if (e) e.checked = a.includes(k); });
+    ['field','phone','carwash','route','price','sales','catalog','carcat'].forEach(k => { const e = document.getElementById('nu-app-' + k); if (e) e.checked = a.includes(k); });
   }
   function userApps(u) {
     if (Array.isArray(u.apps)) return u.apps;
@@ -1735,7 +1727,7 @@
     const username = document.getElementById('nu-user').value.trim();
     const password = document.getElementById('nu-pass').value.trim();
     const role = document.getElementById('nu-role').value;
-    const apps = ['field','phone','carwash','route','price','sales'].filter(k => document.getElementById('nu-app-' + k).checked);
+    const apps = ['field','phone','carwash','route','price','sales','catalog','carcat'].filter(k => document.getElementById('nu-app-' + k).checked);
     const rd_access = apps.includes('price');
     const msg = document.getElementById('add-msg');
     msg.className = 'add-user-msg';
