@@ -107,12 +107,18 @@ const chips=(l)=>l.length?`<div class="chips">${l.map(r=>`<span class="chip" onc
 function home(){const ul=TAB==='u';
  $('app').innerHTML=`<h2 class="pt">منابع انسانی</h2><p class="sub">${USERS.length} کاربر · ${UN.length} واحد · ${RL.length} نقش — برای جست‌وجو از کادر بالا استفاده کنید.</p>
  <div class="tabs"><button class="btn ${ul?'on':''}" onclick="TAB='u';home()">👤 کاربران</button><button class="btn ${ul?'':'on'}" onclick="TAB='w';home()">🏢 واحدها</button></div>
- ${ul?`<div class="grid">${USERS.map(u=>{const l=rolesOf(u.id);return `<div class="card" onclick="go('#/u/${u.id}')">${ADM?`<span class="ac"><button onclick="event.stopPropagation();uEdit('${u.id}')" title="ویرایش">✎</button>${u.role!=='admin'?`<button onclick="event.stopPropagation();uDel('${u.id}')" title="آرشیو">🗑</button>`:''}</span>`:''}<h3>👤 ${esc(u.name)}</h3><div class="ds" style="min-height:0">@${esc(u.username)}</div>${chips(l)}${thermo(l.length)}</div>`}).join('')}${ADM?'<div class="card add" onclick="uAdd()">＋ افزودن کاربر</div>':''}</div>${ADM&&ARCH.length?`<div class="arch"><h4>📦 کاربران آرشیو‌شده</h4>${ARCH.map(u=>`<div class="ai"><span>👤 ${esc(u.name)} (@${esc(u.username)})</span><button class="btn" onclick="uRes('${u.id}')">↩ بازگردانی</button></div>`).join('')}</div>`:''}`
+ ${ul?`<div class="grid">${USERS.map(u=>{const l=rolesOf(u.id);return `<div class="card" onclick="go('#/u/${u.id}')">${ADM?`<span class="ac">${u.role!=='admin'?`<button onclick="event.stopPropagation();uDel('${u.id}')" title="آرشیو">🗑</button>`:''}</span>`:''}<h3>👤 ${esc(u.name)}</h3><div class="ds" style="min-height:0">@${esc(u.username)}</div>${chips(l)}${thermo(l.length)}</div>`}).join('')}${ADM?'<div class="card add" onclick="uAdd()">＋ افزودن کاربر</div>':''}</div>${ADM&&ARCH.length?`<div class="arch"><h4>📦 کاربران آرشیو‌شده</h4>${ARCH.map(u=>`<div class="ai"><span>👤 ${esc(u.name)} (@${esc(u.username)})</span><button class="btn" onclick="uRes('${u.id}')">↩ بازگردانی</button></div>`).join('')}</div>`:''}`
  :`<div class="grid">${UN.map(u=>{const rs=RL.filter(r=>r.unit===u.id),n=new Set(rs.flatMap(r=>holders(r.id).map(x=>x.id))).size;return `<div class="card" onclick="go('#/w/${u.id}')"><div class="ic">${esc(u.icon)}</div><h3>${esc(u.name)}</h3><div class="ct">${rs.length} نقش · ${n} نفر ←</div></div>`}).join('')}</div>`}`}
-function user(id){const u=us(id);if(!u)return home();const l=rolesOf(id);
+function user(id){const u=us(id);if(!u)return home();const l=rolesOf(id);setTimeout(()=>showProf(id),0);
  $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / ${esc(u.name)}</div><h2 class="pt">👤 ${esc(u.name)}</h2><p class="sub">@${esc(u.username)} · نقش سیستمی: ${esc(u.role)}</p>
  ${ADM?`<div class="bar"><button class="btn" onclick="editRoles('${id}')">✎ افزودن / تغییر / حذف نقش‌ها</button><button class="btn" onclick="uEdit('${id}')">✎ ویرایش کاربر</button>${u.role!=='admin'?`<button class="btn" onclick="uDel('${id}')">🗑 آرشیو کاربر</button>`:''}</div>`:''}
+ <div class="sec"><h4>مشخصات کاربر</h4><div id="prof" style="padding:14px 16px"><span style="color:var(--mu)">در حال بارگذاری…</span></div></div>
  <div class="sec"><h4>نقش‌های این کاربر</h4>${thermoBox(l.length)}<div class="tw"><table><tr><th>نقش</th><th>واحد</th></tr>${l.map(r=>`<tr onclick="go('#/r/${r.id}')" style="cursor:pointer"><td>${esc(r.name)}</td><td>${esc(U(r.unit).icon)} ${esc(U(r.unit).name)}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">نقشی تعریف نشده است.</td></tr>'}</table></div></div>`}
+async function showProf(id){const p=await getProf(id),el=$('prof');if(!el||location.hash!=='#/u/'+id)return;
+ el.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><div style="width:96px;height:96px;border-radius:50%;background:var(--b4);border:1px solid var(--gold-d);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:38px;flex-shrink:0">${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`:'👤'}</div>
+ <div style="flex:1;min-width:200px;font-size:13.5px;line-height:2"><div><span style="color:var(--mu)">شماره تماس:</span> ${p.phone?`<a href="tel:${esc(p.phone)}" style="color:var(--gold-l)" dir="ltr">${esc(p.phone)}</a>`:'—'}</div><div><span style="color:var(--mu)">آدرس:</span> ${esc(p.address)||'—'}</div>
+ ${ADM?`<div><span style="color:var(--mu)">کارت شناسایی:</span> ${p.id_photo?`<img src="${p.id_photo}" style="max-height:70px;border-radius:6px;vertical-align:middle;cursor:pointer;border:1px solid var(--b4)" onclick="bigImg(this.src)">`:'—'}</div>`:''}</div></div>`}
+function bigImg(src){$('bx').innerHTML=`<img src="${src}" style="width:100%;border-radius:8px"><div class="bb"><button class="btn" onclick="closeM()">بستن</button></div>`;$('ov').classList.add('on')}
 const thermoBox=n=>`<div style="padding:10px 16px">${thermo(n)}</div>`;
 function wunit(id){const u=U(id);if(!u)return home();
  $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / ${esc(u.name)}</div><h2 class="pt">${esc(u.icon)} ${esc(u.name)}</h2><p class="sub">نقش‌های این واحد و افرادی که آن را دارند</p>
@@ -124,17 +130,25 @@ function wrole(id){const r=R(id);if(!r)return home();const u=U(r.unit),h=holders
 function form(title,fields,ok,label){let h=`<h3>${title}</h3>`;fields.forEach((f,i)=>{h+=`<label>${f.l}</label>`+(f.t==='sel'?`<select id="f${i}">${f.o.map(o=>`<option value="${o[0]}" ${o[0]==f.v?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="f${i}" type="${f.t||'text'}" value="${esc(f.v||'')}" autocomplete="off">`)});
  h+=`<div class="bb"><button class="btn pri" id="fok">${label||'ذخیره'}</button><button class="btn" onclick="closeM()">انصراف</button></div>`;$('bx').innerHTML=h;$('ov').classList.add('on');
  $('fok').onclick=async()=>{const b=$('fok');b.disabled=true;try{const r=await ok(fields.map((f,i)=>$('f'+i).value));if(r!==false)closeM()}catch(e){toast('خطا: '+(e.message==='exists'?'این نام کاربری قبلاً وجود دارد':e.message),1)}b.disabled=false};$('f0').focus()}
-let SEL=new Set();
+let SEL=new Set(),PH={},PROF={};
+function img2url(file,max,q){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no(new Error('خواندن فایل ممکن نشد'));fr.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('فایل تصویر معتبر نیست'));im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)})}
+async function pickImg(inp,key,max){const f=inp.files[0];if(!f)return;try{PH[key]=await img2url(f,max,.78);$('pv_'+key).innerHTML=`<img src="${PH[key]}" style="max-height:90px;border-radius:6px">`}catch(e){toast(e.message,1)}inp.value=''}
+function clrImg(key){PH[key]=null;$('pv_'+key).innerHTML='<span style="color:var(--mu);font-size:12px">بدون تصویر</span>'}
+function imgBox(key,label,cur){return `<label>${label}</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div id="pv_${key}">${cur?`<img src="${cur}" style="max-height:90px;border-radius:6px">`:'<span style="color:var(--mu);font-size:12px">بدون تصویر</span>'}</div><input type="file" accept="image/*" style="width:auto;max-width:210px" onchange="pickImg(this,'${key}',${key==='photo'?480:1000})"><button type="button" class="btn" onclick="clrImg('${key}')">حذف تصویر</button></div>`}
+async function getProf(id){try{PROF[id]=await rpc('atg_hr_profile_get',{p_token:TK,p_user:id})}catch(e){PROF[id]={}}return PROF[id]}
 function orgRender(){const ch=[...SEL].map(R).filter(Boolean);
  $('osel').innerHTML=ch.length?ch.map(r=>`<span class="chip" onclick="orgTog('${r.id}')">${esc(r.name)} ✕</span>`).join(''):'<span style="color:var(--mu);font-size:12px">نقشی انتخاب نشده</span>';
  const un=$('ounit').value;$('orl').innerHTML=un?RL.filter(r=>r.unit===un).map(r=>`<label><input type="checkbox" ${SEL.has(r.id)?'checked':''} onchange="orgTog('${r.id}')"> ${esc(r.name)}</label>`).join('')||'<div class="empty">این واحد نقشی ندارد</div>':'<div class="empty" style="padding:10px">ابتدا یک واحد انتخاب کنید</div>';
  $('ocnt').textContent=SEL.size+' نقش'}
 function orgTog(id){SEL.has(id)?SEL.delete(id):SEL.add(id);orgRender()}
-function uForm(id){const u=id?us(id):null;SEL=new Set(id?(AS[id]||[]):[]);const sys=u?(SYS[u.role]?u.role:'agent'):'field_visitor';
+async function uForm(id){const u=id?us(id):null;SEL=new Set(id?(AS[id]||[]):[]);PH={};const pf=id?await getProf(id):{};const sys=u?(SYS[u.role]?u.role:'agent'):'field_visitor';
  const so=(u&&u.role==='admin')?[['admin','مدیر سیستم']]:SYSOPT();
  $('bx').innerHTML=`<h3>${u?'✎ ویرایش کاربر':'➕ کاربر جدید'}</h3>
  <label>نام و نام خانوادگی</label><input id="fn" value="${esc(u?u.name:'')}" autocomplete="off">
  <label>نام کاربری</label><input id="fu" value="${esc(u?u.username:'')}" autocomplete="off">
+ <label>شماره تماس</label><input id="fph" value="${esc(pf.phone||'')}" autocomplete="off" inputmode="tel" dir="ltr" style="text-align:right">
+ <label>آدرس</label><textarea id="fad">${esc(pf.address||'')}</textarea>
+ ${imgBox('photo','عکس پرسنلی',pf.photo)}${imgBox('id_photo','عکس کارت شناسایی (فقط برای ادمین دیده می‌شود)',pf.id_photo)}
  <label>${u?'رمز جدید (اگر نمی‌خواهید عوض شود خالی بگذارید)':'رمز عبور (حداقل ۴ کاراکتر)'}</label><input id="fp" type="password" autocomplete="new-password">
  <label>نقش سیستمی (دسترسی پیش‌فرض به برنامه‌ها)</label><select id="fs">${so.map(o=>`<option value="${o[0]}" ${o[0]===sys?'selected':''}>${o[1]}</option>`).join('')}</select>
  <label>نقش‌های سازمانی — <b id="ocnt"></b> (می‌توانید از چند واحد، چند نقش اضافه کنید)</label>
@@ -152,6 +166,7 @@ function uForm(id){const u=id?us(id):null;SEL=new Set(id?(AS[id]||[]):[]);const 
    if(u){await rpc('atg_hr_user_edit',{p_token:TK,p_id:id,p_name:n,p_username:un});if(rl!==u.role)await rpc('atg_user_update',{p_token:TK,p_id:id,p_patch:{role:rl}});if(pw)await rpc('atg_user_setpass',{p_token:TK,p_id:id,p_new:pw})}
    else{const apps=SYS[rl][1];const r=await rpc('atg_user_add',{p_token:TK,p_name:n,p_username:un,p_password:pw,p_role:rl,p_rd:apps.includes('price'),p_apps:apps});uid=r.id}
    await rpc('atg_hr_set_roles',{p_token:TK,p_user:uid,p_roles:[...SEL]});
+   const pp={phone:$('fph').value,address:$('fad').value};if('photo' in PH)pp.photo=PH.photo;if('id_photo' in PH)pp.id_photo=PH.id_photo;await rpc('atg_hr_profile_save',{p_token:TK,p_user:uid,p:pp});delete PROF[uid];
    await reload();toast('✔ ذخیره شد');closeM();if(!u)go('#/u/'+uid);route()
   }catch(e){toast('خطا: '+(e.message==='exists'?'این نام کاربری قبلاً وجود دارد':e.message),1)}b.disabled=false}}
 const uAdd=()=>uForm(),uEdit=id=>uForm(id);
