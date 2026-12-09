@@ -1425,7 +1425,8 @@
     { key:'plan', icon:'🗓️', name:'Daily Plan', desc:'هدف و مسیر روزانه<br>ارسال به ویزیتور', href:'Daily_plan.html', label:'🗓️ Plan' },
     { key:'catalog', icon:'📖', name:'Product Catalog', desc:'کاتالوگ محصولات<br>و عرض سعر', href:'catalog.html', label:'📖 Catalog' },
     { key:'carcat', icon:'🚘', name:'Car Care Catalog', desc:'کاتالوگ محصولات<br>مراقبت خودرو', href:'catalog_carcare.html', label:'🚘 Car Care Cat.' },
-    { key:'orgroles', icon:'🏢', name:'Units & Roles', desc:'واحدها و نقش‌ها<br>شرح وظایف و اختیارات', href:'roles.html', label:'🏢 Roles' }
+    { key:'orgroles', icon:'🏢', name:'Units & Roles', desc:'واحدها و نقش‌ها<br>شرح وظایف و اختیارات', href:'roles.html', label:'🏢 Roles' },
+    { key:'hr', icon:'👥', name:'Human Resources', desc:'منابع انسانی<br>کاربران و نقش‌ها', href:'hr.html', label:'👥 HR' }
   ];
   const ROLES = {
     admin:         { label:'Administrator',  fa:'مدیر سیستم',   apps:['field','phone','carwash','route','price','sales','plan','catalog','carcat'] },
@@ -1660,6 +1661,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
             <button class="acc-btn" id="accb-${u.id}" onclick="toggleAcc('${u.id}')">Apps (${u.role==='admin'?APP_REG.length:userApps(u).length}/${APP_REG.length}) &#9662;</button>
+            <a class="btn-del-user" style="color:var(--gold);border-color:var(--gold);text-decoration:none;display:inline-flex;align-items:center" href="hr.html#/u/${u.id}" title="Org roles / نقش‌های سازمانی">&#127970;</a>
             <button class="btn-del-user" style="color:var(--gold);border-color:var(--gold)" onclick="changePass('${u.id}','${String(u.username).replace(/'/g,'')}')" title="Change password">&#128273;</button>
             ${u.username !== 'admin' ? `<button class="btn-del-user" onclick="delUser('${u.id}')" title="Remove">&#10005;</button>` : '<div style="width:28px"></div>'}
           </div>
