@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var _s=sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x');if(!_s)location.replace('index.html')}catch(e){}</script>
+<title>ATG — منابع انسانی</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#A07830;--b1:#040D1A;--b2:#071220;--b3:#0C1A2E;--b4:#132540;--wh:#EEF2F8;--mu:#7A90B0;--bd:rgba(201,168,76,.22);--red:#e07070}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,Tahoma,"Segoe UI",Arial,sans-serif;background:var(--b1);color:var(--wh);min-height:100vh;line-height:1.7}
+header{background:var(--b2);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--gold-d)}
+header h1{font-size:16px;flex:1;min-width:170px;color:var(--gold-l)}
+header a,header button,.btn{color:var(--gold);text-decoration:none;font:inherit;font-size:13px;background:transparent;border:1px solid var(--gold-d);padding:6px 12px;border-radius:6px;cursor:pointer}
+header a:hover,header button:hover,.btn:hover{background:var(--gold);color:var(--b1)}
+header button.on{background:var(--gold);color:var(--b1)}
+#q{width:100%;padding:7px 11px;border-radius:6px;border:1px solid var(--b4);background:var(--b3);font:inherit;font-size:13px;min-width:190px;color:var(--wh)}
+main{max-width:1080px;margin:0 auto;padding:18px 14px 50px}
+.crumb{font-size:12.5px;color:var(--mu);margin-bottom:12px}.crumb a{color:var(--gold);cursor:pointer}.crumb a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--b3);border:1px solid var(--b4);border-radius:10px;padding:18px;cursor:pointer;transition:.15s;position:relative}
+.card:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card .ic{font-size:30px}.card h3{font-size:15px;margin:8px 0 4px;color:var(--gold-l)}.card .ds{font-size:12px;color:var(--mu);min-height:36px}.card .ct{margin-top:10px;font-size:12px;font-weight:700;color:var(--gold)}
+.rc h3{font-size:14.5px}.rc .ds{min-height:0}
+.card.add{border:1px dashed var(--gold-d);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;min-height:110px}
+.card .ac{position:absolute;top:8px;left:8px;display:flex;gap:4px}
+.ac button{background:var(--b1);border:1px solid var(--b4);color:var(--wh);border-radius:5px;padding:1px 8px;font:inherit;font-size:12px;cursor:pointer}.ac button:hover{border-color:var(--gold);color:var(--gold)}
+.tag{display:inline-block;font-size:10.5px;background:rgba(201,168,76,.12);color:var(--gold-l);border:1px solid var(--gold-d);border-radius:20px;padding:1px 8px;margin-inline-start:6px;font-weight:600;white-space:nowrap}
+h2.pt{font-size:20px;color:var(--gold-l);margin-bottom:4px}.sub{font-size:13px;color:var(--mu);margin-bottom:16px}
+.mis{background:var(--b3);border:1px solid var(--gold-d);border-radius:10px;padding:16px 18px;margin:12px 0 18px;position:relative}.mis b{color:var(--gold);display:block;font-size:12px;margin-bottom:4px}
+.sec{background:var(--b2);border:1px solid var(--b4);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.sec h4{background:var(--b3);color:var(--gold-l);font-size:14px;padding:10px 16px;border-bottom:1px solid var(--gold-d);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sec h4 .ac{display:flex;gap:4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 14px;text-align:right;vertical-align:top;border-bottom:1px solid var(--b4)}
+th{background:var(--b4);color:var(--gold);font-size:12.5px}tr:last-child td{border-bottom:none}
+td:first-child{font-weight:700;color:var(--gold-l)}
+td.ra{white-space:nowrap;width:1%}
+.navr{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--mu);text-align:center;margin-top:20px}
+.empty{text-align:center;color:var(--mu);padding:22px}
+.arch{margin-top:26px;border-top:1px dashed var(--gold-d);padding-top:14px}.arch h4{color:var(--mu);font-size:13px;margin-bottom:8px}
+.ai{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--b3);border:1px solid var(--b4);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px;color:var(--mu)}
+.bar{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+#ov{display:none;position:fixed;inset:0;background:rgba(4,13,26,.85);z-index:50;align-items:center;justify-content:center;padding:14px}
+#ov.on{display:flex}
+#bx{background:var(--b2);border:1px solid var(--gold-d);border-radius:10px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:20px}
+#bx h3{color:var(--gold-l);margin-bottom:12px;font-size:16px}
+#bx label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
+#bx input,#bx textarea,#bx select{width:100%;background:var(--b3);border:1px solid var(--b4);border-radius:6px;color:var(--wh);font:inherit;font-size:13.5px;padding:8px 10px}
+#bx textarea{min-height:70px;resize:vertical}
+#bx input:focus,#bx textarea:focus,#bx select:focus{outline:none;border-color:var(--gold)}
+.bb{display:flex;gap:8px;margin-top:16px;justify-content:flex-start}
+.bb .pri{background:var(--gold);color:var(--b1);font-weight:700}
+#ts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--b4);border:1px solid var(--gold);color:var(--wh);padding:9px 18px;border-radius:8px;font-size:13px;z-index:60;display:none}
+.ro{background:rgba(224,112,112,.12);border:1px solid var(--red);color:#f0b0b0;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+@media(max-width:640px){th,td{padding:8px 9px;font-size:12px}}
+@media print{header,.navr,.crumb,.ac,.bar,.arch,.card.add{display:none!important}body{background:#fff;color:#000}.sec,.mis{break-inside:avoid;background:#fff;border-color:#999}.sec h4,th{background:#eee;color:#000}td,td:first-child,.mis b,h2.pt{color:#000}.sub{color:#444}}
+
+.sw{position:relative;flex:1;min-width:200px;max-width:420px}
+#sg{position:absolute;top:100%;right:0;left:0;background:var(--b2);border:1px solid var(--gold-d);border-radius:8px;margin-top:4px;max-height:320px;overflow:auto;display:none;z-index:20}
+#sg div{padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--b4)}#sg div:hover{background:var(--b4)}#sg small{color:var(--mu);margin-inline-start:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:11.5px;background:rgba(201,168,76,.12);border:1px solid var(--gold-d);color:var(--gold-l);border-radius:20px;padding:1px 10px;cursor:pointer}.chip:hover{background:var(--gold);color:var(--b1)}
+.th{height:7px;border-radius:5px;background:var(--b4);margin-top:10px;overflow:hidden}.th i{display:block;height:100%;border-radius:5px}
+.thl{font-size:11px;color:var(--mu);margin-top:3px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs .btn.on{background:var(--gold);color:var(--b1)}
+.ck{max-height:50vh;overflow:auto;border:1px solid var(--b4);border-radius:8px;margin-top:8px}
+.ck h5{background:var(--b4);color:var(--gold);padding:5px 10px;font-size:12px;position:sticky;top:0}
+.ck label{display:flex!important;gap:8px;align-items:center;margin:0!important;padding:6px 10px;font-size:13px!important;color:var(--wh)!important;cursor:pointer;border-bottom:1px solid var(--b4)}
+.ck input{width:auto!important}
+</style>
+</head>
+<body>
+<header><h1>👥 منابع انسانی — ATG</h1><div class="sw"><input id="q" type="search" autocomplete="off" placeholder="جست‌وجوی کاربر، واحد یا نقش…" oninput="sugg(this.value)"><div id="sg"></div></div><a href="roles.html">🏢 واحدها و نقش‌ها</a><a href="index.html">← پورتال</a></header>
+<main id="app"><div class="empty">در حال بارگذاری…</div></main>
+<div id="ov"><div id="bx"></div></div><div id="ts"></div>
+<script>
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SS={};try{SS=JSON.parse(sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x')||'{}')}catch(e){}
+const TK=SS.token||'',ADM=SS.role==='admin';
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||r.status);return j}
+function toast(m,bad){const t=$('ts');t.textContent=m;t.style.display='block';t.style.borderColor=bad?'#e07070':'';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+const nz=s=>String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase();
+let USERS=[],AS={},UN=[],RL=[],TAB='u';
+const U=id=>UN.find(x=>x.id===id),R=id=>RL.find(x=>x.id===id),us=id=>USERS.find(x=>x.id===id);
+const rolesOf=uid=>(AS[uid]||[]).map(R).filter(Boolean);
+const holders=rid=>USERS.filter(u=>(AS[u.id]||[]).includes(rid));
+async function init(){
+ try{const [h,rows]=await Promise.all([rpc('atg_hr_users',{p_token:TK}),rpc('atg_org_list',{p_token:TK})]);
+  USERS=h.users||[];AS={};(h.assign||[]).forEach(a=>(AS[a.user_id]=AS[a.user_id]||[]).push(a.role_id));
+  (rows||[]).forEach(x=>{const d=x.data||{};if(x.archived_at)return;if(x.kind==='unit')UN.push({id:x.id,icon:d.icon||'📁',name:d.name,sort:x.sort});else RL.push({id:x.id,unit:d.unit,name:d.name,sort:x.sort})});
+  RL=RL.filter(r=>U(r.unit));
+  if(!RL.length){$('app').innerHTML='<div class="ro">فهرست نقش‌ها هنوز ساخته نشده است. یک‌بار صفحه‌ی «Units &amp; Roles» را با حساب ادمین باز کنید و دوباره به اینجا بیایید.</div>';return}
+  route()}catch(e){$('app').innerHTML='<div class="ro">خطا در بارگذاری: '+esc(e.message)+'</div>'}}
+/* thermometer: 1 role = blue (210deg) -> 6+ roles = purple (280deg) */
+function thermo(n){if(!n)return `<div class="th"></div><div class="thl">بدون نقش</div>`;const k=Math.min(n,6),t=(k-1)/5,h=210+70*t,w=Math.max(14,Math.round(k/6*100));
+ return `<div class="th"><i style="width:${w}%;background:linear-gradient(90deg,hsl(210,85%,55%),hsl(${h},80%,${58-8*t}%))"></i></div><div class="thl">${n} نقش${n>=6?' (حداکثر)':''}</div>`}
+const chips=(l)=>l.length?`<div class="chips">${l.map(r=>`<span class="chip" onclick="event.stopPropagation();go('#/r/${r.id}')">${esc(r.name)}</span>`).join('')}</div>`:'';
+function home(){const ul=TAB==='u';
+ $('app').innerHTML=`<h2 class="pt">منابع انسانی</h2><p class="sub">${USERS.length} کاربر · ${UN.length} واحد · ${RL.length} نقش — برای جست‌وجو از کادر بالا استفاده کنید.</p>
+ <div class="tabs"><button class="btn ${ul?'on':''}" onclick="TAB='u';home()">👤 کاربران</button><button class="btn ${ul?'':'on'}" onclick="TAB='w';home()">🏢 واحدها</button></div>
+ ${ul?`<div class="grid">${USERS.map(u=>{const l=rolesOf(u.id);return `<div class="card" onclick="go('#/u/${u.id}')"><h3>👤 ${esc(u.name)}</h3><div class="ds" style="min-height:0">@${esc(u.username)}</div>${chips(l)}${thermo(l.length)}</div>`}).join('')}</div>`
+ :`<div class="grid">${UN.map(u=>{const rs=RL.filter(r=>r.unit===u.id),n=new Set(rs.flatMap(r=>holders(r.id).map(x=>x.id))).size;return `<div class="card" onclick="go('#/w/${u.id}')"><div class="ic">${esc(u.icon)}</div><h3>${esc(u.name)}</h3><div class="ct">${rs.length} نقش · ${n} نفر ←</div></div>`}).join('')}</div>`}`}
+function user(id){const u=us(id);if(!u)return home();const l=rolesOf(id);
+ $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / ${esc(u.name)}</div><h2 class="pt">👤 ${esc(u.name)}</h2><p class="sub">@${esc(u.username)} · نقش سیستمی: ${esc(u.role)}</p>
+ ${ADM?`<div class="bar"><button class="btn" onclick="editRoles('${id}')">✎ افزودن / تغییر / حذف نقش‌ها</button></div>`:''}
+ <div class="sec"><h4>نقش‌های این کاربر</h4>${thermoBox(l.length)}<div class="tw"><table><tr><th>نقش</th><th>واحد</th></tr>${l.map(r=>`<tr onclick="go('#/r/${r.id}')" style="cursor:pointer"><td>${esc(r.name)}</td><td>${esc(U(r.unit).icon)} ${esc(U(r.unit).name)}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">نقشی تعریف نشده است.</td></tr>'}</table></div></div>`}
+const thermoBox=n=>`<div style="padding:10px 16px">${thermo(n)}</div>`;
+function wunit(id){const u=U(id);if(!u)return home();
+ $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / ${esc(u.name)}</div><h2 class="pt">${esc(u.icon)} ${esc(u.name)}</h2><p class="sub">نقش‌های این واحد و افرادی که آن را دارند</p>
+ <div class="sec"><div class="tw"><table><tr><th>نقش</th><th>دارندگان</th></tr>${RL.filter(r=>r.unit===id).map(r=>{const h=holders(r.id);return `<tr><td><a style="cursor:pointer;color:var(--gold-l)" onclick="go('#/r/${r.id}')">${esc(r.name)}</a></td><td>${h.length?`<div class="chips" style="margin:0">${h.map(x=>`<span class="chip" onclick="go('#/u/${x.id}')">${esc(x.name)}</span>`).join('')}</div>`:'<span style="color:var(--mu)">—</span>'}</td></tr>`}).join('')}</table></div></div>`}
+function wrole(id){const r=R(id);if(!r)return home();const u=U(r.unit),h=holders(id);
+ $('app').innerHTML=`<div class="crumb"><a onclick="go('#/')">منابع انسانی</a> / <a onclick="go('#/w/${u.id}')">${esc(u.name)}</a> / ${esc(r.name)}</div><h2 class="pt">${esc(r.name)}</h2><p class="sub">${esc(u.icon)} ${esc(u.name)} · ${h.length} نفر</p>
+ <div class="grid">${h.map(x=>`<div class="card" onclick="go('#/u/${x.id}')"><h3>👤 ${esc(x.name)}</h3><div class="ds" style="min-height:0">@${esc(x.username)}</div>${thermo(rolesOf(x.id).length)}</div>`).join('')||'<div class="empty">هنوز کسی این نقش را ندارد.</div>'}</div>`}
+/* edit */
+function editRoles(id){const u=us(id),cur=new Set(AS[id]||[]);
+ let h=`<h3>✎ نقش‌های ${esc(u.name)}</h3><input id="rq" placeholder="جست‌وجوی نقش…" oninput="rf()"><div class="ck" id="rl">${UN.map(un=>{const rs=RL.filter(r=>r.unit===un.id);return rs.length?`<div class="g"><h5>${esc(un.icon)} ${esc(un.name)}</h5>${rs.map(r=>`<label data-n="${esc(nz(r.name+' '+un.name))}"><input type="checkbox" value="${r.id}" ${cur.has(r.id)?'checked':''}> ${esc(r.name)}</label>`).join('')}</div>`:''}).join('')}</div>
+ <div class="bb"><button class="btn pri" id="rok">ذخیره</button><button class="btn" onclick="closeM()">انصراف</button></div>`;
+ $('bx').innerHTML=h;$('ov').classList.add('on');
+ $('rok').onclick=async()=>{const ids=[...document.querySelectorAll('#rl input:checked')].map(x=>x.value);try{await rpc('atg_hr_set_roles',{p_token:TK,p_user:id,p_roles:ids});AS[id]=ids;toast('✔ ذخیره شد');closeM();route()}catch(e){toast('خطا: '+e.message,1)}}}
+function rf(){const q=nz($('rq').value.trim());document.querySelectorAll('#rl label').forEach(l=>l.style.display=!q||l.dataset.n.includes(q)?'':'none');document.querySelectorAll('#rl .g').forEach(g=>g.style.display=[...g.querySelectorAll('label')].some(l=>l.style.display!=='none')?'':'none')}
+function closeM(){$('ov').classList.remove('on')}$('ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeM()});
+/* search with suggestions */
+function sugg(v){const q=nz(v.trim()),g=$('sg');if(!q){g.style.display='none';return}
+ const m=[];USERS.forEach(u=>{if(nz(u.name+' '+u.username).includes(q))m.push(['👤',u.name,'کاربر','#/u/'+u.id])});
+ UN.forEach(u=>{if(nz(u.name).includes(q))m.push([u.icon,u.name,'واحد','#/w/'+u.id])});
+ RL.forEach(r=>{if(nz(r.name).includes(q))m.push(['🏷️',r.name,'نقش · '+U(r.unit).name,'#/r_/'+r.id])});
+ g.innerHTML=m.slice(0,10).map(x=>`<div onclick="pick('${x[3]}')">${x[0]} ${esc(x[1])}<small>${esc(x[2])}</small></div>`).join('')||'<div style="color:var(--mu)">موردی پیدا نشد</div>';g.style.display='block'}
+function pick(h){$('sg').style.display='none';$('q').value='';location.hash=h}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('sg').querySelector('div[onclick]');if(f)f.click()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.sw'))$('sg').style.display='none'});
+function go(h){location.hash=h}
+function route(){const h=location.hash.split('/');if(h[1]==='u')user(h[2]);else if(h[1]==='w')wunit(h[2]);else if(h[1]==='r'||h[1]==='r_')wrole(h[2]);else home();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);init();
+</script></body></html>
