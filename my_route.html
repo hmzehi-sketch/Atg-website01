@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATG | برنامه و مسیر امروز</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0d1117;--card:#161c26;--card2:#1c2433;--line:#2a3447;--gold:#d4a843;--text:#e8ecf2;--mut:#8b97ab;--ok:#3fb68b;--bad:#e5645a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:14px}
+header{padding:14px 16px;background:#0a0e14;border-bottom:1px solid var(--line)}header h1{margin:0;font-size:17px;color:var(--gold)}header small{color:var(--mut)}
+main{max-width:760px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 14px rgba(0,0,0,.3)}.card h3{margin:0 0 10px;font-size:14px;color:var(--gold)}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.k div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:22px;direction:ltr}.k small{color:var(--mut);font-size:11px}
+.pl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.pl div{display:flex;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+#map{height:300px;border-radius:12px;border:1px solid var(--line)}
+a.btn,button{display:inline-block;background:linear-gradient(#e2b955,#c39530);color:#1a1405;border:0;border-radius:12px;padding:9px 14px;font-weight:700;font-family:inherit;font-size:13px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #8a6a1c,0 6px 12px rgba(0,0,0,.35)}
+a.btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line);box-shadow:0 3px 0 #0006}a.btn.ok{background:linear-gradient(#2fbf6b,#1f8f4e);color:#fff;box-shadow:0 3px 0 #0f5a30}
+.stop{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.stop:first-of-type{border-top:0}
+.no{flex:0 0 32px;height:32px;border-radius:50%;background:var(--gold);color:#1a1405;display:flex;align-items:center;justify-content:center;font-weight:700}.no.s{background:var(--ok);color:#fff}
+.nm{flex:1;min-width:140px}.nm small{display:block;color:var(--mut);direction:ltr;text-align:right}
+.ac{display:flex;gap:6px;flex-wrap:wrap}.ac a.btn{padding:6px 10px;font-size:12px}
+.note{background:#2b2610;border:1px solid #5a4a14;border-radius:10px;padding:8px 10px;white-space:pre-line;margin-bottom:12px}
+.mk{background:#d4a843;color:#1a1405;border:2px solid #fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}.mk.o{background:#3fb68b;color:#fff}
+#msg{padding:30px;text-align:center;color:var(--mut)}
+</style></head><body>
+<header><h1>🗓️ برنامه و مسیر امروز</h1><small id="sub"></small></header>
+<main id="m"><div id="msg">در حال بارگذاری…</div></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(args||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||String(r.status));return j}
+const T=new URLSearchParams(location.search).get('t')||'';
+const P=[['nitel','نیتل'],['fluffy','Fluffy'],['coal','ذغال COCOZAR'],['detergent','شوینده پریمیوم']];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const faDay=d=>new Date(d+'T12:00:00').toLocaleDateString('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+let PLAN=null;
+async function init(){try{PLAN=await rpc('atg_plan_public',{p_share:T});if(!PLAN){document.getElementById('msg').textContent='این لینک معتبر نیست یا برنامه حذف شده است.';return}render()}catch(e){document.getElementById('msg').textContent='خطا در بارگذاری: '+e.message}}
+function gmDir(a,b){return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+b.lat+','+b.lng+(a?'&origin='+a.lat+','+a.lng:'')}
+function render(){const p=PLAN,R=p.route||[],cust=R.filter(x=>!x.s);document.getElementById('sub').textContent=(p.visitor_name||'')+' · '+faDay(p.day);
+ let n=0;const tp=p.t_prod||{};
+ // Google Maps multi-stop (max 9 waypoints per link) – chunked
+ const chunks=[];for(let i=0;i<R.length;i+=9)chunks.push(R.slice(Math.max(0,i-(i?1:0)),i+9));
+ const gm=chunks.map((c,i)=>{const o=c[0],d=c[c.length-1],w=c.slice(1,-1).map(x=>x.lat+','+x.lng).join('|');return `<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${o.lat},${o.lng}&destination=${d.lat},${d.lng}${w?'&waypoints='+encodeURIComponent(w):''}">🧭 مسیر${chunks.length>1?' بخش '+(i+1):' کامل'} در Google Maps</a>`}).join(' ');
+ document.getElementById('m').innerHTML=
+ `${p.note?`<div class="note">📝 ${esc(p.note)}</div>`:''}
+ <div class="card"><h3>🎯 اهداف امروز</h3><div class="k"><div><small>تعداد ویزیت</small><b>${p.t_visits==null?'—':p.t_visits}</b></div><div><small>ویزیت مثبت</small><b>${p.t_success==null?'—':p.t_success}</b></div><div><small>هدف فروش (ر.ع)</small><b>${p.t_sales==null?'—':p.t_sales}</b></div></div>
+ <div class="pl">${P.map(a=>`<div><span>${a[1]}</span><b>${tp[a[0]]==null?'—':tp[a[0]]}</b></div>`).join('')}</div></div>
+ <div class="card"><h3>🗺️ مسیر امروز (${cust.length} توقف)</h3><div id="map"></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${gm}${p.has_pdf?'<button onclick="dl()">📄 دانلود PDF برنامه</button>':''}</div></div>
+ <div class="card"><h3>📍 توقف‌ها به ترتیب</h3>${R.map(s=>{const i=R.indexOf(s);const prev=i>0?R[i-1]:null;
+  return `<div class="stop"><div class="no${s.s?' s':''}">${s.s?'S':++n}</div><div class="nm">${esc(s.n)}${s.addr?`<small style="direction:rtl">${esc(s.addr)}</small>`:''}<small>${s.lat}, ${s.lng}</small></div>
+  <div class="ac"><a class="btn sec" target="_blank" rel="noopener" href="${gmDir(null,s)}">🧭 مسیریابی</a>${s.phone?`<a class="btn sec" href="tel:${esc(s.phone)}">📞</a>`:''}${s.s?'':`<a class="btn ok" href="Point_of_sale.html?plan=${encodeURIComponent(T)}&stop=${i}&name=${encodeURIComponent(s.n)}&lat=${s.lat}&lng=${s.lng}">📝 ثبت ویزیت</a>`}</div></div>`}).join('')}</div>`;
+ if(typeof L!=='undefined'&&R.length){const m=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);let k=0;const b=[];
+  R.forEach(s=>{const ic=L.divIcon({className:'',html:`<div class="mk${s.s?' o':''}">${s.s?'S':++k}</div>`,iconSize:[24,24],iconAnchor:[12,12]});L.marker([s.lat,s.lng],{icon:ic}).bindTooltip(esc(s.n)).addTo(m);b.push([s.lat,s.lng])});
+  L.polyline(b,{color:'#d4a843',weight:3,dashArray:'6 6'}).addTo(m);m.fitBounds(b,{padding:[25,25],maxZoom:15});
+  if(b.length>1&&b.length<=100){fetch('https://router.project-osrm.org/route/v1/driving/'+R.map(s=>s.lng+','+s.lat).join(';')+'?overview=full&geometries=geojson').then(r=>r.json()).then(j=>{if(j.code==='Ok'){L.polyline(j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#d4a843',weight:4}).addTo(m)}}).catch(()=>{})}}}
+async function dl(){try{const b64=await rpc('atg_plan_pdf',{p_share:T});if(!b64){alert('PDF موجود نیست');return}const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download='ATG_Plan_'+PLAN.day+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},2000)}catch(e){alert('دانلود نشد: '+e.message)}}
+init();
+</script></body></html>
