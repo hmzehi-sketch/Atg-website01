@@ -1603,9 +1603,11 @@ window.getLocation=function(){const btn=$('loc-btn'),st=$('loc-status'),m=ms();s
  const ok=pos=>{try{const lat=pos.coords.latitude,lng=pos.coords.longitude,acc=Math.round(pos.coords.accuracy||0);setP(lat,lng);if(gpsData)gpsData.acc=String(acc);initMap();pin(lat,lng,true);
   $('loc-coords').textContent=lat.toFixed(6)+', '+lng.toFixed(6)+'  (±'+acc+'m)';st.style.color=acc>100?'#92590a':'#0d6e4a';st.textContent=(acc>100?m.weak:m.ok).replace('{m}',acc)}catch(x){st.style.color='#b91c1c';st.textContent=m.err+': '+x.message}btn.disabled=false};
  if(!navigator.geolocation){fail(m.unavail);return}
- const go=hi=>navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)fail(m.denied);else if(hi)go(false);else fail(m.unavail+' ('+e.code+(e.message?': '+e.message:'')+')')},{enableHighAccuracy:hi,timeout:hi?12000:15000,maximumAge:hi?0:60000});
+ const go=hi=>navigator.geolocation.getCurrentPosition(ok,e=>{if(e.code===1)fail(m.denied+' (1)');else if(hi)go(false);else fail(m.unavail+' ('+e.code+(e.message?': '+e.message:'')+')')},{enableHighAccuracy:hi,timeout:hi?12000:15000,maximumAge:hi?0:60000});
  try{go(true)}catch(x){fail(m.unavail+' ('+x.message+')')}};
-const _sn=window.startNew;window.startNew=function(){_sn();const el=$('s1-map');if(el)el.style.display='block';const h=$('t-or-manual');setTimeout(()=>{initMap();if(M){M.invalidateSize();M.setView([23.588,58.383],11);if(K){M.removeLayer(K);K=null}}},80)};
+const showHint=()=>{const st=$('loc-status');if(st&&!gpsData){st.style.color='';st.textContent=ms().hint}};
+setTimeout(showHint,300);
+const _sn=window.startNew;window.startNew=function(){_sn();showHint();const el=$('s1-map');if(el)el.style.display='block';const h=$('t-or-manual');setTimeout(()=>{initMap();if(M){M.invalidateSize();M.setView([23.588,58.383],11);if(K){M.removeLayer(K);K=null}}},80)};
 })();
 </script>
 </body>
