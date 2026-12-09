@@ -1132,7 +1132,8 @@ function saveRecord() {
   }
   const dateVal = _currentDate || new Date().toLocaleDateString("en-CA");
   const timeVal = _currentTime || new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
-  const gmapLink = gpsData ? "https://www.google.com/maps?q=" + gpsData.lat + "," + gpsData.lng : "";
+  const _go = window.__gmOrig;
+  const gmapLink = gpsData ? ((_go && Math.abs(+gpsData.lat - _go.lat) < 1e-4 && Math.abs(+gpsData.lng - _go.lng) < 1e-4) ? _go.link : "https://www.google.com/maps?q=" + gpsData.lat + "," + gpsData.lng) : "";
   const sess = (() => { try { const a = JSON.parse(sessionStorage.getItem("atg_session") || "null"); if (a) return a; const x = JSON.parse(localStorage.getItem("atg_session_x") || "null"); return x && x.exp > Date.now() ? x : null; } catch(e) { return null; } })();
 
   const rec = {
@@ -1447,7 +1448,7 @@ async function resolveLink(u){let p=parseLL(u);if(p)return p;if(!isMaps(u))retur
 /* S1 (visit form) link box */
 window.applyMapsLinkS1=async function(){const t=sh(),u=$('gm-link').value.trim(),s=$('gm-status');if(!u)return;s.style.color='';s.textContent='…';const p=await resolveLink(u);
  if(!p){s.style.color='#b91c1c';s.textContent=t.glBad;return}
- $('manual-lat').value=p.lat;$('manual-lng').value=p.lng;applyManualGPS();s.style.color='#0d6e4a';s.textContent=t.glOk};
+ $('manual-lat').value=p.lat;$('manual-lng').value=p.lng;applyManualGPS();window.__gmOrig=isMaps(u)?{link:u,lat:+p.lat,lng:+p.lng}:null;s.style.color='#0d6e4a';s.textContent=t.glOk};
 
 /* ---- 4) shops list (managers) ---- */
 let SHOPS=[],FIL='all',Q='';
