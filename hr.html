@@ -61,7 +61,7 @@ td.ra{white-space:nowrap;width:1%}
 .sw{position:relative;flex:1;min-width:200px;max-width:420px}
 #sg{position:absolute;top:100%;right:0;left:0;background:var(--b2);border:1px solid var(--gold-d);border-radius:8px;margin-top:4px;max-height:320px;overflow:auto;display:none;z-index:20}
 #sg div{padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--b4)}#sg div:hover{background:var(--b4)}#sg small{color:var(--mu);margin-inline-start:6px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips.cl{overflow:hidden}
 .chip{font-size:11.5px;background:rgba(201,168,76,.12);border:1px solid var(--gold-d);color:var(--gold-l);border-radius:20px;padding:1px 10px;cursor:pointer}.chip:hover{background:var(--gold);color:var(--b1)}
 .th{height:10px;border-radius:6px;background:linear-gradient(90deg,hsla(210,85%,55%,.22),hsla(28,92%,54%,.22) 55%,hsla(0,82%,52%,.25));border:1px solid var(--gold-d);margin-top:10px;overflow:hidden}.th i{display:block;height:100%;border-radius:5px}
 .thl{font-size:11px;color:var(--mu);margin-top:3px}
@@ -74,7 +74,7 @@ td.ra{white-space:nowrap;width:1%}
 </head>
 <body>
 <header><h1>👥 منابع انسانی — ATG</h1><div class="sw"><input id="q" type="search" autocomplete="off" placeholder="جست‌وجوی کاربر، واحد یا نقش…" oninput="sugg(this.value)"><div id="sg"></div></div><a href="#/list">📋 لیست و خروجی</a><a href="roles.html">🏢 واحدها و نقش‌ها</a><a href="index.html">← پورتال</a></header>
-<details id="rem" style="display:none"></details>
+<details id="rem"><summary>🔔 یادآوری تولد و سالگرد ازدواج — در حال بارگذاری…</summary></details>
 <main id="app"><div class="empty">در حال بارگذاری…</div></main>
 <div id="ov"><div id="bx"></div></div><div id="ov2"><div id="bx2"></div></div><div id="ts"></div>
 <script>
@@ -101,12 +101,15 @@ async function init(){
   (rows||[]).forEach(x=>{const d=x.data||{};if(x.archived_at)return;if(x.kind==='unit')UN.push({id:x.id,icon:d.icon||'📁',name:d.name,sort:x.sort});else RL.push({id:x.id,unit:d.unit,name:d.name,sort:x.sort})});
   RL=RL.filter(r=>U(r.unit));
   if(!RL.length){$('app').innerHTML='<div class="ro">فهرست نقش‌ها هنوز ساخته نشده است. یک‌بار صفحه‌ی «Units &amp; Roles» را با حساب ادمین باز کنید و دوباره به اینجا بیایید.</div>';return}
-  route()}catch(e){$('app').innerHTML='<div class="ro">خطا در بارگذاری: '+esc(e.message)+'</div>'}}
+  route()}catch(e){$('app').innerHTML='<div class="ro">خطا در بارگذاری: '+esc(e.message)+'</div>';remRender()}}
 /* thermometer: 1 role blue, 2-3 orange, 4+ red */
 function thermo(n){if(!n)return `<div class="th"></div><div class="thl">بدون نقش</div>`;const k=Math.min(n,4),w=k*25,c=n>=4?'hsl(0,82%,52%)':n>=2?'hsl(28,92%,54%)':'hsl(210,85%,55%)';
  return `<div class="th"><i style="width:${w}%;background:linear-gradient(90deg,hsl(210,85%,55%),${c})"></i></div><div class="thl">${n} نقش${n>=4?' (زیاد)':''}</div>`}
-const chips=(l)=>l.length?`<div class="chips">${l.map(r=>`<span class="chip" onclick="event.stopPropagation();go('#/r/${r.id}')">${esc(r.name)}</span>`).join('')}</div>`:'';
-function home(){const ul=TAB==='u';
+const chips=(l)=>l.length?`<div class="chips cl">${l.map(r=>`<span class="chip" onclick="event.stopPropagation();go('#/r/${r.id}')">${esc(r.name)}</span>`).join('')}</div><button class="btn mb" style="display:none;margin-top:6px;padding:1px 10px;font-size:11.5px" onclick="event.stopPropagation();moreTog(this)">بیشتر ▾</button>`:'';
+function chipFit(){document.querySelectorAll('.chips.cl').forEach(c=>{const f=c.firstElementChild,b=c.nextElementSibling;if(!f||!b||!b.classList.contains('mb'))return;const h=f.offsetHeight;if(!h)return;c.style.maxHeight=(h*3+12)+'px';const over=c.scrollHeight>c.clientHeight+1||c.classList.contains('open');b.style.display=over?'':'none'})}
+function moreTog(b){const c=b.previousElementSibling;const o=c.classList.toggle('open');c.style.maxHeight=o?'none':'';b.textContent=o?'کمتر ▴':'بیشتر ▾';if(!o)chipFit()}
+window.addEventListener('resize',chipFit);
+function home(){setTimeout(chipFit,30);const ul=TAB==='u';
  $('app').innerHTML=`<h2 class="pt">منابع انسانی</h2><p class="sub">${USERS.length} کاربر · ${UN.length} واحد · ${RL.length} نقش — برای جست‌وجو از کادر بالا استفاده کنید.</p>
  <div class="tabs"><button class="btn ${ul?'on':''}" onclick="TAB='u';home()">👤 کاربران</button><button class="btn ${ul?'':'on'}" onclick="TAB='w';home()">🏢 واحدها</button></div>
  ${ul?`<div class="grid">${USERS.map(u=>{const l=rolesOf(u.id);return `<div class="card" onclick="go('#/u/${u.id}')">${ADM?`<span class="ac">${u.role!=='admin'?`<button onclick="event.stopPropagation();uDel('${u.id}')" title="آرشیو">🗑</button>`:''}</span>`:''}<h3>👤 ${esc(u.name)}</h3><div class="ds" style="min-height:0">@${esc(u.username)}</div>${chips(l)}${thermo(l.length)}</div>`}).join('')}${ADM?'<div class="card add" onclick="uAdd()">＋ افزودن کاربر</div>':''}</div>${ADM&&ARCH.length?`<div class="arch"><h4>📦 کاربران آرشیو‌شده</h4>${ARCH.map(u=>`<div class="ai"><span>👤 ${esc(u.name)} (@${esc(u.username)})</span><button class="btn" onclick="uRes('${u.id}')">↩ بازگردانی</button></div>`).join('')}</div>`:''}`
@@ -256,10 +259,11 @@ function remItems(){const out=[],t0=new Date();t0.setHours(0,0,0,0);
   const b=nxt(p.birth_date);if(b&&b.days<=7)out.push({u,k:'b',days:b.days,n:b.n,date:b.date});
   if(p.marital==='married'){const m=nxt(p.marriage_date);if(m&&m.days<=7)out.push({u,k:'m',days:m.days,n:m.n,date:m.date})}});
  return out.sort((a,b)=>a.days-b.days)}
-function remRender(){const el=$('rem');if(!el)return;const it=remItems();const was=el.open;
- el.style.display='';el.className=it.some(x=>x.days===0)?'hot':'';
- el.innerHTML=`<summary>🔔 یادآوری تولد و سالگرد ازدواج — ${it.length?it.length+' مورد در ۷ روز آینده':'موردی در ۷ روز آینده نیست'}</summary>`+it.map(x=>`<div class="ri ${x.days===0?'td':''}" onclick="go('#/u/${x.u.id}')"><span>${x.k==='b'?'🎂':'💍'}</span><span><b>${esc(x.u.name)}</b> — ${x.k==='b'?'تولد'+(x.n>0&&x.n<100?' '+x.n+' سالگی':''):'سالگرد ازدواج'+(x.n>0&&x.n<80?' ('+x.n+' سال)':'')}</span><small>${x.days===0?'امروز':x.days===1?'فردا':x.days+' روز دیگر'} · ${x.date.toLocaleDateString('fa-IR-u-ca-gregory',{month:'long',day:'numeric'})}</small></div>`).join('');
- if(it.length&&!remRender.done){el.open=true;remRender.done=1}else el.open=was}
+function remRender(){try{const el=$('rem');if(!el)return;const it=remItems(),was=el.open;
+ el.className=it.some(x=>x.days===0)?'hot':'';
+ const fd=d=>(d.getMonth()+1)+'/'+d.getDate();
+ el.innerHTML=`<summary>🔔 یادآوری تولد و سالگرد ازدواج — ${it.length?it.length+' مورد در ۷ روز آینده':'موردی در ۷ روز آینده نیست'}</summary>`+(it.length?it.map(x=>`<div class="ri ${x.days===0?'td':''}" onclick="go('#/u/${x.u.id}')"><span>${x.k==='b'?'🎂':'💍'}</span><span><b>${esc(x.u.name)}</b> — ${x.k==='b'?'تولد'+(x.n>0&&x.n<100?' '+x.n+' سالگی':''):'سالگرد ازدواج'+(x.n>0&&x.n<80?' ('+x.n+' سال)':'')}</span><small>${x.days===0?'امروز':x.days===1?'فردا':x.days+' روز دیگر'} · ${fd(x.date)}</small></div>`).join(''):'');
+ if(it.length&&!remRender.done){el.open=true;remRender.done=1}else el.open=was}catch(e){console.error(e)}}
 /* list & export */
 const LC=[['name','نام',1,u=>u.name],['un','نام کاربری',0,u=>u.username],['sys','نقش سیستمی',0,u=>(SYS[u.role]||[u.role])[0]],['org','نقش‌های سازمانی',1,u=>rolesOf(u.id).map(r=>r.name).join('، ')],['unit','واحد',1,u=>[...new Set(rolesOf(u.id).map(r=>U(r.unit).name))].join('، ')],['country','کشور',1,(u,p)=>p.country],['city','شهر',1,(u,p)=>p.city],['phone','موبایل',1,(u,p)=>p.phone],['phone2','تلفن دوم',0,(u,p)=>p.phone2],['email','ایمیل',0,(u,p)=>p.email],['em','تماس اضطراری',0,(u,p)=>[p.emergency_name,p.emergency_phone].filter(Boolean).join(' ')],['bd','تاریخ تولد',0,(u,p)=>p.birth_date],['age','سن',0,(u,p)=>p.birth_date&&age(p.birth_date)!=null?age(p.birth_date):''],['gender','جنسیت',0,(u,p)=>DL[p.gender]],['marital','تأهل',0,(u,p)=>DL[p.marital]],['md','تاریخ ازدواج',0,(u,p)=>p.marriage_date],['ch','فرزندان',0,(u,p)=>p.children],['ref','معرف',0,(u,p)=>p.referrer],['edu','تحصیلات',0,(u,p)=>p.education],['start','شروع کار',0,(u,p)=>p.start_date],['con','قرارداد',0,(u,p)=>DL[p.contract]],['st','وضعیت اشتغال',1,(u,p)=>DL[p.emp_status]],['idn','شماره کارت شناسایی',0,(u,p)=>p.id_number,1],['ide','انقضای کارت شناسایی',0,(u,p)=>p.id_expiry],['lic','شماره گواهینامه',0,(u,p)=>p.license_no],['lice','انقضای گواهینامه',0,(u,p)=>p.license_expiry],['addr','آدرس',0,(u,p)=>p.address],['map','لینک نقشه',0,(u,p)=>p.lat!=null?gmap(p):'']].filter(c=>!c[4]||ADM);
 let LCOLS=null,LF={};
