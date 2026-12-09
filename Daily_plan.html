@@ -237,7 +237,10 @@ async function buildPdf(d,L,tok){if(typeof html2canvas==='undefined'||!(window.j
  const k=pw/rr.width,pagePx=ph/k;
  links.forEach(l=>{const pg=Math.floor(l.y/pagePx),yy=(l.y-pg*pagePx)*k,hh=l.h*k;if(yy+hh>ph+.5||pg>=doc.getNumberOfPages())return;doc.setPage(pg+1);doc.link(l.x*k,yy,l.w*k,hh,{url:l.u})});
  root.innerHTML='';return doc}
-async function localPdf(){try{const d=planData();if(!d.visitor)return;st('در حال ساخت PDF…');if(!ROUTE_INFO&&STOPS.length)await routeInfo();const L=curLang(),doc=await buildPdf(d,L,TOKEN);doc.save('ATG_Plan_'+d.day+'_'+d.visitor+'_'+L+'.pdf');st(TOKEN?'✓ PDF ساخته شد':'✓ PDF ساخته شد — لینک‌های ویزیت فقط بعد از «ذخیره برنامه» داخل PDF فعال می‌شوند','var(--ok)')}catch(e){st(e.message,'var(--bad)')}}
+async function localPdf(){$('err').textContent='';try{const d=planData();const e=validate(d);if(e.length){$('err').textContent=e.join('\n');return}
+ st('در حال ساخت PDF…');if(!ROUTE_INFO&&STOPS.length)await routeInfo();
+ if(!TOKEN){st('در حال ذخیره‌ی برنامه برای ساخت لینک…');const r0=await rpc('atg_plan_save',{p_token:TK,p:{...d,pdf:null}});TOKEN=r0.share_token;showLink()}
+ const L=curLang(),doc=await buildPdf(d,L,TOKEN);doc.save('ATG_Plan_'+d.day+'_'+d.visitor+'_'+L+'.pdf');st('✓ PDF با لینک ساخته شد (برنامه هم ذخیره شد؛ برای ذخیره‌ی PDF روی سرور و ارسال، «ذخیره» یا «ارسال در واتساپ» را بزنید)','var(--ok)')}catch(e){st(e.message,'var(--bad)')}}
 // ---------- save / send
 function validate(d){const e=[];if(!d.visitor)e.push('ویزیتور را انتخاب کنید');if(!d.day)e.push('تاریخ را انتخاب کنید');
  if(d.t_visits==null||d.t_success==null||d.t_sales==null)e.push('هدف ویزیت، ویزیت مثبت و هدف فروش کل را وارد کنید');
