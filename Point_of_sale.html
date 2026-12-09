@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
 <title>ATG Field Research</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{
 --atg-dark:#0a1628;--atg-navy:#0f2044;--atg-blue:#1a3a6e;
@@ -197,6 +199,14 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
 .slbl{display:none;}
 .ph-btns{grid-template-columns:1fr 1fr;}
 }
+.mgr-only{display:none}body.is-mgr .mgr-only{display:inline-block}
+.shbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.shbar input{flex:1;min-width:140px;padding:8px 10px;border:1.5px solid var(--atg-border);border-radius:8px;font-family:inherit;font-size:13px}
+.shchip{padding:6px 12px;border-radius:20px;border:1px solid var(--atg-border);background:#fff;font-family:inherit;font-size:12px;cursor:pointer}.shchip.on{background:var(--atg-navy);color:#fff;border-color:var(--atg-navy)}
+.shpill{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;flex-shrink:0}.shpill.ok{background:var(--atg-ok-bg);color:var(--atg-ok)}.shpill.pen{background:#fffbeb;color:#92590a}
+.shact{display:flex;gap:4px;flex-shrink:0}.shb{width:28px;height:28px;border-radius:6px;border:1px solid var(--atg-border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;color:var(--atg-text);font-family:inherit}.shb.d{background:var(--atg-err-bg);color:var(--atg-err);border-color:transparent}
+#shm{display:none;position:fixed;inset:0;background:rgba(10,22,40,.6);z-index:300;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.shm-box{background:#fff;border-radius:12px;max-width:560px;width:100%;margin:auto}.shm-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--atg-border)}
+#shm-map{height:240px;border-radius:10px;border:1px solid var(--atg-border)}
 </style>
 </head>
 <body>
@@ -227,6 +237,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
     <div style="display:flex;gap:7px;flex-wrap:wrap;">
       <button class="btn" style="background:#1a3a6e;color:#fff;font-weight:600" onclick="syncFromServer()" id="t-btn-sync">🔄 همگام‌سازی</button>
       <button class="btn bk" onclick="exportExcel()" id="t-btn-excel">📊 اکسل</button>
+      <button class="btn mgr-only" style="background:#0f2044;color:#fff;font-weight:600" onclick="openShops()" id="t-btn-shops">🏪 مشتریان</button>
       <button class="btn bn" onclick="startNew()" id="t-btn-new">+ بازدید</button>
     </div>
   </div>
@@ -261,9 +272,9 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
           </select>
           <label id="t-city-label" style="display:block;font-size:11px;font-weight:600;color:var(--atg-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px">شهر <span class="req">*</span></label>
           <select id="city-select" onchange="selCityDrop(this.value)" style="width:100%;padding:9px 11px;border:1.5px solid var(--atg-border);border-radius:8px;font-size:13px;color:var(--atg-text);background:#fff;font-family:inherit;outline:none;cursor:pointer">
-            <option value="muscat">مسقط — Muscat</option>
+            <option value="muscat" selected>مسقط — Muscat</option>
             <option value="seeb">سیب — Seeb</option>
-            <option value="nizwa" selected>نزوی — Nizwa</option>
+            <option value="nizwa">نزوی — Nizwa</option>
             <option value="sohar">صحار — Sohar</option>
             <option value="salalah">صلاله — Salalah</option>
             <option value="sur">صور — Sur</option>
@@ -338,6 +349,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
                   oninput="applyManualGPS()" />
               </div>
             </div>
+            <div class="f" style="margin:0 0 8px"><label id="gm-l">لینک گوگل مپ</label><div style="display:flex;gap:6px"><input type="text" id="gm-link" dir="ltr" placeholder="https://maps.app.goo.gl/..."/><button class="btn bn" type="button" onclick="applyMapsLinkS1()" id="gm-b" style="white-space:nowrap">دریافت موقعیت</button></div><div class="th" id="gm-status"></div></div>
             <div class="loc-result" id="loc-result">
               <div class="loc-coords" id="loc-coords"></div>
               <a class="loc-link" id="loc-gmap-link" href="#" target="_blank">🗺️ <span id="t-open-map">باز کردن در گوگل مپ</span></a>
@@ -582,6 +594,9 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
   </div>
 </div>
 
+<!-- VIEW: SHOPS (admin / sales manager) -->
+<div class="vw" id="view-shops"><div id="shops-head"></div><div id="shops-list"></div></div>
+
 <!-- VIEW: SUCCESS -->
 <div class="vw" id="view-success">
   <div class="card"><div class="cb">
@@ -600,6 +615,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--atg-off);co
 
 </main>
 
+<div id="shm"></div>
 <div class="foot">Advanced Trading Gateways · <a href="https://atgco.om" target="_blank" style="color:var(--atg-muted)">atgco.om</a> · Unit 304, Julai Building, Seeb, Muscat · +968 9134 0224</div>
 
 <script>
@@ -870,7 +886,7 @@ const DISTRICTS = {
 // ── STATE ──
 let records = [];
 try { records = JSON.parse(localStorage.getItem("atg_rec2") || "[]"); } catch(e) { records = []; }
-let cur = 1, city = "nizwa", ratings = {}, photos = [];
+let cur = 1, city = "muscat", ratings = {}, photos = [];
 let gpsData = null;
 let lang = "fa";
 
@@ -1198,7 +1214,7 @@ function goHome() { showView("home"); renderList(); }
 
 // ── START NEW ──
 function startNew() {
-  cur = 1; city = "nizwa"; ratings = {}; photos = []; gpsData = null;
+  cur = 1; city = "muscat"; ratings = {}; photos = []; gpsData = null;
   document.querySelectorAll("#view-form input:not([type=checkbox]):not([type=file]), #view-form select, #view-form textarea").forEach(el => el.value = "");
   document.querySelectorAll("#view-form input[type=checkbox]").forEach(cb => { cb.checked = false; cb.closest(".ci2")?.classList.remove("chk"); });
   ["tw-prods","tw-brands","tw-rivals","tw-todos"].forEach(id => document.querySelectorAll("#" + id + " .tg").forEach(t => t.remove()));
@@ -1206,11 +1222,11 @@ function startNew() {
   document.querySelectorAll(".rb").forEach(b => b.className = "rb");
   document.querySelectorAll(".cbtn").forEach(b => b.classList.remove("sel"));
   const cs = document.getElementById("city-select");
-  if(cs) cs.value = "nizwa";
+  if(cs) cs.value = "muscat";
   const co = document.getElementById("country-select");
   if(co) co.value = "oman";
   const ds = document.getElementById("district-select");
-  if(ds) { ds.innerHTML = '<option value="">— انتخاب محله —</option>'; selCityDrop("nizwa"); }
+  if(ds) { ds.innerHTML = '<option value="">— انتخاب محله —</option>'; selCityDrop("muscat"); }
   document.getElementById("loc-result").classList.remove("show");
   const mLat = document.getElementById("manual-lat"); if(mLat) mLat.value = "";
   const mLng = document.getElementById("manual-lng"); if(mLng) mLng.value = "";
@@ -1374,6 +1390,133 @@ renderList();
  if(window.ATG_IS_ADMIN)return;
  var st=document.createElement('style');st.textContent='[onclick*="exportExcel"],[onclick*="exportGeoJSON"],[onclick*="exportReport"]{display:none!important}';document.head.appendChild(st);
  ['exportExcel','exportGeoJSON','exportReport'].forEach(function(n){window[n]=function(){alert('Export is available to administrators only.\nالتصدير متاح للمسؤول فقط.\nخروجی فقط برای ادمین باز است.')}});
+})();
+</script>
+<script>
+/* ===== ATG: roles + customer (shops) master ===== */
+(function(){
+const SBU='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+const HD={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function rpc(fn,a){const r=await fetch(SBU+'/rest/v1/rpc/'+fn,{method:'POST',headers:HD,body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||String(r.status));return j}
+function sess(){try{var s=JSON.parse(sessionStorage.getItem('atg_session')||'null');if(s)return s;var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.exp>Date.now())return x}catch(e){}return null}
+const S=sess(),ROLE=(S&&S.role)||'',TK=(S&&S.token)||'',IS_MGR=ROLE==='admin'||ROLE==='sales_manager';
+document.body.classList.toggle('is-mgr',IS_MGR);
+
+/* ---- 1) visitor sees only: location, contact, opportunity, result ---- */
+const STEPS=IS_MGR?[1,2,3,4,5,6]:[1,2,5,6];
+if(!IS_MGR){
+ document.querySelectorAll('.si').forEach(el=>{if(!STEPS.includes(+el.dataset.s))el.style.display='none'});
+ STEPS.forEach((n,i)=>{const e=document.querySelector('.si[data-s="'+n+'"] .snum');if(e)e.textContent=i+1});
+ document.querySelectorAll('.fnav .ni').forEach(e=>e.style.display='none');
+}
+window.nextStep=function(){const i=STEPS.indexOf(cur);if(i>=0&&i<STEPS.length-1)goStep(STEPS[i+1])};
+window.prevStep=function(){const i=STEPS.indexOf(cur);if(i>0)goStep(STEPS[i-1])};
+
+/* ---- 2) texts ---- */
+const SH={
+fa:{btn:'🏪 مشتریان',title:'مشتریان (فروشگاه‌ها)',back:'🏠 بازگشت',add:'+ مشتری جدید',search:'جستجوی نام / شهر / تلفن…',all:'همه',ok:'تأییدشده',pen:'در انتظار تأیید',exp:'📊 خروجی مشتریان تأییدشده',n:'مشتری',name:'نام فروشگاه',country:'کشور',city:'شهر',type:'نوع',phone:'تلفن / واتساپ',contact:'نام فرد مقابل',addr:'آدرس (اختیاری)',loc:'موقعیت',locHint:'روی نقشه کلیک کنید تا نقطه ثبت شود، یا لینک گوگل مپ را وارد کنید.',me:'📡 موقعیت فعلی من',gl:'لینک گوگل مپ',glBtn:'دریافت موقعیت از لینک',glBad:'موقعیت از این لینک خوانده نشد؛ لینک کامل را وارد کنید یا روی نقشه کلیک کنید.',glOk:'✓ موقعیت از لینک خوانده شد',save:'ذخیره',cancel:'انصراف',edit:'ویرایش',approve:'تأیید',unapprove:'برگشت به انتظار',del:'حذف',confirmDel:'این مشتری حذف شود؟',saved:'✓ ذخیره شد',errName:'نام فروشگاه الزامی است',none:'مشتری‌ای ثبت نشده است.',noExp:'مشتری تأییدشده‌ای برای خروجی نیست.',mgrNote:'مشتری‌ای که شما ثبت یا تأیید می‌کنید «تأییدشده» می‌شود و ویزیتورها آن را در کاتالوگ می‌بینند.',by:'ثبت‌کننده',noLoc:'بدون موقعیت',
+ gmS1:'لینک گوگل مپ',gmS1b:'دریافت موقعیت',types:['عمده‌فروش FMCG','هایپرمارکت','سوپرمارکت محلی','بازار مرکزی / سوق','توزیع‌کننده منطقه‌ای','تأمین‌کننده / تولیدکننده','کولد استور','خرده‌فروش','سایر'],pick:'— انتخاب —',err:'خطا: '},
+en:{btn:'🏪 Customers',title:'Customers (shops)',back:'🏠 Back',add:'+ New customer',search:'Search name / city / phone…',all:'All',ok:'Approved',pen:'Pending approval',exp:'📊 Export approved customers',n:'customers',name:'Shop name',country:'Country',city:'City',type:'Type',phone:'Phone / WhatsApp',contact:'Contact person',addr:'Address (optional)',loc:'Location',locHint:'Click the map to drop a pin, or paste a Google Maps link.',me:'📡 My current location',gl:'Google Maps link',glBtn:'Get location from link',glBad:'Could not read a location from this link; paste the full link or click the map.',glOk:'✓ Location read from link',save:'Save',cancel:'Cancel',edit:'Edit',approve:'Approve',unapprove:'Back to pending',del:'Delete',confirmDel:'Delete this customer?',saved:'✓ Saved',errName:'Shop name is required',none:'No customers yet.',noExp:'No approved customers to export.',mgrNote:'A customer you add or approve becomes “Approved” and visitors can pick it in the catalog.',by:'Added by',noLoc:'No location',
+ gmS1:'Google Maps link',gmS1b:'Get location',types:['FMCG wholesaler','Hypermarket','Local supermarket','Central market / Souq','Regional distributor','Supplier / Manufacturer','Cold store','Retailer','Other'],pick:'— Select —',err:'Error: '},
+ar:{btn:'🏪 العملاء',title:'العملاء (المتاجر)',back:'🏠 رجوع',add:'+ عميل جديد',search:'بحث بالاسم / المدينة / الهاتف…',all:'الكل',ok:'معتمد',pen:'بانتظار الاعتماد',exp:'📊 تصدير العملاء المعتمدين',n:'عميل',name:'اسم المتجر',country:'الدولة',city:'المدينة',type:'النوع',phone:'الهاتف / واتساب',contact:'اسم الشخص المسؤول',addr:'العنوان (اختياري)',loc:'الموقع',locHint:'انقر على الخريطة لتحديد الموقع، أو الصق رابط خرائط جوجل.',me:'📡 موقعي الحالي',gl:'رابط خرائط جوجل',glBtn:'جلب الموقع من الرابط',glBad:'تعذّر قراءة الموقع من الرابط؛ الصق الرابط الكامل أو انقر على الخريطة.',glOk:'✓ تمت قراءة الموقع من الرابط',save:'حفظ',cancel:'إلغاء',edit:'تعديل',approve:'اعتماد',unapprove:'إرجاع للانتظار',del:'حذف',confirmDel:'حذف هذا العميل؟',saved:'✓ تم الحفظ',errName:'اسم المتجر مطلوب',none:'لا يوجد عملاء.',noExp:'لا يوجد عملاء معتمدون للتصدير.',mgrNote:'العميل الذي تضيفه أو تعتمده يصبح «معتمداً» ويستطيع المندوبون اختياره في الكتالوج.',by:'أضيف بواسطة',noLoc:'بدون موقع',
+ gmS1:'رابط خرائط جوجل',gmS1b:'جلب الموقع',types:['تاجر جملة FMCG','هايبرماركت','سوبرماركت محلي','السوق المركزي','موزع إقليمي','مورد / مصنّع','مخزن مبرد','تجزئة','أخرى'],pick:'— اختر —',err:'خطأ: '}};
+const TY_EN=SH.en.types;
+const sh=()=>SH[(typeof lang!=='undefined'&&SH[lang])?lang:'fa'];
+function shApply(){const t=sh(),b=$('t-btn-shops');if(b)b.textContent=t.btn;const g=$('gm-l');if(g)g.textContent=t.gmS1;const gb=$('gm-b');if(gb)gb.textContent=t.gmS1b;if($('view-shops')&&$('view-shops').classList.contains('active'))renderShops()}
+const _sl=window.setLang;window.setLang=function(l){_sl(l);shApply()};
+
+/* ---- 3) Google Maps link helpers ---- */
+function parseLL(u){u=String(u||'').trim();let m=u.match(/^(-?\d{1,3}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)$/)||u.match(/!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/)||u.match(/@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/)||u.match(/[?&](?:q|ll|query|destination|center)=(?:loc:)?(-?\d{1,3}\.\d+)(?:,|%2C|%2c)\+?(-?\d{1,3}\.\d+)/)||u.match(/\/search\/(-?\d{1,3}\.\d+),\+?(-?\d{1,3}\.\d+)/);
+ if(!m)return null;const lat=+m[1],lng=+m[2];return Math.abs(lat)>90||Math.abs(lng)>180?null:{lat,lng}}
+const isMaps=v=>/^https?:\/\/\S*(google\.[a-z.]+\/maps|maps\.google|maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/)/i.test(String(v||'').trim());
+async function resolveLink(u){let p=parseLL(u);if(p)return p;if(!isMaps(u))return null;
+ try{const r=await fetch(SBU+'/functions/v1/resolve-maps',{method:'POST',headers:HD,body:JSON.stringify({url:u})});const j=await r.json().catch(()=>null);if(r.ok&&j&&j.lat!=null)return{lat:+j.lat,lng:+j.lng}}catch(e){}return null}
+/* S1 (visit form) link box */
+window.applyMapsLinkS1=async function(){const t=sh(),u=$('gm-link').value.trim(),s=$('gm-status');if(!u)return;s.style.color='';s.textContent='…';const p=await resolveLink(u);
+ if(!p){s.style.color='#b91c1c';s.textContent=t.glBad;return}
+ $('manual-lat').value=p.lat;$('manual-lng').value=p.lng;applyManualGPS();s.style.color='#0d6e4a';s.textContent=t.glOk};
+
+/* ---- 4) shops list (managers) ---- */
+let SHOPS=[],FIL='all',Q='';
+function countryOpts(sel){return [['oman','🇴🇲 عمان — Oman'],['uae','🇦🇪 امارات — UAE'],['canada','🇨🇦 کانادا — Canada']].map(a=>`<option value="${a[0]}"${a[0]===sel?' selected':''}>${a[1]}</option>`).join('')}
+function cityOpts(c,sel){return (CITIES_BY_COUNTRY[c]||[]).map(x=>`<option value="${x.v}"${x.v===sel?' selected':''}>${esc(x.l)}</option>`).join('')}
+function cityLabel(c,v){const x=(CITIES_BY_COUNTRY[c]||[]).find(z=>z.v===v);return x?x.l:(v||'')}
+function countryLabel(c){return({oman:'Oman',uae:'UAE',canada:'Canada'})[c]||c||''}
+async function loadShops(){try{SHOPS=await rpc('atg_shop_list',{p_token:TK})||[]}catch(e){SHOPS=[];const el=$('shops-err');if(el)el.textContent=sh().err+e.message}return SHOPS}
+window.openShops=async function(){if(!IS_MGR)return;showView('shops');shApply();$('shops-list').innerHTML='<div class="empty">…</div>';await loadShops();renderShops()};
+window.shFilter=function(f){FIL=f;renderShops()};
+window.shSearch=function(v){Q=String(v||'').toLowerCase();renderShops(true)};
+function renderShops(keepFocus){const t=sh(),el=$('view-shops');if(!el)return;
+ const cnt={all:SHOPS.length,approved:SHOPS.filter(s=>s.status==='approved').length,pending:SHOPS.filter(s=>s.status!=='approved').length};
+ let rows=SHOPS.filter(s=>FIL==='all'||(FIL==='approved'?s.status==='approved':s.status!=='approved')).filter(s=>!Q||[s.name,s.city,s.phone,s.contact_name,s.type].join(' ').toLowerCase().includes(Q));
+ const chip=(k,l)=>`<button class="shchip${FIL===k?' on':''}" onclick="shFilter('${k}')">${l} (${cnt[k]})</button>`;
+ $('shops-head').innerHTML=`<div class="rbar"><div class="rc"><strong>${cnt.all}</strong> ${t.n}</div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn bg" onclick="goHome()">${t.back}</button><button class="btn bk" onclick="exportShops()">${t.exp}</button><button class="btn bn" onclick="openShopModal()">${t.add}</button></div></div>
+ <div class="ib" style="margin-bottom:10px">${t.mgrNote}</div><div class="shbar">${chip('all',t.all)}${chip('approved',t.ok)}${chip('pending',t.pen)}<input id="shq" placeholder="${esc(t.search)}" oninput="shSearch(this.value)" value="${esc(Q)}"></div><div id="shops-err" style="color:#b91c1c;font-size:12px"></div>`;
+ $('shops-list').innerHTML=rows.length?rows.map(s=>{const ok=s.status==='approved',hasLoc=s.lat!=null&&s.lng!=null,link=s.gmap_link||(hasLoc?`https://www.google.com/maps?q=${s.lat},${s.lng}`:'');
+  return `<div class="ri" onclick="openShopModal('${s.id}')"><div class="rcb">${esc(countryLabel(s.country))}</div><div class="rinfo"><div class="rname">${esc(s.name)}</div><div class="rmeta">${esc(cityLabel(s.country,s.city))} · ${esc(s.type||'—')}${s.phone?' · '+esc(s.phone):''}</div><div class="rmeta">${hasLoc?'📍 '+s.lat.toFixed(5)+', '+s.lng.toFixed(5):t.noLoc}${s.created_by_name?' · '+t.by+': '+esc(s.created_by_name):''}</div></div>
+  <span class="shpill ${ok?'ok':'pen'}">${ok?t.ok:t.pen}</span>
+  <div class="shact" onclick="event.stopPropagation()">${link?`<a class="shb" href="${esc(link)}" target="_blank" rel="noopener" title="Google Maps">🗺️</a>`:''}<button class="shb" title="${t.edit}" onclick="openShopModal('${s.id}')">✎</button><button class="shb" title="${ok?t.unapprove:t.approve}" onclick="shStatus('${s.id}','${ok?'pending':'approved'}')">${ok?'↩':'✓'}</button><button class="shb d" title="${t.del}" onclick="shDel('${s.id}')">×</button></div></div>`}).join(''):`<div class="empty"><div class="ei">🏪</div>${t.none}</div>`;
+ if(keepFocus){const i=$('shq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
+window.shStatus=async function(id,st){try{await rpc('atg_shop_status',{p_token:TK,p_id:id,p_status:st});await loadShops();renderShops()}catch(e){alert(sh().err+e.message)}};
+window.shDel=async function(id){if(!confirm(sh().confirmDel))return;try{await rpc('atg_shop_delete',{p_token:TK,p_id:id});await loadShops();renderShops()}catch(e){alert(sh().err+e.message)}};
+
+/* ---- 5) export (approved customers) ---- */
+window.exportShops=function(){const t=sh();if(!IS_MGR)return;const rows=SHOPS.filter(s=>s.status==='approved');if(!rows.length){alert(t.noExp);return}
+ const H=['#','Shop name','Country','City','Type','Phone / WhatsApp','Contact person','Address','Latitude','Longitude','Google Maps link','Approved by','Approved at','Added by','Added at'];
+ const d=x=>x?String(x).slice(0,16).replace('T',' '):'';
+ const data=rows.map((s,i)=>[i+1,s.name,countryLabel(s.country),(cityLabel(s.country,s.city)||'').split('—').pop().trim(),s.type||'',s.phone||'',s.contact_name||'',s.address||'',s.lat==null?'':s.lat,s.lng==null?'':s.lng,s.gmap_link||(s.lat!=null?`https://www.google.com/maps?q=${s.lat},${s.lng}`:''),s.approved_by||'',d(s.approved_at),s.created_by_name||s.created_by||'',d(s.created_at)]);
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([H,...data]);ws['!cols']=[5,30,10,16,22,16,20,28,11,11,44,14,17,16,17].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'Customers');
+ XLSX.writeFile(wb,'ATG_Customers_'+new Date().toISOString().slice(0,10)+'.xlsx')};
+
+/* ---- 6) add / edit modal ---- */
+let SM=null,SMK=null,SLL=null,EDIT=null;
+function setLL(lat,lng,still){SLL={lat:+(+lat).toFixed(6),lng:+(+lng).toFixed(6)};if(SM){if(SMK)SMK.setLatLng([SLL.lat,SLL.lng]);else SMK=L.marker([SLL.lat,SLL.lng]).addTo(SM);if(!still)SM.setView([SLL.lat,SLL.lng],Math.max(SM.getZoom(),15))}
+ const e=$('shm-ll');if(e)e.textContent=SLL?SLL.lat+', '+SLL.lng:''}
+window.openShopModal=function(id){const t=sh();EDIT=id?SHOPS.find(s=>s.id===id):null;const s=EDIT||{country:'oman',city:'muscat'};SLL=(s.lat!=null&&s.lng!=null)?{lat:s.lat,lng:s.lng}:null;
+ $('shm').innerHTML=`<div class="shm-box"><div class="shm-h"><b>${EDIT?t.edit:t.add}</b><button class="shb" onclick="closeShopModal()">✕</button></div><div class="cb">
+ <div class="f"><label>${t.name} <span class="req">*</span></label><input id="shm-name" value="${esc(s.name||'')}"></div>
+ <div class="fr"><div class="f"><label>${t.country}</label><select id="shm-country" onchange="shCountry(this.value)">${countryOpts(s.country||'oman')}</select></div>
+ <div class="f"><label>${t.city}</label><select id="shm-city">${cityOpts(s.country||'oman',s.city||'muscat')}</select></div></div>
+ <div class="fr"><div class="f"><label>${t.type}</label><select id="shm-type"><option value="">${t.pick}</option>${t.types.map((x,i)=>`<option value="${esc(TY_EN[i])}"${s.type===TY_EN[i]?' selected':''}>${esc(x)}</option>`).join('')}</select></div>
+ <div class="f"><label>${t.phone}</label><input id="shm-phone" dir="ltr" value="${esc(s.phone||'')}" placeholder="+968 XXXX XXXX"></div></div>
+ <div class="fr"><div class="f"><label>${t.contact}</label><input id="shm-contact" value="${esc(s.contact_name||'')}"></div><div class="f"><label>${t.addr}</label><input id="shm-addr" value="${esc(s.address||'')}"></div></div>
+ <div class="f"><label>${t.loc}</label><div class="th" style="margin-bottom:6px">${t.locHint}</div><div id="shm-map"></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn bn" type="button" onclick="shMe()">${t.me}</button><span id="shm-ll" dir="ltr" style="align-self:center;font-size:12px;color:var(--atg-muted)"></span></div>
+ <label style="margin-top:4px">${t.gl}</label><div style="display:flex;gap:6px"><input id="shm-gl" dir="ltr" placeholder="https://maps.app.goo.gl/…" value="${esc(s.gmap_link||'')}"><button class="btn bn" type="button" style="white-space:nowrap" onclick="shGl()">${t.glBtn}</button></div><div id="shm-gls" class="th"></div></div>
+ <div id="shm-err" style="color:#b91c1c;font-size:12px;margin-bottom:8px"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn bg" onclick="closeShopModal()">${t.cancel}</button><button class="btn bk" id="shm-save" onclick="saveShop()">${t.save}</button></div></div></div>`;
+ $('shm').style.display='flex';
+ setTimeout(()=>{if(SM){SM.remove();SM=null;SMK=null}if(typeof L==='undefined'){$('shm-map').innerHTML='<div class="th" style="padding:30px;text-align:center">Map unavailable (offline)</div>';return}
+  SM=L.map('shm-map').setView(SLL?[SLL.lat,SLL.lng]:[23.588,58.383],SLL?15:11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(SM);
+  SM.on('click',e=>{setLL(e.latlng.lat,e.latlng.lng,true);$('shm-gl').value=''});if(SLL)setLL(SLL.lat,SLL.lng,true);SM.invalidateSize()},60)};
+window.closeShopModal=function(){$('shm').style.display='none';$('shm').innerHTML='';if(SM){SM.remove();SM=null;SMK=null}};
+window.shCountry=function(c){$('shm-city').innerHTML=cityOpts(c,c==='oman'?'muscat':'')};
+window.shMe=function(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{setLL(p.coords.latitude,p.coords.longitude);$('shm-gl').value=''},()=>{},{enableHighAccuracy:true,timeout:15000})};
+window.shGl=async function(){const t=sh(),u=$('shm-gl').value.trim(),s=$('shm-gls');if(!u)return;s.style.color='';s.textContent='…';const p=await resolveLink(u);
+ if(!p){s.style.color='#b91c1c';s.textContent=t.glBad;return}setLL(p.lat,p.lng);s.style.color='#0d6e4a';s.textContent=t.glOk};
+window.saveShop=async function(){const t=sh(),name=$('shm-name').value.trim(),e=$('shm-err');e.textContent='';if(!name){e.textContent=t.errName;return}
+ let gl=$('shm-gl').value.trim();if(gl&&!SLL){const p=await resolveLink(gl);if(p)setLL(p.lat,p.lng)}
+ if(!gl||parseLL(gl)&&!isMaps(gl))gl=SLL?`https://www.google.com/maps?q=${SLL.lat},${SLL.lng}`:'';
+ const p={id:EDIT?EDIT.id:null,name,country:$('shm-country').value,city:$('shm-city').value,type:$('shm-type').value,phone:$('shm-phone').value.trim(),contact_name:$('shm-contact').value.trim(),address:$('shm-addr').value.trim(),lat:SLL?SLL.lat:null,lng:SLL?SLL.lng:null,gmap_link:gl,source:'manual'};
+ $('shm-save').disabled=true;try{await rpc('atg_shop_save',{p_token:TK,p});closeShopModal();await loadShops();renderShops()}catch(x){e.textContent=t.err+x.message;$('shm-save').disabled=false}};
+
+/* ---- 7) visit form -> customer (visitor => pending, manager => approved) ---- */
+const _sv=window.saveRecord;
+window.saveRecord=function(){const snap={name:($('f-company')||{}).value||'',country:($('country-select')||{}).value||'oman',city:(typeof city!=='undefined'?city:''),district:($('district-select')||{}).value||'',type:($('f-type')||{}).value||'',lat:gpsData?gpsData.lat:null,lng:gpsData?gpsData.lng:null,phone:($('f-contact-phone')||{}).value||($('f-owner-phone')||{}).value||'',contact:($('f-contact-name')||{}).value||''};
+ _sv();if(!$('view-success').classList.contains('active')||!TK||!snap.name.trim())return;
+ (async()=>{try{if(!SHOPS.length)await loadShops();const nm=snap.name.trim().toLowerCase();if(SHOPS.some(s=>String(s.name).trim().toLowerCase()===nm))return;
+  const gl=snap.lat!=null?`https://www.google.com/maps?q=${snap.lat},${snap.lng}`:'';
+  const r=await rpc('atg_shop_save',{p_token:TK,p:{name:snap.name.trim(),country:snap.country,city:snap.city,district:snap.district,type:snap.type,phone:snap.phone.trim(),contact_name:snap.contact.trim(),lat:snap.lat,lng:snap.lng,gmap_link:gl,source:'visit'}});SHOPS.push(r)}catch(e){console.warn('shop save',e)}})()};
+
+/* ---- 8) defaults: Muscat; URL prefill (?new=1 | ?name=&lat=&lng=) ---- */
+const cs=$('city-select');if(cs)cs.value='muscat';try{selCityDrop('muscat')}catch(e){}
+const q=new URLSearchParams(location.search);
+if(q.get('lang')&&T[q.get('lang')])setLang(q.get('lang'));
+if(q.get('new')==='1'||q.get('name')){startNew();if(q.get('name'))$('f-company').value=q.get('name');const la=parseFloat(q.get('lat')),ln=parseFloat(q.get('lng'));if(!isNaN(la)&&!isNaN(ln)){$('manual-lat').value=la;$('manual-lng').value=ln;applyManualGPS()}}
+if(IS_MGR)loadShops();
+shApply();
 })();
 </script>
 </body>
