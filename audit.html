@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var _s=sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x');if(!_s)location.replace('index.html')}catch(e){}</script>
+<title>ATG — گزارش فعالیت‌ها (Activity Log)</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#A07830;--b1:#040D1A;--b2:#071220;--b3:#0C1A2E;--b4:#132540;--wh:#EEF2F8;--mu:#7A90B0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,Tahoma,Arial,sans-serif;background:var(--b1);color:var(--wh);min-height:100vh;line-height:1.7}
+header{background:var(--b2);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--gold-d)}
+header h1{font-size:16px;flex:1;color:var(--gold-l)}
+header a,.btn{color:var(--gold);text-decoration:none;font:inherit;font-size:13px;background:transparent;border:1px solid var(--gold-d);padding:6px 12px;border-radius:6px;cursor:pointer}
+header a:hover,.btn:hover{background:var(--gold);color:var(--b1)}
+main{max-width:1180px;margin:0 auto;padding:18px 14px 50px}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.fl select,.fl input{background:var(--b3);border:1px solid var(--b4);color:var(--wh);border-radius:6px;font:inherit;font-size:13px;padding:6px 9px}
+.fl label{font-size:12px;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 12px;text-align:right;vertical-align:top;border-bottom:1px solid var(--b4)}
+th{background:var(--b4);color:var(--gold);font-size:12.5px;position:sticky;top:0}
+.sec{background:var(--b2);border:1px solid var(--b4);border-radius:10px;overflow:hidden}.tw{overflow-x:auto}
+tr.r{cursor:pointer}tr.r:hover td{background:var(--b3)}
+.a-INSERT{color:#4ac98a}.a-UPDATE{color:#ffa24a}.a-DELETE{color:#ff7070}
+.tm{direction:ltr;text-align:left;white-space:nowrap;color:var(--mu);font-size:12px}
+.det{background:var(--b3);font-size:12px}.det td{padding:8px 16px}.det table{font-size:12px}.det th{position:static;background:var(--b2)}
+.old{color:#ff9a9a;text-decoration:line-through;word-break:break-word}.new{color:#7ee0a8;word-break:break-word}
+.ro{background:rgba(224,112,112,.12);border:1px solid #e07070;color:#f0b0b0;border-radius:8px;padding:10px 14px;font-size:13px}
+.empty{text-align:center;color:var(--mu);padding:26px}
+</style>
+</head>
+<body>
+<header><h1>📜 گزارش فعالیت‌ها — چه کسی، چه زمانی، چه تغییری</h1><a href="index.html">← پورتال</a></header>
+<main>
+<div class="fl">
+<label>کاربر</label><select id="fa" onchange="load(true)"><option value="">همه</option></select>
+<label>بخش</label><select id="ft" onchange="load(true)"><option value="">همه</option></select>
+<label>عملیات</label><select id="fc" onchange="load(true)"><option value="">همه</option><option value="INSERT">افزودن</option><option value="UPDATE">ویرایش</option><option value="DELETE">حذف</option></select>
+<label>از تاریخ</label><input type="date" id="ff" onchange="load(true)">
+<label>تا تاریخ</label><input type="date" id="fe" onchange="load(true)">
+<input id="fq" placeholder="جست‌وجو در شرح…" oninput="draw()">
+<button class="btn" onclick="exportCSV()">⬇️ خروجی Excel (CSV)</button>
+</div>
+<div id="app"><div class="empty">در حال بارگذاری…</div></div>
+<div style="text-align:center;margin-top:14px"><button class="btn" id="more" style="display:none" onclick="load(false)">نمایش بیشتر</button></div>
+</main>
+<script>
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+let SS={};try{SS=JSON.parse(sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x')||'{}')}catch(e){}
+const TK=SS.token||'',$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||r.status);return j}
+const TL={atg_users:'کاربر',atg_visits:'ویزیت میدانی',atg_shops:'مشتری (فروشگاه)',atg_customers:'مشتری',atg_orders:'سفارش',atg_order_items:'اقلام سفارش',atg_products:'محصول',atg_stock_receipts:'رسید انبار',atg_stock_receipt_items:'اقلام رسید',atg_stock_issues:'حواله خروج',atg_stock_issue_items:'اقلام حواله',atg_stock_returns:'مرجوعی',atg_stock_return_items:'اقلام مرجوعی',atg_day_plans:'مسیر / برنامه روزانه',atg_sales_days:'هدف و فروش روزانه',atg_commission:'کمیسیون',atg_quotes:'پیش‌فاکتور',atg_catalog_items:'کاتالوگ',atg_price_research:'تحقیق قیمت',atg_org_items:'واحد / نقش سازمانی',atg_user_org_roles:'نقش سازمانی کاربر',atg_user_profiles:'پروفایل کاربر'};
+const AL={INSERT:'افزودن',UPDATE:'ویرایش',DELETE:'حذف'};
+let ROWS=[],last=null,filled=false;
+function tm(at){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Muscat',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date(at)).reduce((o,x)=>(o[x.type]=x.value,o),{});return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`}
+async function load(reset){if(reset){ROWS=[];last=null}
+ try{const a={p_token:TK,p_limit:200,p_before:last,p_actor:$('fa').value||null,p_tbl:$('ft').value||null,p_action:$('fc').value||null,p_from:$('ff').value?new Date($('ff').value+'T00:00:00+04:00').toISOString():null,p_to:$('fe').value?new Date(new Date($('fe').value+'T00:00:00+04:00').getTime()+864e5).toISOString():null};
+  const r=await rpc('atg_audit_list',a);ROWS=ROWS.concat(r.rows||[]);if(r.rows&&r.rows.length)last=r.rows[r.rows.length-1].id;$('more').style.display=(r.rows||[]).length>=200?'':'none';
+  if(!filled){filled=true;$('fa').innerHTML+=(r.actors||[]).sort().map(x=>`<option>${esc(x)}</option>`).join('');$('ft').innerHTML+=(r.tables||[]).sort().map(x=>`<option value="${x}">${esc(TL[x]||x)}</option>`).join('')}
+  draw()}catch(e){$('app').innerHTML=`<div class="ro">${e.message==='forbidden'?'این صفحه فقط برای ادمین (مدیرعامل) در دسترس است.':'خطا: '+esc(e.message)}</div>`}}
+function draw(){const q=($('fq').value||'').trim().toLowerCase();const rows=ROWS.filter(r=>!q||((r.summary||'')+' '+r.actor+' '+(TL[r.tbl]||r.tbl)).toLowerCase().includes(q));
+ $('app').innerHTML=`<div class="sec"><div class="tw"><table><tr><th>زمان (مسقط)</th><th>چه کسی</th><th>عملیات</th><th>بخش</th><th>شرح</th></tr>${rows.map(r=>`<tr class="r" onclick="tg(${r.id})"><td class="tm">${tm(r.at)}</td><td>${esc(r.actor)}</td><td class="a-${r.action}">${AL[r.action]||r.action}</td><td>${esc(TL[r.tbl]||r.tbl)}</td><td>${esc(r.summary)}</td></tr><tr class="det" id="d${r.id}" style="display:none"><td colspan="5">${det(r)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">موردی ثبت نشده است.</td></tr>'}</table></div></div><p style="color:var(--mu);font-size:12px;margin-top:8px">${rows.length} مورد نمایش داده می‌شود. روی هر ردیف بزنید تا جزئیات تغییر را ببینید.</p>`}
+function det(r){const c=r.changes||{};const ks=Object.keys(c);if(!ks.length)return '—';
+ if(r.action==='UPDATE')return `<table><tr><th>فیلد</th><th>قبل</th><th>بعد</th></tr>${ks.map(k=>`<tr><td>${esc(k)}</td><td class="old">${esc(c[k].old)}</td><td class="new">${esc(c[k].new)}</td></tr>`).join('')}</table>`;
+ return `<table><tr><th>فیلد</th><th>مقدار</th></tr>${ks.map(k=>`<tr><td>${esc(k)}</td><td class="${r.action==='DELETE'?'old':'new'}">${esc(c[k])}</td></tr>`).join('')}</table>`}
+function tg(id){const e=$('d'+id);e.style.display=e.style.display==='none'?'':'none'}
+function exportCSV(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\ufeff'+[['زمان (مسقط)','چه کسی','عملیات','بخش','شرح','جزئیات'].map(q).join(',')].concat(ROWS.map(r=>[tm(r.at),r.actor,AL[r.action]||r.action,TL[r.tbl]||r.tbl,r.summary,JSON.stringify(r.changes||{})].map(q).join(','))).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ATG_activity_log_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()}
+load(true);
+</script>
+</body>
+</html>
