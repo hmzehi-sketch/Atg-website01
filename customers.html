@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var _s=sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x');if(!_s)location.replace('index.html')}catch(e){}</script>
+<title>ATG — مشتریان و مسیرها</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#A07830;--b1:#040D1A;--b2:#071220;--b3:#0C1A2E;--b4:#132540;--wh:#EEF2F8;--mu:#7A90B0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,Tahoma,Arial,sans-serif;background:var(--b1);color:var(--wh);min-height:100vh;line-height:1.7}
+header{background:var(--b2);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--gold-d)}
+header h1{font-size:16px;flex:1;color:var(--gold-l)}
+header a,.btn{color:var(--gold);text-decoration:none;font:inherit;font-size:13px;background:transparent;border:1px solid var(--gold-d);padding:6px 12px;border-radius:6px;cursor:pointer}
+.btn:hover,header a:hover{background:var(--gold);color:var(--b1)}.btn.ok{border-color:#4ac98a;color:#4ac98a}.btn.no{border-color:#e07070;color:#e07070}
+main{max-width:1250px;margin:0 auto;padding:16px 14px 50px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tabs .btn.on{background:var(--gold);color:var(--b1)}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+select,input,textarea{background:var(--b3);border:1px solid var(--b4);color:var(--wh);border-radius:6px;font:inherit;font-size:13px;padding:6px 9px}
+.fl label{font-size:12px;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 10px;text-align:right;vertical-align:top;border-bottom:1px solid var(--b4)}
+th{background:var(--b4);color:var(--gold);font-size:12.5px;position:sticky;top:0}
+.sec{background:var(--b2);border:1px solid var(--b4);border-radius:10px;overflow:hidden}.tw{overflow-x:auto}
+.empty{text-align:center;color:var(--mu);padding:26px}
+.bar{background:var(--b3);border:1px solid var(--gold-d);border-radius:8px;padding:8px 12px;margin-bottom:12px;display:none;gap:8px;flex-wrap:wrap;align-items:center}
+.cl{display:inline-block;min-width:26px;text-align:center;border-radius:5px;padding:0 6px;font-weight:700;font-size:12px}
+.cl-A\+{background:#C9A84C;color:#040D1A}.cl-A{background:#4ac98a;color:#040D1A}.cl-B{background:#4a9eff;color:#040D1A}.cl-C{background:#7A90B0;color:#040D1A}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.mod>div{background:var(--b2);border:1px solid var(--gold-d);border-radius:12px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.mod label{display:block;font-size:12px;color:var(--mu);margin-top:8px}.mod input,.mod select,.mod textarea{width:100%}
+.ro{background:rgba(224,112,112,.12);border:1px solid #e07070;color:#f0b0b0;border-radius:8px;padding:10px 14px}
+</style>
+</head>
+<body>
+<header><h1>👥 مشتریان، مسیرها و کلاس — فقط مدیر فروش و مدیرعامل</h1><a href="index.html">← پورتال</a></header>
+<main>
+<div class="tabs" id="tabs"></div>
+<div id="app"><div class="empty">در حال بارگذاری…</div></div>
+</main>
+<div class="mod" id="mod"><div id="mb"></div></div>
+<script>
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+let SS={};try{SS=JSON.parse(sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x')||'{}')}catch(e){}
+const TK=SS.token||'',$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||r.status);return j}
+const CLS=['A+','A','B','C'];let SH=[],RT=[],VS=[],TAB='wait',SEL=new Set(),F={};
+const nm=s=>s.name,rname=id=>(RT.find(r=>r.id===id)||{}).name||'',vname=u=>(VS.find(v=>v.username===u)||{}).name||u||'';
+const ph=s=>String(s.phone||'');
+function ok(){return['admin','sales_manager'].includes(SS.role)}
+async function load(){if(!ok()){$('app').innerHTML='<div class="ro">این صفحه فقط برای مدیر فروش و مدیرعامل است.</div>';return}
+ try{[SH,RT,VS]=await Promise.all([rpc('atg_shop_list',{p_token:TK}),rpc('atg_route_list',{p_token:TK}),rpc('atg_visitors_list',{p_token:TK})]);SH=SH.filter(s=>!s.archived_at)}catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>';return}
+ draw()}
+function draw(){const pend=SH.filter(s=>s.status!=='approved').length;
+ $('tabs').innerHTML=[['wait','⏳ لیست انتظار ('+pend+')'],['cust','👥 مشتریان'],['route','🛣 مسیرها']].map(t=>`<button class="btn ${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';SEL.clear();draw()">${t[1]}</button>`).join('');
+ ({wait:dWait,cust:dCust,route:dRoute})[TAB]()}
+function opts(arr,sel){return arr.map(x=>`<option value="${esc(x[0])}" ${x[0]===sel?'selected':''}>${esc(x[1])}</option>`).join('')}
+function dWait(){const L=SH.filter(s=>s.status!=='approved');
+ $('app').innerHTML=`<div class="sec tw"><table><tr><th>نام</th><th>تلفن</th><th>شهر</th><th>منطقه</th><th>نوع</th><th>ثبت‌کننده</th><th>تاریخ</th><th>عملیات</th></tr>${L.map(s=>`<tr><td>${esc(s.name)}</td><td dir="ltr">${esc(ph(s))}</td><td>${esc(s.city)}</td><td>${esc(s.area||s.district)}</td><td>${esc(s.type)}</td><td>${esc(s.created_by_name||s.created_by)}</td><td dir="ltr">${esc((s.created_at||'').slice(0,10))}</td><td><button class="btn ok" onclick="openEd('${s.id}',true)">✔ تأیید…</button> <button class="btn" onclick="openEd('${s.id}')">✎</button></td></tr>`).join('')||'<tr><td colspan=8 class="empty">لیست انتظار خالی است.</td></tr>'}</table></div>`}
+function filt(){return SH.filter(s=>s.status==='approved').filter(s=>(!F.q||(s.name+' '+ph(s)).toLowerCase().includes(F.q.toLowerCase()))&&(!F.type||s.type===F.type)&&(!F.country||s.country===F.country)&&(!F.city||s.city===F.city)&&(!F.area||(s.area||s.district)===F.area)&&(!F.route||(F.route==='-'?!s.route_id:s.route_id===F.route))&&(!F.cls||(F.cls==='-'?!s.class:s.class===F.cls))&&(!F.vis||(F.vis==='-'?!s.visitor_username:s.visitor_username===F.vis)))}
+const uniq=(k)=>[...new Set(SH.map(s=>k==='area'?(s.area||s.district):s[k]).filter(Boolean))].sort().map(x=>[x,x]);
+function sel(id,label,arr,extra){return `<label>${label}</label><select onchange="F['${id}']=this.value;draw()"><option value="">همه</option>${extra||''}${opts(arr,F[id])}</select>`}
+function dCust(){const L=filt();
+ $('app').innerHTML=`<div class="fl"><input placeholder="جست‌وجوی نام/تلفن" value="${esc(F.q||'')}" onchange="F.q=this.value;draw()">${sel('type','دسته',uniq('type'))}${sel('country','کشور',uniq('country'))}${sel('city','شهر',uniq('city'))}${sel('area','منطقه',uniq('area'))}${sel('route','مسیر',RT.map(r=>[r.id,r.name]),'<option value="-">بدون مسیر</option>')}${sel('cls','کلاس',CLS.map(c=>[c,c]),'<option value="-">بدون کلاس</option>')}${sel('vis','ویزیتور',VS.map(v=>[v.username,v.name]),'<option value="-">بدون ویزیتور</option>')}<button class="btn" onclick="F={};draw()">پاک‌کردن فیلتر</button><button class="btn" onclick="exp()">⬇️ خروجی Excel (CSV)</button></div>
+ <div class="bar" id="bar" style="display:${SEL.size?'flex':'none'}"><b>${SEL.size} مشتری انتخاب‌شده</b>${asg()}<button class="btn ok" onclick="bulk()">اعمال</button></div>
+ <div class="sec tw"><table><tr><th><input type="checkbox" onchange="selAll(this.checked)"></th><th>نام</th><th>تلفن</th><th>دسته</th><th>کشور</th><th>شهر</th><th>منطقه</th><th>مسیر</th><th>کلاس</th><th>ویزیتور</th><th></th></tr>${L.map(s=>`<tr><td><input type="checkbox" ${SEL.has(s.id)?'checked':''} onchange="tg('${s.id}',this.checked)"></td><td>${esc(s.name)}</td><td dir="ltr">${esc(ph(s))}</td><td>${esc(s.type)}</td><td>${esc(s.country)}</td><td>${esc(s.city)}</td><td>${esc(s.area||s.district)}</td><td>${esc(rname(s.route_id))}</td><td>${s.class?`<span class="cl cl-${s.class}">${s.class}</span>`:''}</td><td>${esc(vname(s.visitor_username))}</td><td><button class="btn" onclick="openEd('${s.id}')">✎</button></td></tr>`).join('')||'<tr><td colspan=11 class="empty">موردی نیست.</td></tr>'}</table></div><div style="color:var(--mu);font-size:12px;margin-top:8px">${L.length} مشتری</div>`}
+function asg(){return `<select id="bR"><option value="__">مسیر: بدون تغییر</option><option value="">حذف مسیر</option>${opts(RT.map(r=>[r.id,r.name]))}</select><select id="bC"><option value="__">کلاس: بدون تغییر</option><option value="">حذف کلاس</option>${opts(CLS.map(c=>[c,c]))}</select><select id="bV"><option value="__">ویزیتور: بدون تغییر</option><option value="">حذف ویزیتور</option>${opts(VS.map(v=>[v.username,v.name]))}</select>`}
+function tg(id,c){c?SEL.add(id):SEL.delete(id);const b=$('bar');if(b){b.style.display=SEL.size?'flex':'none';b.querySelector('b').textContent=SEL.size+' مشتری انتخاب‌شده'}}
+function selAll(c){filt().forEach(s=>c?SEL.add(s.id):SEL.delete(s.id));draw()}
+async function bulk(){const p={};[['bR','route_id'],['bC','class'],['bV','visitor_username']].forEach(([i,k])=>{const v=$(i).value;if(v!=='__')p[k]=v});if(!Object.keys(p).length)return alert('چیزی انتخاب نشده');
+ try{await rpc('atg_shop_assign',{p_token:TK,p_ids:[...SEL],p});SEL.clear();await load()}catch(e){alert('خطا: '+e.message)}}
+function dRoute(){const sh=F.rv||'';const L=SH.filter(s=>s.status==='approved'&&s.route_id===sh);
+ $('app').innerHTML=`<div class="fl"><button class="btn ok" onclick="openRt()">＋ مسیر جدید</button></div><div class="sec tw"><table><tr><th>مسیر</th><th>کشور/شهر</th><th>ویزیتور</th><th>مشتریان</th><th></th></tr>${RT.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc((r.country||'')+' '+(r.city||''))}</td><td>${esc(vname(r.visitor_username))}</td><td>${SH.filter(s=>s.route_id===r.id).length}</td><td><button class="btn" onclick="F.rv='${r.id}';draw()">مشاهده مشتریان</button> <button class="btn" onclick="openRt('${r.id}')">✎</button> <button class="btn no" onclick="arch('${r.id}')">آرشیو</button></td></tr>`).join('')||'<tr><td colspan=5 class="empty">هنوز مسیری تعریف نشده.</td></tr>'}</table></div>
+ ${sh?`<h3 style="margin:16px 0 8px;color:var(--gold-l)">مشتریان مسیر «${esc(rname(sh))}» (${L.length})</h3><div class="sec tw"><table><tr><th>نام</th><th>تلفن</th><th>شهر</th><th>منطقه</th><th>کلاس</th><th>ویزیتور</th></tr>${L.map(s=>`<tr><td>${esc(s.name)}</td><td dir="ltr">${esc(ph(s))}</td><td>${esc(s.city)}</td><td>${esc(s.area||s.district)}</td><td>${esc(s.class)}</td><td>${esc(vname(s.visitor_username))}</td></tr>`).join('')}</table></div><div class="fl" style="margin-top:8px"><button class="btn" onclick="exp(F.rv)">⬇️ خروجی این مسیر</button></div>`:''}`}
+function openRt(id){const r=RT.find(x=>x.id===id)||{};$('mb').innerHTML=`<h3 style="color:var(--gold-l)">${id?'ویرایش':'تعریف'} مسیر</h3><label>نام مسیر</label><input id="rn" value="${esc(r.name)}"><label>کشور</label><input id="rc" value="${esc(r.country)}"><label>شهر</label><input id="rci" value="${esc(r.city)}"><label>ویزیتور</label><select id="rv"><option value="">—</option>${opts(VS.map(v=>[v.username,v.name]),r.visitor_username)}</select><label>یادداشت</label><textarea id="rno">${esc(r.notes)}</textarea><div style="margin-top:12px;display:flex;gap:8px"><button class="btn ok" onclick="saveRt('${id||''}')">ذخیره</button><button class="btn" onclick="cl()">انصراف</button></div>`;$('mod').style.display='flex'}
+function cl(){$('mod').style.display='none'}
+async function saveRt(id){try{await rpc('atg_route_save',{p_token:TK,p:{id:id||null,name:$('rn').value,country:$('rc').value,city:$('rci').value,visitor_username:$('rv').value,notes:$('rno').value}});cl();await load()}catch(e){alert('خطا: '+e.message)}}
+async function arch(id){if(!confirm('مسیر آرشیو شود؟ مشتریان آن بدون مسیر می‌شوند (حذف کامل نمی‌شود).'))return;try{await rpc('atg_route_archive',{p_token:TK,p_id:id});F.rv='';await load()}catch(e){alert('خطا: '+e.message)}}
+function openEd(id,approve){const s=SH.find(x=>x.id===id);$('mb').innerHTML=`<h3 style="color:var(--gold-l)">${approve?'تأیید مشتری':'مشخصات مشتری'}</h3><label>نام</label><input id="en" value="${esc(s.name)}"><label>تلفن (فقط مدیر فروش/مدیرعامل می‌تواند تغییر دهد)</label><input id="ep" dir="ltr" value="${esc(ph(s))}"><label>دسته/نوع</label><input id="et" value="${esc(s.type)}"><label>کشور</label><input id="ec" value="${esc(s.country)}"><label>شهر</label><input id="eci" value="${esc(s.city)}"><label>منطقه</label><input id="ea" value="${esc(s.area||s.district)}"><label>مسیر</label><select id="er"><option value="">—</option>${opts(RT.map(r=>[r.id,r.name]),s.route_id)}</select><label>کلاس (A+ تا C)</label><select id="ek"><option value="">—</option>${opts(CLS.map(c=>[c,c]),s.class)}</select><label>ویزیتور</label><select id="ev"><option value="">—</option>${opts(VS.map(v=>[v.username,v.name]),s.visitor_username)}</select><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ok" onclick="saveEd('${id}',${!!approve})">${approve?'ذخیره و تأیید':'ذخیره'}</button>${approve?`<button class="btn no" onclick="rej('${id}')">رد (آرشیو)</button>`:''}<button class="btn" onclick="cl()">انصراف</button></div>`;$('mod').style.display='flex'}
+async function saveEd(id,approve){const s=SH.find(x=>x.id===id);try{
+ await rpc('atg_shop_save',{p_token:TK,p:{id,name:$('en').value,phone:$('ep').value,type:$('et').value,country:$('ec').value,city:$('eci').value,district:s.district,address:s.address,contact_name:s.contact_name,lat:s.lat,lng:s.lng,gmap_link:s.gmap_link}});
+ await rpc('atg_shop_assign',{p_token:TK,p_ids:[id],p:{area:$('ea').value,route_id:$('er').value,class:$('ek').value,visitor_username:$('ev').value}});
+ if(approve)await rpc('atg_shop_status',{p_token:TK,p_id:id,p_status:'approved'});cl();await load()}catch(e){alert('خطا: '+e.message)}}
+async function rej(id){if(!confirm('این مشتری رد و آرشیو شود؟'))return;try{await rpc('atg_shop_delete',{p_token:TK,p_id:id});cl();await load()}catch(e){alert('خطا: '+e.message)}}
+function exp(rid){const L=rid?SH.filter(s=>s.route_id===rid):filt();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='﻿'+[['نام','تلفن','دسته','کشور','شهر','منطقه','مسیر','کلاس','ویزیتور','وضعیت','ثبت‌کننده'].map(q).join(',')].concat(L.map(s=>[s.name,ph(s),s.type,s.country,s.city,s.area||s.district,rname(s.route_id),s.class,vname(s.visitor_username),s.status,s.created_by_name].map(q).join(','))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ATG_customers_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()}
+load();
+</script>
+</body></html>
