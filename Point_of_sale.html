@@ -1733,6 +1733,22 @@ const _gs=window.goStep;
 window.goStep=function(n){if(n>cur){const m=check().filter(x=>x.tab<n);if(m.length){ATT=true;refresh();report(m);return}}return _gs.apply(this,arguments)};
 setLang(typeof lang!=='undefined'?lang:'fa');prefill();
 })();
+
+/* dynamic customer categories (managed by sales manager/admin in customers.html) */
+(function(){
+let CATS=null;
+function L(){return (typeof lang!=='undefined'&&['fa','en','ar'].indexOf(lang)>-1)?lang:'fa'}
+function nm(c){const l=L();return (l==='en'?c.name_en:l==='ar'?c.name_ar:c.name_fa)||c.name_fa}
+function paint(){const s=document.getElementById('f-type');if(!s||!CATS)return;const cur=s.value;const ph=({fa:'انتخاب کنید',en:'Select',ar:'اختر'})[L()];
+ s.innerHTML='<option value="">'+ph+'</option>'+CATS.map(c=>'<option value="'+String(c.name_fa).replace(/"/g,'&quot;')+'">'+nm(c).replace(/</g,'&lt;')+'</option>').join('');
+ if(cur&&!CATS.some(c=>c.name_fa===cur)){const o=document.createElement('option');o.value=cur;o.textContent=cur;s.appendChild(o)}
+ s.value=cur||''}
+async function load(){try{const x=JSON.parse(sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x')||'null');if(!x||!x.token)return;
+ const r=await fetch('https://spvkshylftshggunpnoa.supabase.co'+'/rest/v1/rpc/atg_cat_list',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww','Content-Type':'application/json'},body:JSON.stringify({p_token:x.token})});
+ const j=await r.json();if(r.ok&&Array.isArray(j)&&j.length){CATS=j;paint()}}catch(e){}}
+const _s=window.setLang;window.setLang=function(l){const r=_s.apply(this,arguments);paint();return r};
+load();
+})();
 </script>
 </body>
 </html>
