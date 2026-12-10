@@ -1657,6 +1657,79 @@ const showHint=()=>{const st=$('loc-status');if(st&&!gpsData){st.style.color='';
 setTimeout(showHint,300);
 const _sn=window.startNew;window.startNew=function(){_sn();showHint();const el=$('s1-map');if(el)el.style.display='block';const h=$('t-or-manual');setTimeout(()=>{initMap();if(M){M.invalidateSize();M.setView([23.588,58.383],11);if(K){M.removeLayer(K);K=null}}},80)};
 })();
+
+/* ===== Customer registration: required fields per tab + "other barrier" + banner ===== */
+(function(){
+const $=id=>document.getElementById(id);
+const M={
+ banner:{fa:'این صفحه برای ثبت مشتری جدید است',ar:'هذه الصفحة لتسجيل العملاء الجدد',en:'This page is for registering new customers'},
+ head:{fa:'این موارد الزامی است و تکمیل نشده:',ar:'هذه الحقول مطلوبة ولم تكتمل:',en:'These required fields are incomplete:'},
+ tab:{fa:'بخش',ar:'القسم',en:'Section'},
+ go:{fa:'رفتن به اولین مورد',ar:'الانتقال إلى أول حقل',en:'Go to first missing'},
+ close:{fa:'بستن',ar:'إغلاق',en:'Close'},
+ oth:{fa:'سایر (دستی)',ar:'أخرى (يدوي)',en:'Other (manual)'},
+ othph:{fa:'مانع را بنویسید…',ar:'اكتب العائق…',en:'Type the barrier…'},
+ othreq:{fa:'متن مانع (سایر)',ar:'نص العائق (أخرى)',en:'Barrier text (other)'}
+};
+const lg=()=>(typeof lang!=='undefined'&&M.banner[lang])?lang:'fa';
+['fa','ar','en'].forEach(l=>{if(T[l]){T[l]['t-br6']=M.oth[l];T[l]['br-other-ph']=M.othph[l]}});
+/* banner */
+const hd=document.querySelector('header.hdr');
+if(hd){const b=document.createElement('div');b.id='reg-banner';b.style.cssText='background:#fef3d0;color:#8a6405;padding:8px 16px;text-align:center;font-size:13px;font-weight:700;border-bottom:1px solid #ecd596';hd.insertAdjacentElement('afterend',b);b.textContent='📋 '+M.banner[lg()]}
+/* barrier: other (manual) */
+const l5=$('t-br5')&&$('t-br5').closest('label');
+if(l5&&!$('br-other-cb')){const lab=document.createElement('label');lab.className='ci2';lab.innerHTML='<input type="checkbox" id="br-other-cb"/><span id="t-br6"></span>';l5.insertAdjacentElement('afterend',lab);
+ const inp=document.createElement('input');inp.type='text';inp.id='br-other';inp.setAttribute('data-t','br-other-ph');inp.style.cssText='display:none;width:100%;margin:6px 0 2px';lab.insertAdjacentElement('afterend',inp);
+ $('br-other-cb').onchange=function(){tc(this);inp.style.display=this.checked?'block':'none';if(this.checked)inp.focus();refresh()}}
+const _g=window.getChk;window.getChk=function(id){let r=_g(id);if(id==='barrier-list'){const cb=$('br-other-cb'),inp=$('br-other');if(cb&&cb.checked){const txt=(inp.value||'').trim(),lbl=$('t-br6').textContent;r=r.split(', ').map(x=>x===lbl?txt:x).filter(Boolean).join(', ')}}return r};
+/* fix: tag boxes were saved empty (ids are tw-xxx, code looked for xxx-wrap) */
+const _gt=window.getTags;window.getTags=function(w){if(!$(w)&&/-wrap$/.test(w)){const alt='tw-'+w.replace(/-wrap$/,'');if($(alt))w=alt}return _gt(w)};
+/* agent prefill */
+function sessName(){try{const a=JSON.parse(sessionStorage.getItem('atg_session')||'null')||JSON.parse(localStorage.getItem('atg_session_x')||'null');return a?(a.name||''):''}catch(e){return ''}}
+function prefill(){const a=$('f-agent');if(a&&!a.value)a.value=sessName()}
+/* required rules */
+const val=id=>{const e=$(id);return e?String(e.value||'').trim():''};
+const R=[
+ [1,'t-country-label',()=>val('country-select'),'country-select'],
+ [1,'t-city-label',()=>val('city-select'),'city-select'],
+ [1,'t-district-label',()=>{const w=$('district-wrap'),s=$('district-select');return(!w||w.style.display==='none'||!s||s.options.length<2)?'x':val('district-select')},'district-select'],
+ [1,'t-company-label',()=>val('f-company'),'f-company'],
+ [1,'t-area-label',()=>val('f-area'),'f-area'],
+ [1,'t-type-label',()=>val('f-type'),'f-type'],
+ [1,'t-loc-label',()=>gpsData?'x':'','s1-map'],
+ [1,'t-photo-title',()=>photos.length?'x':'','ph-preview'],
+ [5,'t-ready-label',()=>ratings['rg-ready']>0?'x':'','rg-ready'],
+ [5,'t-barrier-label',()=>{const cb=$('br-other-cb');if(cb&&cb.checked&&!val('br-other'))return '';return document.querySelectorAll('#barrier-list .ci2 input:checked').length?'x':''},'barrier-list'],
+ [5,'t-next-label',()=>val('f-nextstep'),'f-nextstep'],
+ [6,'t-note-label',()=>val('f-notes'),'f-notes'],
+ [6,'t-outcome-label',()=>val('f-outcome'),'f-outcome'],
+ [6,'t-str-label',()=>val('f-strengths'),'f-strengths'],
+ [6,'t-risk-label',()=>val('f-risks'),'f-risks'],
+ [6,'t-todo-label',()=>document.querySelectorAll('#tw-todos .tg').length||val('ti-todos')?'x':'','tw-todos'],
+ [6,'t-follow-label',()=>val('f-followup'),'f-followup'],
+ [6,'t-prio-label',()=>val('f-priority'),'f-priority'],
+ [6,'t-nextowner-label',()=>val('f-nextowner'),'f-nextowner'],
+ [6,'t-agent-label',()=>val('f-agent')||sessName(),'f-agent']
+];
+/* asterisks */
+R.forEach(r=>{const el=$(r[1]);if(el&&!el.querySelector('.req')){const s=document.createElement('span');s.className='req';s.textContent=' *';s.style.color='#b91c1c';el.appendChild(s)}});
+const st=document.createElement('style');st.textContent='.bad{outline:2px solid #dc2626!important;outline-offset:2px;border-radius:8px}.si.inc .snum{background:#dc2626!important;color:#fff!important}#req-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}#req-ov>div{background:#fff;color:#1a2332;border-radius:12px;padding:18px;max-width:440px;width:100%;max-height:80vh;overflow:auto}#req-ov li{margin:3px 0;font-size:13.5px}#req-ov h4{margin:10px 0 2px;font-size:13px;color:#8a6405}';document.head.appendChild(st);
+const lbl=e=>{const x=$(e);return x?x.textContent.replace(/[*\s]+$/,'').trim():e};
+function check(){const miss=[];R.forEach(r=>{if(!r[2]())miss.push({tab:r[0],label:lbl(r[1]),el:r[3]})});return miss}
+let ATT=false;
+function refresh(){if(!ATT)return;const m=check();document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));m.forEach(x=>{const e=$(x.el);if(e)e.classList.add('bad')});document.querySelectorAll('#step-bar .si').forEach(s=>s.classList.toggle('inc',m.some(x=>x.tab==+s.dataset.s)))}
+let tmr;['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(ATT){clearTimeout(tmr);tmr=setTimeout(refresh,150)}},true));
+function report(m){const l=lg();let h='<div><b>⚠️ '+M.head[l]+'</b>';[1,5,6].forEach(t=>{const g=m.filter(x=>x.tab===t);if(g.length)h+='<h4>'+M.tab[l]+' '+t+'</h4><ul>'+g.map(x=>'<li>'+x.label+'</li>').join('')+'</ul>'});
+ h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bp" id="req-go">'+M.go[l]+'</button><button class="btn bg" id="req-x">'+M.close[l]+'</button></div></div>';
+ const o=document.createElement('div');o.id='req-ov';o.innerHTML=h;document.body.appendChild(o);
+ $('req-x').onclick=()=>o.remove();$('req-go').onclick=()=>{o.remove();const f=m[0];goStep(f.tab);const e=$(f.el);if(e)e.scrollIntoView({block:'center'})}}
+const _sr=window.saveRecord;
+window.saveRecord=function(){const m=check();if(m.length){ATT=true;refresh();report(m);return}return _sr.apply(this,arguments)};
+/* language switch -> banner; reset on new visit */
+const _sl=window.setLang;window.setLang=function(l){_sl(l);const b=$('reg-banner');if(b)b.textContent='📋 '+M.banner[lg()];refresh()};
+const _sn2=window.startNew;window.startNew=function(){_sn2.apply(this,arguments);ATT=false;document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));document.querySelectorAll('#step-bar .si').forEach(s=>s.classList.remove('inc'));const cb=$('br-other-cb');if(cb){cb.checked=false;tc(cb);const i=$('br-other');i.value='';i.style.display='none'}prefill()};
+setLang(typeof lang!=='undefined'?lang:'fa');prefill();
+})();
 </script>
 </body>
 </html>
