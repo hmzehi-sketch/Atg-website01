@@ -1721,13 +1721,16 @@ function refresh(){if(!ATT)return;const m=check();document.querySelectorAll('.ba
 let tmr;['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(ATT){clearTimeout(tmr);tmr=setTimeout(refresh,150)}},true));
 function report(m){const l=lg();let h='<div><b>⚠️ '+M.head[l]+'</b>';[1,5,6].forEach(t=>{const g=m.filter(x=>x.tab===t);if(g.length)h+='<h4>'+M.tab[l]+' '+t+'</h4><ul>'+g.map(x=>'<li>'+x.label+'</li>').join('')+'</ul>'});
  h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bp" id="req-go">'+M.go[l]+'</button><button class="btn bg" id="req-x">'+M.close[l]+'</button></div></div>';
- const o=document.createElement('div');o.id='req-ov';o.innerHTML=h;document.body.appendChild(o);
+ document.querySelectorAll('#req-ov').forEach(x=>x.remove());const o=document.createElement('div');o.id='req-ov';o.innerHTML=h;document.body.appendChild(o);
  $('req-x').onclick=()=>o.remove();$('req-go').onclick=()=>{o.remove();const f=m[0];goStep(f.tab);const e=$(f.el);if(e)e.scrollIntoView({block:'center'})}}
 const _sr=window.saveRecord;
 window.saveRecord=function(){const m=check();if(m.length){ATT=true;refresh();report(m);return}return _sr.apply(this,arguments)};
 /* language switch -> banner; reset on new visit */
 const _sl=window.setLang;window.setLang=function(l){_sl(l);const b=$('reg-banner');if(b)b.textContent='📋 '+M.banner[lg()];refresh()};
 const _sn2=window.startNew;window.startNew=function(){_sn2.apply(this,arguments);ATT=false;document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));document.querySelectorAll('#step-bar .si').forEach(s=>s.classList.remove('inc'));const cb=$('br-other-cb');if(cb){cb.checked=false;tc(cb);const i=$('br-other');i.value='';i.style.display='none'}prefill()};
+/* block moving forward until the required fields of the current tab(s) are complete */
+const _gs=window.goStep;
+window.goStep=function(n){if(n>cur){const m=check().filter(x=>x.tab<n);if(m.length){ATT=true;refresh();report(m);return}}return _gs.apply(this,arguments)};
 setLang(typeof lang!=='undefined'?lang:'fa');prefill();
 })();
 </script>
