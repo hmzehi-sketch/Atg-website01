@@ -1399,7 +1399,7 @@
         username: user.username, role: user.role,
         rd_access: user.rd_access || false, apps: user.apps || null, token: out.token
       }));
-      try { localStorage.setItem('atg_session_x', JSON.stringify({ id: user.id, name: user.name, username: user.username, role: user.role, rd_access: user.rd_access || false, apps: user.apps || null, token: out.token, exp: Date.now() + 12*60*60*1000 })); } catch(e) {}
+      try { localStorage.setItem('atg_session_x', JSON.stringify({ id: user.id, name: user.name, username: user.username, role: user.role, rd_access: user.rd_access || false, apps: user.apps || null, token: out.token, exp: Date.now() + 30*24*60*60*1000 })); } catch(e) {}
 
       closeLogin();
       submitBtn.textContent = '→ Sign In';
@@ -1820,6 +1820,23 @@
     btn.textContent = 'Send Message ↗';
     btn.disabled = false;
   }
+
+  // AUTO-RESTORE: stay signed in on this device (no need to log in again)
+  function autoRestore() {
+    try {
+      if (document.getElementById('app-menu') && document.getElementById('app-menu').classList.contains('open')) return;
+      var s = JSON.parse(sessionStorage.getItem('atg_session') || 'null');
+      if (!(s && s.token)) {
+        var x = JSON.parse(localStorage.getItem('atg_session_x') || 'null');
+        if (!(x && x.exp > Date.now() && x.token)) return;
+        s = { id: x.id, name: x.name, username: x.username, role: x.role, rd_access: x.rd_access || false, apps: x.apps || null, token: x.token };
+        sessionStorage.setItem('atg_session', JSON.stringify(s));
+      }
+      openAppMenu(s);
+    } catch(e) {}
+  }
+  window.addEventListener('pageshow', autoRestore);
+  if (document.readyState !== 'loading') autoRestore(); else document.addEventListener('DOMContentLoaded', autoRestore);
 </script>
 </body>
 </html>
