@@ -19,10 +19,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 10px;
 .g{color:var(--ok)}.r{color:var(--bad)}.w{color:var(--warn)}.mu{color:var(--mu);font-size:12px}.note{background:var(--b3);border:1px solid var(--b4);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--mu);margin:6px 0}
 .cl{display:inline-block;min-width:24px;text-align:center;border-radius:5px;padding:0 6px;font-weight:700;font-size:12px;background:var(--gold);color:var(--b1)}
 .empty{text-align:center;color:var(--mu);padding:26px}.ro{background:rgba(224,112,112,.12);border:1px solid var(--bad);color:#f0b0b0;border-radius:8px;padding:10px 14px}
+.pdfm{--b1:#fff;--b2:#fff;--b3:#f3f5f9;--b4:#d9dfe9;--wh:#111;--mu:#555;--gold:#7a5a00;--gold-l:#5a4200;--gold-d:#a07830;--ok:#1b8a57;--bad:#c0392b;--warn:#b86e00;position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;padding:18px;font-family:Tajawal,Tahoma,Arial,sans-serif}.pdfm .btn,.pdfm .fl{display:none}.pdfm .sec{border-color:#d9dfe9}.pdfm h2{margin:14px 0 6px}
 .rt{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
 </style></head><body>
 <header><h1>📅 روز من — برنامه ویزیت، هدف و پورسانت</h1><a href="index.html">← پورتال</a></header>
-<main><div class="fl" id="ctl"></div><div id="app"><div class="empty">در حال بارگذاری…</div></div></main>
+<main><div class="fl" id="ctl"></div><div id="pdfroot" class="pdfm" style="display:none"></div><div id="app"><div class="empty">در حال بارگذاری…</div></div></main>
 <script src="atg-i18n.js"></script><script src="i18n-myday.js"></script>
 <script>
 const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
@@ -38,10 +39,10 @@ function comp(sales,q,rt){if(!rt)return null;sales=(sales||0)/VAT;let used=0;con
 const ctot=c=>c?Object.values(c.com).reduce((a,x)=>a+x,0):0;
 const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
 const nn=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
-let VIS=[],cur=SS.username||'',DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10),RATE=null,D={},PLAN=[];
+let LASTH="",VIS=[],cur=SS.username||'',DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10),RATE=null,D={},PLAN=[];
 const rk=v=>v==null||v===''?null:+v;
 async function ctl(){if(MGR){try{VIS=await rpc('atg_visitors_list',{p_token:TK})||[]}catch(e){}}
- $('ctl').innerHTML=(MGR?`<label>ویزیتور</label><select onchange="cur=this.value;load()">${VIS.map(v=>`<option value="${esc(v.username)}" ${v.username===cur?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'')+`<label>تاریخ</label><input type="date" value="${DAY}" onchange="DAY=this.value;load()"><button class="btn" onclick="DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10);ctl().then(load)">امروز</button>`}
+ $('ctl').innerHTML=(MGR?`<label>ویزیتور</label><select onchange="cur=this.value;load()">${VIS.map(v=>`<option value="${esc(v.username)}" ${v.username===cur?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'')+`<label>تاریخ</label><input type="date" value="${DAY}" onchange="DAY=this.value;load()"><button class="btn" onclick="DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10);ctl().then(load)">امروز</button><button class="btn" id="pdfb" onclick="dlPdf()">📄 دانلود PDF</button>`}
 async function load(){$('app').innerHTML='<div class="empty">در حال بارگذاری…</div>';
  try{const [pl,sd,cm]=await Promise.all([rpc('atg_vplan_get',{p_token:TK,p_visitor:cur,p_day:DAY}),rpc('atg_sales_get',{p_token:TK,p_visitor:cur}),rpc('atg_comm_get',{p_token:TK,p_visitor:cur})]);
   PLAN=pl||[];D={};(sd||[]).forEach(x=>D[x.day]=x);const c=(cm||[]).find(x=>x.visitor===cur);RATE=c?{t:rk(c.rate_total),nitel:rk(c.rate_nitel),fluffy:rk(c.rate_fluffy),coal:rk(c.rate_coal),detergent:rk(c.rate_detergent)}:null;render()}
@@ -61,7 +62,7 @@ function routeHtml(r){const dep=nn(r.depot_lat)!=null&&nn(r.depot_lng)!=null?{la
 function render(){const d=days.find(x=>x.date===DAY);let h='';
  h+=`<h2>🛣 برنامه ${DAY} — ${d?d.dow:''}</h2>`;
  h+=PLAN.length?PLAN.map(routeHtml).join(''):'<div class="note">برای این روز هنوز مسیری به شما داده نشده است (مدیر فروش در صفحه «مشتریان ← برنامه روزانه ویزیتور» تعیین می‌کند).</div>';
- if(!d){h+='<div class="note">این تاریخ در برنامه هدف‌گذاری نیست؛ هدف و پورسانت نمایش داده نمی‌شود.</div>';$('app').innerHTML=h;return}
+ if(!d){h+='<div class="note">این تاریخ در برنامه هدف‌گذاری نیست؛ هدف و پورسانت نمایش داده نمی‌شود.</div>';LASTH=h;$('app').innerHTML=h;return}
  const hol=d.s===0&&d.v===0&&d.j===0,tg=tgt(d),ac=act(d),rt=RATE;
  // ---- today
  h+=`<h2>🎯 هدف امروز</h2>`;
@@ -83,6 +84,19 @@ function render(){const d=days.find(x=>x.date===DAY);let h='';
   if(miss)h+=`<div class="note w">⚠ ${miss} روز از روزهای تمام‌شده هنوز ثبت نشده (در Sales_tracker)؛ این روزها فروش صفر حساب شده‌اند، پس عقب‌افتادگی ممکن است بیشتر از واقعیت باشد.</div>`;
   if(!rt)h+='<div class="note w">نرخ پورسانت این ویزیتور در Sales_tracker تعریف نشده؛ پورسانت نمایش داده نمی‌شود.</div>';
   h+='<div class="note">پورسانت بعد از کسر ۵٪ مالیات و طبق همان فرمول Sales_tracker محاسبه می‌شود. فروش واقعی همان است که در Sales_tracker ثبت شده، نه از سفارش‌ها.</div>'}
- $('app').innerHTML=h}
+ LASTH=h;$('app').innerHTML=h}
+
+function loadJs(src,chk){return new Promise((ok,no)=>{if(chk())return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)})}
+async function dlPdf(){const b=$('pdfb');const old=b.textContent;b.textContent='…';b.disabled=true;
+ try{await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf)}catch(e){alert('کتابخانه PDF بارگذاری نشد (اینترنت را بررسی کنید).');b.textContent=old;b.disabled=false;return}
+ try{const root=$('pdfroot');const nm=(VIS.find(v=>v.username===cur)||{}).name||SS.name||cur;const rtl=(window.ATG_I18N&&ATG_I18N.lang()==='en')?'ltr':'rtl';
+  root.setAttribute('dir',rtl);root.style.display='block';
+  root.innerHTML=`<div style="border-bottom:2px solid #a07830;padding-bottom:6px;margin-bottom:6px"><div style="font-size:20px;font-weight:700;color:#5a4200">ATG — برنامه روز ویزیتور</div><div style="font-size:13px;color:#555">ویزیتور: ${esc(nm)} · تاریخ: ${DAY}</div></div>`+LASTH;
+  await new Promise(r=>setTimeout(r,250));
+  const cv=await html2canvas(root,{scale:2,backgroundColor:'#ffffff',useCORS:true});root.style.display='none';
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,ph=Math.floor(cv.width*H/W);let y=0,pg=0;
+  while(y<cv.height){const h=Math.min(ph,cv.height-y),c=document.createElement('canvas');c.width=cv.width;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,h);g.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);if(pg)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,h*W/cv.width);y+=h;pg++}
+  doc.save('ATG_MyDay_'+cur+'_'+DAY+'.pdf')}catch(e){alert('ساخت PDF ناموفق: '+e.message)}
+ b.textContent=old;b.disabled=false}
 ctl().then(load);
 </script></body></html>
