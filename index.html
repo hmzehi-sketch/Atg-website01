@@ -1355,6 +1355,7 @@
 
   // MODAL
   function openLogin() {
+    if (savedSession()) { autoRestore(true); return; }
     document.getElementById('login-modal').classList.add('open');
     document.getElementById('login-user').focus();
   }
@@ -1823,20 +1824,35 @@
   }
 
   // AUTO-RESTORE: stay signed in on this device (no need to log in again)
-  function autoRestore() {
+  function savedSession() {
+    try {
+      var s = JSON.parse(sessionStorage.getItem('atg_session') || 'null');
+      if (s && s.token) return s;
+      var x = JSON.parse(localStorage.getItem('atg_session_x') || 'null');
+      if (x && x.exp > Date.now() && x.token) return { id: x.id, name: x.name, username: x.username, role: x.role, rd_access: x.rd_access || false, apps: x.apps || null, token: x.token };
+    } catch(e) {}
+    return null;
+  }
+  // forced=true: user pressed "Member Login" and is already signed in on this device -> open the app menu without asking for credentials
+  // automatic (forced=false): only when returning from one of our own pages (Back button), never on a fresh visit to atgco.om
+  function cameFromApp() {
+    try {
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (nav && nav.type === 'back_forward') return true;
+      if (document.referrer) { var u = new URL(document.referrer); if (u.origin === location.origin && !/\/(index\.html)?$/.test(u.pathname)) return true; }
+    } catch(e) {}
+    return false;
+  }
+  function autoRestore(forced) {
     try {
       if (document.getElementById('app-menu') && document.getElementById('app-menu').classList.contains('open')) return;
-      var s = JSON.parse(sessionStorage.getItem('atg_session') || 'null');
-      if (!(s && s.token)) {
-        var x = JSON.parse(localStorage.getItem('atg_session_x') || 'null');
-        if (!(x && x.exp > Date.now() && x.token)) return;
-        s = { id: x.id, name: x.name, username: x.username, role: x.role, rd_access: x.rd_access || false, apps: x.apps || null, token: x.token };
-        sessionStorage.setItem('atg_session', JSON.stringify(s));
-      }
+      if (forced !== true && !cameFromApp()) return;
+      var s = savedSession(); if (!s) return;
+      sessionStorage.setItem('atg_session', JSON.stringify(s));
       openAppMenu(s);
     } catch(e) {}
   }
-  window.addEventListener('pageshow', autoRestore);
+  window.addEventListener('pageshow', function(e){ if (e.persisted) autoRestore(); });
   if (document.readyState !== 'loading') autoRestore(); else document.addEventListener('DOMContentLoaded', autoRestore);
 </script>
 </body>
