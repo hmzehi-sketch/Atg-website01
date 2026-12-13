@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var _s=sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x');if(!_s)location.replace('index.html')}catch(e){}</script>
+<title>ATG — روز من</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#A07830;--b1:#040D1A;--b2:#071220;--b3:#0C1A2E;--b4:#132540;--wh:#EEF2F8;--mu:#7A90B0;--ok:#4ac98a;--bad:#e07070;--warn:#ffa24a}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Tajawal,Tahoma,Arial,sans-serif;background:var(--b1);color:var(--wh);min-height:100vh;line-height:1.7}
+header{background:var(--b2);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--gold-d)}header h1{font-size:16px;flex:1;color:var(--gold-l)}
+header a,.btn{color:var(--gold);text-decoration:none;font:inherit;font-size:13px;background:transparent;border:1px solid var(--gold-d);padding:6px 12px;border-radius:6px;cursor:pointer}.btn:hover,header a:hover{background:var(--gold);color:var(--b1)}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 50px}h2{font-size:15px;color:var(--gold-l);margin:20px 0 8px}
+select,input{background:var(--b3);border:1px solid var(--b4);color:var(--wh);border-radius:6px;font:inherit;font-size:13px;padding:6px 9px}.fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.fl label{font-size:12px;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--b4);vertical-align:top}th{background:var(--b4);color:var(--gold);font-size:12.5px}
+.sec{background:var(--b2);border:1px solid var(--b4);border-radius:10px;overflow:hidden}.tw{overflow-x:auto}.tot td{font-weight:700;background:var(--b3)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:10px}.k{background:var(--b2);border:1px solid var(--b4);border-radius:10px;padding:10px 12px}.k small{display:block;color:var(--mu);font-size:11.5px}.k b{font-size:19px}
+.g{color:var(--ok)}.r{color:var(--bad)}.w{color:var(--warn)}.mu{color:var(--mu);font-size:12px}.note{background:var(--b3);border:1px solid var(--b4);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--mu);margin:6px 0}
+.cl{display:inline-block;min-width:24px;text-align:center;border-radius:5px;padding:0 6px;font-weight:700;font-size:12px;background:var(--gold);color:var(--b1)}
+.empty{text-align:center;color:var(--mu);padding:26px}.ro{background:rgba(224,112,112,.12);border:1px solid var(--bad);color:#f0b0b0;border-radius:8px;padding:10px 14px}
+.rt{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+</style></head><body>
+<header><h1>📅 روز من — برنامه ویزیت، هدف و پورسانت</h1><a href="index.html">← پورتال</a></header>
+<main><div class="fl" id="ctl"></div><div id="app"><div class="empty">در حال بارگذاری…</div></div></main>
+<script src="atg-i18n.js"></script><script src="i18n-myday.js"></script>
+<script>
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+let SS={};try{SS=JSON.parse(sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x')||'{}')}catch(e){}
+const TK=SS.token||'',MGR=['admin','sales_manager'].includes(SS.role),$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||r.status);return j}
+const T=[["2026-12-05", "شنبه", 12, 7, 315], ["2026-12-06", "یکشنبه", 24, 14, 630], ["2026-12-07", "دوشنبه", 23, 14, 630], ["2026-12-08", "سه‌شنبه", 23, 14, 630], ["2026-12-09", "چهارشنبه", 23, 14, 630], ["2026-12-10", "پنج‌شنبه", 23, 14, 630], ["2026-12-11", "جمعه", 0, 0, 0], ["2026-12-12", "شنبه", 12, 7, 315], ["2026-12-13", "یکشنبه", 24, 14, 630], ["2026-12-14", "دوشنبه", 23, 14, 630], ["2026-12-15", "سه‌شنبه", 23, 14, 630], ["2026-12-16", "چهارشنبه", 23, 14, 630], ["2026-12-17", "پنج‌شنبه", 23, 14, 630], ["2026-12-18", "جمعه", 0, 0, 0], ["2026-12-19", "شنبه", 12, 7, 315], ["2026-12-20", "یکشنبه", 24, 14, 630], ["2026-12-21", "دوشنبه", 23, 14, 630], ["2026-12-22", "سه‌شنبه", 23, 14, 630], ["2026-12-23", "چهارشنبه", 23, 14, 630], ["2026-12-24", "پنج‌شنبه", 23, 14, 630], ["2026-12-25", "جمعه", 0, 0, 0], ["2026-12-26", "شنبه", 12, 7, 315], ["2026-12-27", "یکشنبه", 24, 14, 630], ["2026-12-28", "دوشنبه", 23, 14, 630], ["2026-12-29", "سه‌شنبه", 23, 14, 630], ["2026-12-30", "چهارشنبه", 23, 14, 630], ["2026-12-31", "پنج‌شنبه", 24, 14, 630]];
+const P=[{k:'nitel',n:'نیتل',q:22,x:1,p:1.04},{k:'fluffy',n:'Fluffy',q:2,x:0,p:5.67},{k:'coal',n:'ذغال COCOZAR',q:1,x:0,p:7},{k:'detergent',n:'شوینده پریمیوم',q:1,x:0,p:3.717}];
+const days=T.map(t=>({date:t[0],dow:t[1],v:t[2],s:t[3],j:t[4]}));const VAT=1.05;
+const num=v=>v===null||v===undefined||v===''?null:+v,f0=v=>Math.round(v||0).toLocaleString('en'),f3=v=>(+(v||0)).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:3});
+function tProd(r,d,p){if(r&&r.t_prod&&r.t_prod[p.k]!=null)return +r.t_prod[p.k];const ts=r&&r.t_success!=null?+r.t_success:d.s;return ts?ts*p.q+(p.x||0):0}
+function comp(sales,q,rt){if(!rt)return null;sales=(sales||0)/VAT;let used=0;const o={base:{},com:{}};P.forEach(p=>{const v=(q[p.k]||0)*p.p/VAT;if(rt[p.k]!=null){used+=v;o.base[p.k]=v;o.com[p.k]=v*rt[p.k]/100}else{o.base[p.k]=0;o.com[p.k]=0}});const rest=Math.max(0,sales-used);o.base.rest=rest;o.com.rest=rt.t!=null?rest*rt.t/100:0;return o}
+const ctot=c=>c?Object.values(c.com).reduce((a,x)=>a+x,0):0;
+const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
+const nn=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
+let VIS=[],cur=SS.username||'',DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10),RATE=null,D={},PLAN=[];
+const rk=v=>v==null||v===''?null:+v;
+async function ctl(){if(MGR){try{VIS=await rpc('atg_visitors_list',{p_token:TK})||[]}catch(e){}}
+ $('ctl').innerHTML=(MGR?`<label>ویزیتور</label><select onchange="cur=this.value;load()">${VIS.map(v=>`<option value="${esc(v.username)}" ${v.username===cur?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'')+`<label>تاریخ</label><input type="date" value="${DAY}" onchange="DAY=this.value;load()"><button class="btn" onclick="DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10);ctl().then(load)">امروز</button>`}
+async function load(){$('app').innerHTML='<div class="empty">در حال بارگذاری…</div>';
+ try{const [pl,sd,cm]=await Promise.all([rpc('atg_vplan_get',{p_token:TK,p_visitor:cur,p_day:DAY}),rpc('atg_sales_get',{p_token:TK,p_visitor:cur}),rpc('atg_comm_get',{p_token:TK,p_visitor:cur})]);
+  PLAN=pl||[];D={};(sd||[]).forEach(x=>D[x.day]=x);const c=(cm||[]).find(x=>x.visitor===cur);RATE=c?{t:rk(c.rate_total),nitel:rk(c.rate_nitel),fluffy:rk(c.rate_fluffy),coal:rk(c.rate_coal),detergent:rk(c.rate_detergent)}:null;render()}
+ catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>'}}
+function tgt(d){const r=D[d.date]||{};const q={};P.forEach(p=>q[p.k]=tProd(r,d,p));return{sales:r.t_sales!=null?+r.t_sales:d.j,q}}
+function act(d){const r=D[d.date];if(!r||r.sales==null&&!P.some(p=>r[p.k]!=null))return null;const q={};P.forEach(p=>q[p.k]=num(r[p.k])||0);return{sales:num(r.sales)||0,q}}
+function mapSvg(dep,pts){const a=(dep?[dep]:[]).concat(pts);if(a.length<2)return'';const W=420,H=260,Pd=22,la=a.map(p=>p.lat),ln=a.map(p=>p.lng),mnA=Math.min(...la),mxA=Math.max(...la),mnN=Math.min(...ln),mxN=Math.max(...ln);const X=p=>Pd+(mxN===mnN?.5:(p.lng-mnN)/(mxN-mnN))*(W-2*Pd),Y=p=>H-Pd-(mxA===mnA?.5:(p.lat-mnA)/(mxA-mnA))*(H-2*Pd);
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px;background:var(--b3);border:1px solid var(--b4);border-radius:10px"><polyline fill="none" stroke="#C9A84C" stroke-width="2" points="${a.map(p=>X(p).toFixed(1)+','+Y(p).toFixed(1)).join(' ')}"/>${a.map((p,i)=>{const d=dep&&i===0;return `<circle cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="${d?7:10}" fill="${d?'#4ac98a':'#132540'}" stroke="#C9A84C"/><text x="${X(p).toFixed(1)}" y="${(Y(p)+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="#EEF2F8">${d?'⌂':(dep?i:i+1)}</text>`}).join('')}</svg>`}
+const locUrl=s=>s.gmap_link&&/^https?:/.test(s.gmap_link)?s.gmap_link:(nn(s.lat)!=null&&nn(s.lng)!=null?'https://www.google.com/maps?q='+s.lat+','+s.lng:'');
+function routeHtml(r){const dep=nn(r.depot_lat)!=null&&nn(r.depot_lng)!=null?{lat:+r.depot_lat,lng:+r.depot_lng}:null;const cs=r.customers||[];let prev=dep,cum=0;const pts=[];
+ const rows=cs.map((s,i)=>{let leg='';if(nn(s.lat)!=null&&nn(s.lng)!=null){const p={lat:+s.lat,lng:+s.lng};pts.push(p);if(prev){const d=hav(prev,p);cum+=d;leg=d.toFixed(1)}prev=p}const u=locUrl(s);
+  return `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td dir="ltr">${s.phone?`<a style="color:var(--gold)" href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}</td><td>${esc(s.area)}</td><td>${s.class?`<span class="cl">${esc(s.class)}</span>`:''}</td><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:17px">📍</a>`:''}</td><td dir="ltr">${leg}</td><td dir="ltr">${leg?cum.toFixed(1):''}</td></tr>`}).join('');
+ const all=(dep?[dep.lat+','+dep.lng]:[]).concat(cs.filter(s=>nn(s.lat)!=null&&nn(s.lng)!=null).map(s=>s.lat+','+s.lng));
+ return `<h2>🛣 ${esc(r.name)} — ${cs.length} مشتری${r.total_km!=null?' · '+(+r.total_km).toFixed(1)+' km':''}</h2>${r.note?`<div class="note">${esc(r.note)}</div>`:''}
+ <div class="rt"><div class="sec tw" style="flex:1;min-width:340px"><table><tr><th>#</th><th>مشتری</th><th>تلفن</th><th>منطقه</th><th>کلاس</th><th>موقعیت</th><th>از قبلی (km)</th><th>تجمعی (km)</th></tr>${rows||'<tr><td colspan=8 class="empty">مشتری‌ای در این مسیر نیست.</td></tr>'}</table></div><div>${mapSvg(dep,pts)}</div></div>
+ ${all.length?`<div class="fl" style="margin-top:8px"><a class="btn" target="_blank" href="https://www.google.com/maps/dir/${all.join('/')}">🗺 شروع مسیر در Google Maps</a></div>`:''}<div class="mu">ترتیب بازدید بهینه است. فاصله‌ها خط مستقیم‌اند، نه مسیر جاده.</div>`}
+function render(){const d=days.find(x=>x.date===DAY);let h='';
+ h+=`<h2>🛣 برنامه ${DAY} — ${d?d.dow:''}</h2>`;
+ h+=PLAN.length?PLAN.map(routeHtml).join(''):'<div class="note">برای این روز هنوز مسیری به شما داده نشده است (مدیر فروش در صفحه «مشتریان ← برنامه روزانه ویزیتور» تعیین می‌کند).</div>';
+ if(!d){h+='<div class="note">این تاریخ در برنامه هدف‌گذاری نیست؛ هدف و پورسانت نمایش داده نمی‌شود.</div>';$('app').innerHTML=h;return}
+ const hol=d.s===0&&d.v===0&&d.j===0,tg=tgt(d),ac=act(d),rt=RATE;
+ // ---- today
+ h+=`<h2>🎯 هدف امروز</h2>`;
+ if(hol)h+='<div class="note">امروز روز تعطیل است و هدفی ندارد.</div>';else{
+  const cmT=rt?ctot(comp(tg.sales,tg.q,rt)):null,cmA=rt&&ac?ctot(comp(ac.sales,ac.q,rt)):null;
+  const totTq=P.reduce((a,p)=>a+tg.q[p.k],0),totAq=ac?P.reduce((a,p)=>a+ac.q[p.k],0):null;
+  h+=`<div class="kp"><div class="k"><small>هدف فروش امروز (ر.ع)</small><b>${f3(tg.sales)}</b></div><div class="k"><small>هدف تعداد کارتن (مجموع ۴ محصول)</small><b>${f0(totTq)}</b></div><div class="k"><small>پورسانت در صورت رسیدن به هدف</small><b class="g">${rt?f3(cmT)+' ر.ع':'—'}</b></div>${ac?`<div class="k"><small>فروش ثبت‌شده امروز</small><b>${f3(ac.sales)}</b></div><div class="k"><small>کسری امروز (ر.ع)</small><b class="${tg.sales-ac.sales>0?'r':'g'}">${f3(Math.max(0,tg.sales-ac.sales))}</b></div><div class="k"><small>پورسانت امروز تا اینجا</small><b class="g">${rt?f3(cmA)+' ر.ع':'—'}</b></div>`:'<div class="k"><small>فروش امروز</small><b class="mu">هنوز ثبت نشده</b></div>'}</div>`;
+  h+=`<div class="sec tw"><table><tr><th>محصول</th><th>هدف (کارتن)</th><th>هدف (ر.ع)</th><th>واقعی (کارتن)</th><th>واقعی (ر.ع)</th><th>کسری (کارتن)</th><th>کسری (ر.ع)</th></tr>${P.map(p=>{const t=tg.q[p.k],a=ac?ac.q[p.k]:null;return `<tr><td>${p.n}</td><td>${f0(t)}</td><td>${f3(t*p.p)}</td><td>${a==null?'—':f0(a)}</td><td>${a==null?'—':f3(a*p.p)}</td><td class="${a!=null&&t>a?'r':''}">${a==null?'—':f0(Math.max(0,t-a))}</td><td class="${a!=null&&t>a?'r':''}">${a==null?'—':f3(Math.max(0,t-a)*p.p)}</td></tr>`}).join('')}<tr class="tot"><td>مجموع</td><td>${f0(totTq)}</td><td>${f3(tg.sales)}</td><td>${ac?f0(totAq):'—'}</td><td>${ac?f3(ac.sales):'—'}</td><td>${ac?f0(Math.max(0,totTq-totAq)):'—'}</td><td>${ac?f3(Math.max(0,tg.sales-ac.sales)):'—'}</td></tr></table></div><div class="note">«هدف (ر.ع)» هر محصول = کارتن × قیمت هر کارتن. هدف فروش کل همان هدف برنامه است و ممکن است کمی با جمع ردیف‌ها فرق کند.</div>`}
+ // ---- cumulative up to yesterday
+ const past=days.filter(x=>x.date<DAY&&!(x.s===0&&x.v===0&&x.j===0));
+ h+=`<h2>📉 عقب‌افتادگی و پورسانت تا دیروز (روزهای تمام‌شده)</h2>`;
+ if(!past.length)h+='<div class="note">هنوز روز تمام‌شده‌ای در برنامه نیست.</div>';else{
+  let TS=0,AS=0,miss=0,CT=0,CA=0;const TQ={},AQ={};P.forEach(p=>{TQ[p.k]=0;AQ[p.k]=0});
+  past.forEach(x=>{const t=tgt(x),a=act(x);TS+=t.sales;P.forEach(p=>TQ[p.k]+=t.q[p.k]);if(rt)CT+=ctot(comp(t.sales,t.q,rt));if(!a){miss++;return}AS+=a.sales;P.forEach(p=>AQ[p.k]+=a.q[p.k]);if(rt)CA+=ctot(comp(a.sales,a.q,rt))});
+  const tTq=P.reduce((a,p)=>a+TQ[p.k],0),aTq=P.reduce((a,p)=>a+AQ[p.k],0);
+  h+=`<div class="kp"><div class="k"><small>هدف فروش تجمعی (ر.ع)</small><b>${f3(TS)}</b></div><div class="k"><small>فروش واقعی تجمعی (ر.ع)</small><b>${f3(AS)}</b></div><div class="k"><small>عقب‌افتادگی فروش (ر.ع)</small><b class="${TS>AS?'r':'g'}">${f3(Math.max(0,TS-AS))}</b></div><div class="k"><small>عقب‌افتادگی کارتن</small><b class="${tTq>aTq?'r':'g'}">${f0(Math.max(0,tTq-aTq))}</b></div>
+  <div class="k"><small>پورسانتی که می‌توانست تا الان بگیرد</small><b>${rt?f3(CT)+' ر.ع':'—'}</b></div><div class="k"><small>پورسانت تا الان</small><b class="g">${rt?f3(CA)+' ر.ع':'—'}</b></div><div class="k"><small>پورسانت از دست رفته</small><b class="${CT>CA?'r':'g'}">${rt?f3(Math.max(0,CT-CA))+' ر.ع':'—'}</b></div></div>`;
+  h+=`<div class="sec tw"><table><tr><th>محصول</th><th>هدف تجمعی (کارتن)</th><th>واقعی (کارتن)</th><th>عقب‌افتادگی (کارتن)</th><th>عقب‌افتادگی (ر.ع)</th></tr>${P.map(p=>`<tr><td>${p.n}</td><td>${f0(TQ[p.k])}</td><td>${f0(AQ[p.k])}</td><td class="${TQ[p.k]>AQ[p.k]?'r':'g'}">${f0(Math.max(0,TQ[p.k]-AQ[p.k]))}</td><td class="${TQ[p.k]>AQ[p.k]?'r':'g'}">${f3(Math.max(0,TQ[p.k]-AQ[p.k])*p.p)}</td></tr>`).join('')}<tr class="tot"><td>مجموع</td><td>${f0(tTq)}</td><td>${f0(aTq)}</td><td>${f0(Math.max(0,tTq-aTq))}</td><td>${f3(Math.max(0,TS-AS))}</td></tr></table></div>`;
+  if(miss)h+=`<div class="note w">⚠ ${miss} روز از روزهای تمام‌شده هنوز ثبت نشده (در Sales_tracker)؛ این روزها فروش صفر حساب شده‌اند، پس عقب‌افتادگی ممکن است بیشتر از واقعیت باشد.</div>`;
+  if(!rt)h+='<div class="note w">نرخ پورسانت این ویزیتور در Sales_tracker تعریف نشده؛ پورسانت نمایش داده نمی‌شود.</div>';
+  h+='<div class="note">پورسانت بعد از کسر ۵٪ مالیات و طبق همان فرمول Sales_tracker محاسبه می‌شود. فروش واقعی همان است که در Sales_tracker ثبت شده، نه از سفارش‌ها.</div>'}
+ $('app').innerHTML=h}
+ctl().then(load);
+</script></body></html>
