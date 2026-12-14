@@ -63,4 +63,5 @@ function render(){const t=tr(),p=PLAN,R=p.route||[],cust=R.filter(x=>!x.s);docum
 async function dl(){try{const b64=await rpc('atg_plan_pdf',{p_share:T});if(!b64){alert(tr().nopdf);return}const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download='ATG_Plan_'+PLAN.day+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},2000)}catch(e){alert(tr().dlerr+e.message)}}
 init();
-</script></body></html>
+</script><a id="atgHome" href="index.html" style="position:fixed;bottom:14px;left:14px;z-index:99999;background:#C9A84C;color:#040D1A;font:700 13px Tajawal,Tahoma,Arial,sans-serif;text-decoration:none;padding:8px 14px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.45)">🏠 پورتال</a>
+</body></html>
