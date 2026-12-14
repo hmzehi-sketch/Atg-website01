@@ -12,6 +12,7 @@
 header{background:var(--b2);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--gold-d)}header h1{font-size:16px;flex:1;color:var(--gold-l)}
 header a,.btn{color:var(--gold);text-decoration:none;font:inherit;font-size:13px;background:transparent;border:1px solid var(--gold-d);padding:6px 12px;border-radius:6px;cursor:pointer}.btn:hover,header a:hover{background:var(--gold);color:var(--b1)}
 main{max-width:1100px;margin:0 auto;padding:14px 14px 50px}h2{font-size:15px;color:var(--gold-l);margin:20px 0 8px}
+textarea{background:var(--b3);border:1px solid var(--b4);color:var(--wh);border-radius:6px;font:inherit;font-size:13px;padding:6px 9px;width:100%;min-height:62px}.fm label{display:block;font-size:12px;color:var(--mu);margin-top:8px}.fm input{width:100%}.bdg{display:inline-block;border-radius:6px;padding:0 7px;font-size:12px;font-weight:700}.b-ok{background:rgba(74,201,138,.18);color:var(--ok)}.b-near{background:rgba(255,162,74,.18);color:var(--warn)}.b-far{background:rgba(224,112,112,.18);color:var(--bad)}.b-no{background:var(--b4);color:var(--mu)}
 select,input{background:var(--b3);border:1px solid var(--b4);color:var(--wh);border-radius:6px;font:inherit;font-size:13px;padding:6px 9px}.fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.fl label{font-size:12px;color:var(--mu)}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--b4);vertical-align:top}th{background:var(--b4);color:var(--gold);font-size:12.5px}
 .sec{background:var(--b2);border:1px solid var(--b4);border-radius:10px;overflow:hidden}.tw{overflow-x:auto}.tot td{font-weight:700;background:var(--b3)}
@@ -23,7 +24,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 10px;
 .rt{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
 </style></head><body>
 <header><h1>📅 روز من — برنامه ویزیت، هدف و پورسانت</h1><a href="index.html">← پورتال</a></header>
-<main><div class="fl" id="ctl"></div><div id="pdfroot" class="pdfm" style="display:none"></div><div id="app"><div class="empty">در حال بارگذاری…</div></div></main>
+<main><div class="fl" id="ctl"></div><div id="cm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:60;align-items:flex-start;justify-content:center;padding:14px;overflow:auto"><div id="cmb" style="background:var(--b2);border:1px solid var(--gold-d);border-radius:12px;padding:16px;max-width:640px;width:100%"></div></div><div id="pdfroot" class="pdfm" style="display:none"></div><div id="app"><div class="empty">در حال بارگذاری…</div></div></main>
 <script src="atg-i18n.js"></script><script src="i18n-myday.js"></script>
 <script>
 const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
@@ -39,13 +40,15 @@ function comp(sales,q,rt){if(!rt)return null;sales=(sales||0)/VAT;let used=0;con
 const ctot=c=>c?Object.values(c.com).reduce((a,x)=>a+x,0):0;
 const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
 const nn=v=>{const n=parseFloat(v);return isFinite(n)?n:null};
-let LASTH="",VIS=[],cur=SS.username||'',DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10),RATE=null,D={},PLAN=[];
+let CV={},PV={},LASTH="",VIS=[],cur=SS.username||'',DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10),RATE=null,D={},PLAN=[];
 const rk=v=>v==null||v===''?null:+v;
 async function ctl(){if(MGR){try{VIS=await rpc('atg_visitors_list',{p_token:TK})||[]}catch(e){}}
  $('ctl').innerHTML=(MGR?`<label>ویزیتور</label><select onchange="cur=this.value;load()">${VIS.map(v=>`<option value="${esc(v.username)}" ${v.username===cur?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'')+`<label>تاریخ</label><input type="date" value="${DAY}" onchange="DAY=this.value;load()"><button class="btn" onclick="DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10);ctl().then(load)">امروز</button><button class="btn" id="pdfb" onclick="dlPdf()">📄 دانلود PDF</button>`}
 async function load(){$('app').innerHTML='<div class="empty">در حال بارگذاری…</div>';
- try{const [pl,sd,cm]=await Promise.all([rpc('atg_vplan_get',{p_token:TK,p_visitor:cur,p_day:DAY}),rpc('atg_sales_get',{p_token:TK,p_visitor:cur}),rpc('atg_comm_get',{p_token:TK,p_visitor:cur})]);
-  PLAN=pl||[];D={};(sd||[]).forEach(x=>D[x.day]=x);const c=(cm||[]).find(x=>x.visitor===cur);RATE=c?{t:rk(c.rate_total),nitel:rk(c.rate_nitel),fluffy:rk(c.rate_fluffy),coal:rk(c.rate_coal),detergent:rk(c.rate_detergent)}:null;render()}
+ try{const [pl,sd,cm,cv]=await Promise.all([rpc('atg_vplan_get',{p_token:TK,p_visitor:cur,p_day:DAY}),rpc('atg_sales_get',{p_token:TK,p_visitor:cur}),rpc('atg_comm_get',{p_token:TK,p_visitor:cur}),rpc('atg_cvisit_get',{p_token:TK,p_visitor:cur,p_day:DAY})]);
+  PLAN=pl||[];D={};(sd||[]).forEach(x=>D[x.day]=x);const c=(cm||[]).find(x=>x.visitor===cur);RATE=c?{t:rk(c.rate_total),nitel:rk(c.rate_nitel),fluffy:rk(c.rate_fluffy),coal:rk(c.rate_coal),detergent:rk(c.rate_detergent)}:null;
+  CV={};(cv||[]).forEach(x=>CV[x.shop_id]=x);const ids=PLAN.flatMap(r=>(r.customers||[]).map(s=>s.id));PV={};if(ids.length){try{PV=await rpc('atg_cvisit_prev',{p_token:TK,p_shops:ids,p_day:DAY})||{}}catch(e){}}
+  render()}
  catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>'}}
 function tgt(d){const r=D[d.date]||{};const q={};P.forEach(p=>q[p.k]=tProd(r,d,p));return{sales:r.t_sales!=null?+r.t_sales:d.j,q}}
 function act(d){const r=D[d.date];if(!r||r.sales==null&&!P.some(p=>r[p.k]!=null))return null;const q={};P.forEach(p=>q[p.k]=num(r[p.k])||0);return{sales:num(r.sales)||0,q}}
@@ -56,12 +59,37 @@ function gmLinks(all){const N=10,out=[];for(let i=0;i<all.length-1||i===0;i+=N-1
  return out.map((s,k)=>`<a class="btn" target="_blank" href="https://www.google.com/maps/dir/${s.join('/')}">🗺 ${out.length>1?'مسیر در Google Maps — بخش '+(k+1)+' از '+out.length:'شروع مسیر در Google Maps'}</a>`).join('')}
 function routeHtml(r,pdf){const dep=nn(r.depot_lat)!=null&&nn(r.depot_lng)!=null?{lat:+r.depot_lat,lng:+r.depot_lng}:null;const cs=r.customers||[];let prev=dep,cum=0;const pts=[];
  const rows=cs.map((s,i)=>{let leg='';if(nn(s.lat)!=null&&nn(s.lng)!=null){const p={lat:+s.lat,lng:+s.lng};pts.push(p);if(prev){const d=hav(prev,p);cum+=d;leg=d.toFixed(1)}prev=p}const u=locUrl(s);
-  return `<tr><td>${i+1}</td><td>${esc(s.name)}</td><td dir="ltr">${s.phone?`<a style="color:var(--gold)" href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}</td><td>${esc(s.area)}</td><td>${s.class?`<span class="cl">${esc(s.class)}</span>`:''}</td><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:17px">📍</a>`:''}</td><td dir="ltr">${leg}</td><td dir="ltr">${leg?cum.toFixed(1):''}</td></tr>`}).join('');
+  return `<tr><td>${i+1}</td><td><a href="#" onclick="openCust('${s.id}');return false" style="color:var(--gold-l);font-weight:700;text-decoration:underline">${esc(s.name)}</a></td><td dir="ltr">${s.phone?`<a style="color:var(--gold)" href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}</td><td>${esc(s.area)}</td><td>${s.class?`<span class="cl">${esc(s.class)}</span>`:''}</td><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:17px">📍</a>`:''}</td><td dir="ltr">${leg}</td><td dir="ltr">${leg?cum.toFixed(1):''}</td><td>${visBadge(s.id)}</td></tr>`}).join('');
  const all=(dep?[dep.lat+','+dep.lng]:[]).concat(cs.filter(s=>nn(s.lat)!=null&&nn(s.lng)!=null).map(s=>s.lat+','+s.lng));
- return `<h2>🛣 ${esc(r.name)} — ${cs.length} مشتری${r.total_km!=null?' · '+(+r.total_km).toFixed(1)+' km':''}</h2>${r.note?`<div class="note">${esc(r.note)}</div>`:''}
- <div class="rt"><div class="sec tw" style="flex:1;min-width:340px"><table><tr><th>#</th><th>مشتری</th><th>تلفن</th><th>منطقه</th><th>کلاس</th><th>موقعیت</th><th>از قبلی (km)</th><th>تجمعی (km)</th></tr>${rows||'<tr><td colspan=8 class="empty">مشتری‌ای در این مسیر نیست.</td></tr>'}</table></div><div style="flex:1;min-width:300px">${pdf?mapSvg(dep,pts):`<div id="lm_${r.id}" class="lmap" style="height:340px;width:100%;border-radius:10px;border:1px solid var(--b4)"></div>`}<div id="rk_${r.id}" class="mu" style="margin-top:4px"></div></div></div>
+ return `<h2>🛣 ${esc(r.name)} — ${cs.length} مشتری · ${cs.filter(s=>CV[s.id]&&CV[s.id].visited_at).length} ویزیت‌شده${r.total_km!=null?' · '+(+r.total_km).toFixed(1)+' km':''}</h2>${r.note?`<div class="note">${esc(r.note)}</div>`:''}
+ <div class="rt"><div class="sec tw" style="flex:1;min-width:340px"><table><tr><th>#</th><th>مشتری</th><th>تلفن</th><th>منطقه</th><th>کلاس</th><th>موقعیت</th><th>از قبلی (km)</th><th>تجمعی (km)</th><th>ویزیت</th></tr>${rows||'<tr><td colspan=9 class="empty">مشتری‌ای در این مسیر نیست.</td></tr>'}</table></div><div style="flex:1;min-width:300px">${pdf?mapSvg(dep,pts):`<div id="lm_${r.id}" class="lmap" style="height:340px;width:100%;border-radius:10px;border:1px solid var(--b4)"></div>`}<div id="rk_${r.id}" class="mu" style="margin-top:4px"></div></div></div>
  ${all.length?`<div class="fl" style="margin-top:8px">${gmLinks(all)}</div>`:''}<div class="mu">ترتیب بازدید بهینه است. فاصله‌ها خط مستقیم‌اند، نه مسیر جاده.</div>`}
 function fin(h){const rp=PLAN.map(r=>routeHtml(r,1)).join(''),rs=PLAN.map(r=>routeHtml(r,0)).join('');LASTH=h.replace('%%ROUTES%%',rp);$('app').innerHTML=h.replace('%%ROUTES%%',rs);initMaps()}
+
+const TODAY=()=>new Date(Date.now()+4*36e5).toISOString().slice(0,10);
+const hm=t=>t?new Date(new Date(t).getTime()+4*36e5).toISOString().slice(11,16):'';
+function visBadge(id){const v=CV[id];if(!v||!v.visited_at)return v&&(v.summary||v.next_steps)?'<span class="bdg b-no">گزارش</span>':'<span class="mu">—</span>';const m=Math.round(v.distance_m||0);
+ const c={ok:['b-ok','✓ تأیید‌شده'],near:['b-near','⚠ نزدیک'],far:['b-far','✗ دور'],no_shop_coords:['b-no','ثبت شد']}[v.status]||['b-no','ثبت شد'];return `<span class="bdg ${c[0]}">${c[1]}</span> <span class="mu">${hm(v.visited_at)}${v.distance_m!=null?' · '+m+' m':''}</span>`}
+function statusText(v){if(!v||!v.visited_at)return'';const m=Math.round(v.distance_m||0);return({ok:`✓ موقعیت شما تأیید شد (${m} متر از مشتری) — ساعت ${hm(v.visited_at)}`,near:`⚠ نزدیک مشتری هستید ولی نه دقیقاً (${m} متر) — ساعت ${hm(v.visited_at)}. مدیر آن را بررسی می‌کند.`,far:`✗ از موقعیت مشتری دور هستید (${m} متر) — ساعت ${hm(v.visited_at)}. مدیر آن را بررسی می‌کند.`,no_shop_coords:`موقعیت شما ثبت شد (ساعت ${hm(v.visited_at)})؛ مختصات این مشتری ثبت نشده و تأیید فاصله ممکن نیست.`})[v.status]||''}
+function custById(id){for(const r of PLAN){const s=(r.customers||[]).find(x=>x.id===id);if(s)return s}return null}
+function openCust(id){const s=custById(id);if(!s)return;const v=CV[id]||{},pv=PV[id],can=cur===SS.username&&DAY===TODAY(),ro=!can;const u=locUrl(s);
+ const f=(k,l,ph)=>`<label>${l}</label><textarea id="f_${k}" ${ro?'readonly':''} placeholder="${ph||''}">${esc(v[k]||'')}</textarea>`;
+ $('cmb').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><h3 style="color:var(--gold-l);font-size:17px">${esc(s.name)}</h3><button class="btn" onclick="closeCust()">✕</button></div>
+ <div class="mu" style="margin:2px 0 8px">${s.phone?`<a style="color:var(--gold)" href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a> · `:''}${esc(s.area||'')} ${s.class?'· کلاس '+esc(s.class):''} ${u?` · <a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--gold)">📍 موقعیت مشتری</a>`:''}</div>
+ ${pv?`<div class="note"><b>آخرین گزارش (${esc(pv.day)} — ${esc(pv.visitor_name||'')}):</b> ${esc(pv.summary||'')}${pv.next_steps?`<br><b>قدم بعدی:</b> ${esc(pv.next_steps)}${pv.next_owner?' — مسئول: '+esc(pv.next_owner):''}${pv.next_date?' — تا '+esc(pv.next_date):''}`:''}</div>`:''}
+ <div id="cstat" style="margin:8px 0;font-size:13px">${v.visited_at?statusText(v):'<span class="mu">هنوز ویزیت ثبت نشده است.</span>'}</div>
+ ${can?`<button class="btn" id="cbtn" style="border-color:#4ac98a;color:#4ac98a;width:100%;padding:10px" onclick="doCheckin('${id}')">✅ ویزیت شد — ثبت موقعیت من${v.visited_at?' (ثبت دوباره)':''}</button><div class="mu" style="margin-top:4px">با زدن دکمه، موقعیت GPS و ساعت شما برای تأیید حضور ثبت می‌شود. باید کنار مشتری باشید و GPS گوشی روشن باشد.</div>`:'<div class="note">ثبت ویزیت و گزارش فقط برای خود ویزیتور و فقط در همان روز ممکن است.</div>'}
+ <div class="fm"><h2 style="font-size:14px;margin-top:14px">📝 گزارش ویزیت</h2>
+ ${f('summary','اتفاقات و خلاصه ویزیت')}${f('talk','گفتگوها و حرف‌هایی که زده شد')}${f('actions','اقداماتی که انجام شد')}${f('decisions','تصمیم‌هایی که گرفته شد')}${f('next_steps','قدم‌های بعدی')}
+ <label>مسئول قدم بعدی</label><input id="f_next_owner" ${ro?'readonly':''} value="${esc(v.next_owner||'')}"><label>تاریخ پیگیری</label><input type="date" id="f_next_date" ${ro?'disabled':''} value="${esc(v.next_date||'')}">
+ ${can?`<button class="btn" style="margin-top:12px;border-color:#4ac98a;color:#4ac98a" onclick="saveRep('${id}')">ذخیره گزارش</button> <span id="rmsg" class="mu"></span>`:''}</div>`;
+ $('cm').style.display='flex'}
+function closeCust(){$('cm').style.display='none'}
+function getPos(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('این مرورگر GPS ندارد'));navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>no(new Error(e.code===1?'دسترسی به موقعیت (GPS) رد شد؛ در تنظیمات مرورگر اجازه دهید':'موقعیت پیدا نشد؛ GPS را روشن کنید و دوباره امتحان کنید')),{enableHighAccuracy:true,timeout:25000,maximumAge:0})})}
+async function doCheckin(id){const b=$('cbtn'),st=$('cstat');b.disabled=true;st.innerHTML='<span class="mu">در حال گرفتن موقعیت GPS…</span>';
+ try{const c=await getPos();const v=await rpc('atg_cvisit_checkin',{p_token:TK,p_shop:id,p_lat:c.latitude,p_lng:c.longitude,p_acc:c.accuracy});CV[id]=Object.assign(CV[id]||{},v);st.innerHTML=statusText(v)+(c.accuracy>100?` <span class="mu">(دقت GPS: ${Math.round(c.accuracy)} متر)</span>`:'');b.textContent='✅ ثبت شد — ثبت دوباره';b.disabled=false;render()}
+ catch(e){st.innerHTML='<span class="r">'+esc(e.message)+'</span>';b.disabled=false}}
+async function saveRep(id){const g=k=>$('f_'+k).value;const m=$('rmsg');m.textContent='…';try{const v=await rpc('atg_cvisit_report',{p_token:TK,p_shop:id,p:{summary:g('summary'),talk:g('talk'),actions:g('actions'),decisions:g('decisions'),next_steps:g('next_steps'),next_owner:g('next_owner'),next_date:g('next_date')}});CV[id]=Object.assign(CV[id]||{},v);m.textContent='✓ ذخیره شد';m.style.color='#4ac98a';render()}catch(e){m.textContent='خطا: '+e.message;m.style.color='#e07070'}}
 function render(){const d=days.find(x=>x.date===DAY);let h='';
  h+=`<h2>🛣 برنامه ${DAY} — ${d?d.dow:''}</h2>`;
  h+=PLAN.length?'%%ROUTES%%':'<div class="note">برای این روز هنوز مسیری به شما داده نشده است (مدیر فروش در صفحه «مشتریان ← برنامه روزانه ویزیتور» تعیین می‌کند).</div>';
