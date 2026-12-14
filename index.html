@@ -1464,7 +1464,8 @@
     const cards = document.getElementById('am-cards');
     let html = '';
 
-    const allowed = user.role === 'admin' ? APP_REG.map(a => a.key) : userApps(user);
+    let allowed = user.role === 'admin' ? APP_REG.map(a => a.key) : userApps(user).slice();
+    if (['field_visitor','salesperson','supervisor','agent','sales_manager'].includes(user.role) && !allowed.includes('myday')) allowed.push('myday');
     html += APP_REG.filter(a => allowed.includes(a.key)).map(a => `
       <a class="app-card" href="${a.href}" target="_blank">
         <span class="app-card-icon">${a.icon}</span>
