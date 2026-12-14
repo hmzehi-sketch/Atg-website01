@@ -170,7 +170,7 @@ const nm=s=>s.name,rname=id=>(RT.find(r=>r.id===id)||{}).name||'',vname=u=>(VS.f
 const ph=s=>String(s.phone||'');
 function ok(){return['admin','sales_manager'].includes(SS.role)}
 async function load(){if(!ok()){$('app').innerHTML='<div class="ro">این صفحه فقط برای مدیر فروش و مدیرعامل است.</div>';return}
- try{[SH,RT,VS,CT]=await Promise.all([rpc('atg_shop_list',{p_token:TK}),rpc('atg_route_list',{p_token:TK}),rpc('atg_visitors_list',{p_token:TK}),rpc('atg_custcat_list',{p_token:TK})]);SH=SH.filter(s=>!s.archived_at);await ensureOpt()}catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>';return}
+ try{[SH,RT,VS,CT]=await Promise.all([rpc('atg_shop_list',{p_token:TK}),rpc('atg_route_list',{p_token:TK}),rpc('atg_visitors_list',{p_token:TK}),rpc('atg_custcat_list',{p_token:TK})]);SH=SH.filter(s=>!s.archived_at);{const used=new Set(RT.map(r=>r.visitor_username).filter(Boolean));VS=VS.filter(v=>['field_visitor','sales_manager'].includes(v.role)||used.has(v.username))}await ensureOpt()}catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>';return}
  draw()}
 function draw(){const pend=SH.filter(s=>s.status!=='approved').length;
  $('tabs').innerHTML=[['wait','⏳ لیست انتظار ('+pend+')'],['cust','👥 مشتریان'],['route','🛣 مسیرها'],['cat','🏷 دسته‌ها'],['plan','📅 برنامه روزانه ویزیتور'],['vst','👤 مشتریان هر ویزیتور'],['vis','✅ ویزیت‌ها و گزارش‌ها']].map(t=>`<button class="btn ${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';SEL.clear();draw()">${t[1]}</button>`).join('');
