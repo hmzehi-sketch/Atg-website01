@@ -46,13 +46,13 @@ let CV={},PV={},LASTH="",VIS=[],cur=SS.username||'',DAY=new Date(Date.now()+4*36
 try{const q=new URLSearchParams(location.search);if(['admin','sales_manager'].includes(SS.role)){if(q.get('v'))cur=q.get('v');}if(/^\d{4}-\d{2}-\d{2}$/.test(q.get('d')||''))DAY=q.get('d')}catch(e){}
 const rk=v=>v==null||v===''?null:+v;
 async function ctl(){if(MGR){try{VIS=await rpc('atg_visitors_list',{p_token:TK})||[]}catch(e){}}
- $('ctl').innerHTML=(MGR?`<label>ویزیتور</label><select onchange="cur=this.value;load()">${VIS.map(v=>`<option value="${esc(v.username)}" ${v.username===cur?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'')+`<label>تاریخ</label><input type="date" value="${DAY}" onchange="DAY=this.value;load()"><button class="btn" onclick="DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10);ctl().then(load)">امروز</button><button class="btn" id="pdfb" onclick="dlPdf()">📄 دانلود PDF</button>`}
+ $('ctl').innerHTML=(MGR?`<label>ویزیتور</label><select onchange="cur=this.value;load()">${VIS.map(v=>`<option value="${esc(v.username)}" ${v.username===cur?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'')+`<label>تاریخ</label><input type="date" value="${DAY}" onchange="DAY=this.value;load()"><button class="btn" onclick="DAY=new Date(Date.now()+4*36e5).toISOString().slice(0,10);ctl().then(load)">امروز</button><button class="btn" id="pdfb" onclick="dlPdf()">📄 دانلود PDF</button><button class="btn" id="shareb" onclick="dlPdf('share')">📤 اشتراک / واتساپ</button>`}
 async function load(){vTabs();if(VM!=='day')return loadPeriod();return loadDay()}
 let VM='day';
 const WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
 const addM=(s,n)=>{const d=new Date(s.slice(0,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,10)};
 const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-function vTabs(){const t=[['day','📅 روز'],['week','🗓 هفته'],['month','📆 ماه']];$('vtabs').innerHTML=t.map(x=>`<button class="btn" style="${VM===x[0]?'background:var(--gold);color:#040D1A;font-weight:700':''}" onclick="VM='${x[0]}';load()">${x[1]}</button>`).join('');const pb=$('pdfb');if(pb)pb.style.display=VM==='day'?'':'none'}
+function vTabs(){const t=[['day','📅 روز'],['week','🗓 هفته'],['month','📆 ماه']];$('vtabs').innerHTML=t.map(x=>`<button class="btn" style="${VM===x[0]?'background:var(--gold);color:#040D1A;font-weight:700':''}" onclick="VM='${x[0]}';load()">${x[1]}</button>`).join('');['pdfb','shareb'].forEach(i=>{const pb=$(i);if(pb)pb.style.display=VM==='day'?'':'none'})}
 function goDay(d){DAY=d;VM='day';ctl().then(load)}
 async function loadPeriod(){$('app').innerHTML='<div class="empty">در حال بارگذاری…</div>';let from,to;
  if(VM==='week'){const dow=new Date(DAY+'T00:00:00Z').getUTCDay();from=addD(DAY,-dow);to=addD(from,6)}else{from=DAY.slice(0,8)+'01';const d=new Date(DAY.slice(0,4)+'-'+DAY.slice(5,7)+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(0);to=d.toISOString().slice(0,10)}
@@ -155,7 +155,7 @@ async function initMaps(){if(!PLAN.length)return;try{loadCss('https://cdn.jsdeli
   m.fitBounds(pts,{padding:[24,24]});
   if(pts.length>=2&&pts.length<=60){try{const q=pts.map(p=>p[1]+','+p[0]).join(';');const rr=await fetch('https://router.project-osrm.org/route/v1/driving/'+q+'?overview=full&geometries=geojson');const j=await rr.json();if(j.routes&&j.routes[0]){const g=j.routes[0];L.geoJSON(g.geometry,{style:{color:'#4a9eff',weight:4}}).addTo(m);const k=document.getElementById('rk_'+r.id);if(k)k.textContent='🚗 مسیر جاده‌ای (به ترتیب شماره‌ها): '+(g.distance/1000).toFixed(1)+' km · حدود '+Math.round(g.duration/60)+' دقیقه رانندگی، بدون احتساب توقف'}}catch(e){}}}}
 function loadJs(src,chk){return new Promise((ok,no)=>{if(chk())return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)})}
-async function dlPdf(){const b=$('pdfb');const old=b.textContent;b.textContent='…';b.disabled=true;
+async function dlPdf(mode){const b=$(mode==='share'?'shareb':'pdfb');const old=b.textContent;b.textContent='…';b.disabled=true;
  try{await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf)}catch(e){alert('کتابخانه PDF بارگذاری نشد (اینترنت را بررسی کنید).');b.textContent=old;b.disabled=false;return}
  try{const root=$('pdfroot');const nm=(VIS.find(v=>v.username===cur)||{}).name||SS.name||cur;const rtl=(window.ATG_I18N&&ATG_I18N.lang()==='en')?'ltr':'rtl';
   root.setAttribute('dir',rtl);root.style.display='block';
@@ -164,7 +164,11 @@ async function dlPdf(){const b=$('pdfb');const old=b.textContent;b.textContent='
   const cv=await html2canvas(root,{scale:2,backgroundColor:'#ffffff',useCORS:true});root.style.display='none';
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,ph=Math.floor(cv.width*H/W);let y=0,pg=0;
   while(y<cv.height){const h=Math.min(ph,cv.height-y),c=document.createElement('canvas');c.width=cv.width;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,h);g.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);if(pg)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,h*W/cv.width);y+=h;pg++}
-  doc.save('ATG_MyDay_'+cur+'_'+DAY+'.pdf')}catch(e){alert('ساخت PDF ناموفق: '+e.message)}
+  const fn='ATG_MyDay_'+cur+'_'+DAY+'.pdf';
+  if(mode==='share'){const f=new File([doc.output('blob')],fn,{type:'application/pdf'});const tx='ATG — برنامه روز '+nm+' ('+DAY+')';
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:tx,text:tx})}catch(e){if(e.name!=='AbortError')throw e}}
+   else{doc.save(fn);window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank');alert('این مرورگر اشتراک مستقیم فایل را پشتیبانی نمی‌کند. فایل PDF دانلود شد؛ در واتساپ با دکمه پیوست (📎) ارسالش کنید.')}}
+  else doc.save(fn)}catch(e){alert('ساخت PDF ناموفق: '+e.message)}
  b.textContent=old;b.disabled=false}
 ctl().then(load);
 </script></body></html>
