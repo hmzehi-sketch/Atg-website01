@@ -177,7 +177,7 @@ const nm=s=>s.name,rname=id=>(RT.find(r=>r.id===id)||{}).name||'',vname=u=>(VS.f
 const ph=s=>String(s.phone||'');
 function ok(){return['admin','sales_manager'].includes(SS.role)}
 async function load(){if(!ok()){$('app').innerHTML='<div class="ro">این صفحه فقط برای مدیر فروش و مدیرعامل است.</div>';return}
- try{[SH,RT,VS,CT]=await Promise.all([rpc('atg_shop_list',{p_token:TK}),rpc('atg_route_list',{p_token:TK}),rpc('atg_visitors_list',{p_token:TK}),rpc('atg_custcat_list',{p_token:TK})]);SH=SH.filter(s=>!s.archived_at);{const used=new Set(RT.map(r=>r.visitor_username).filter(Boolean));VS=VS.filter(v=>['field_visitor','phone_visitor','sales_manager'].includes(v.role)||used.has(v.username))}await ensureOpt()}catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>';return}
+ try{[SH,RT,VS,CT]=await Promise.all([rpc('atg_shop_list',{p_token:TK}),rpc('atg_route_list',{p_token:TK}),rpc('atg_visitors_list',{p_token:TK}),rpc('atg_custcat_list',{p_token:TK})]);SH=SH.filter(s=>!s.archived_at);{const used=new Set(RT.map(r=>r.visitor_username).filter(Boolean));VS=VS.filter(v=>['field_visitor','phone_visitor','salesperson','sales_manager'].includes(v.role)||used.has(v.username))}await ensureOpt()}catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>';return}
  draw()}
 function draw(){const pend=SH.filter(s=>s.status!=='approved').length;
  $('tabs').innerHTML=[['wait','⏳ لیست انتظار ('+pend+')'],['cust','👥 مشتریان'],['route','🛣 مسیرها'],['cat','🏷 دسته‌ها'],['plan','📅 برنامه روزانه ویزیتور'],['vst','👤 مشتریان هر ویزیتور'],['vis','✅ ویزیت‌ها و گزارش‌ها']].map(t=>`<button class="btn ${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';SEL.clear();draw()">${t[1]}</button>`).join('');
@@ -208,6 +208,8 @@ function openCat(id){const c=CT.find(x=>x.id===id)||{};$('mb').innerHTML=`<h3 st
 async function saveCat(id){try{await rpc('atg_custcat_save',{p_token:TK,p:{id:id||null,name_fa:$('cf').value,name_en:$('ce').value,name_ar:$('ca').value}});cl();await load()}catch(e){alert('خطا: '+e.message)}}
 async function archCat(id){if(!confirm('این دسته آرشیو شود؟ مشتریان فعلی همان دسته را حفظ می‌کنند.'))return;try{await rpc('atg_custcat_archive',{p_token:TK,p_id:id});await load()}catch(e){alert('خطا: '+e.message)}}
 let PLD=new Date(Date.now()+4*36e5).toISOString().slice(0,10),PLX=[];
+function pVis(){return VS.filter(v=>['field_visitor','phone_visitor','salesperson','sales_manager'].includes(v.role))}
+function pRole(r){return r==='phone_visitor'?' (تلفنی)':r==='sales_manager'?' (مدیر فروش)':r==='salesperson'?' (فروشنده)':' (حضوری)'}
 async function dPlan(){$('app').innerHTML='<div class="empty">در حال بارگذاری…</div>';try{PLX=await rpc('atg_vplan_list',{p_token:TK,p_day:PLD})||[]}catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>';return}
  const vs=new Set(PLX.map(x=>x.visitor));RT.forEach(r=>{if(r.visitor_username)vs.add(r.visitor_username)});if(window.PLADD)vs.add(window.PLADD);
  const rows=[...vs].map(u=>{const mine=new Set(PLX.filter(x=>x.visitor===u).map(x=>x.route_id));const sug=RT.filter(r=>r.visitor_username===u).map(r=>r.name).join('، ');
@@ -267,12 +269,12 @@ const pRtCnt=id=>SH.filter(s=>s.route_id===id&&s.status==='approved').length;
 const pDayInfo=d=>{const ids=PMap[d]||[];return{ids,cust:ids.reduce((a,i)=>a+pRtCnt(i),0),km:ids.reduce((a,i)=>a+(+((RT.find(r=>r.id===i)||{}).total_km)||0),0)}};
 function pDays(){const [y,m]=PMo.split('-').map(Number);const n=new Date(Date.UTC(y,m,0)).getUTCDate();return Array.from({length:n},(_,i)=>PMo+'-'+String(i+1).padStart(2,'0'))}
 function pWeeks(){const ds=pDays(),first=new Date(ds[0]+'T00:00:00Z').getUTCDay();const cells=Array(first).fill(null).concat(ds);while(cells.length%7)cells.push(null);const w=[];for(let i=0;i<cells.length;i+=7)w.push(cells.slice(i,i+7));return w}
-async function dPlan(){const list=VS.filter(v=>['field_visitor','phone_visitor'].includes(v.role));if(!PV2&&list.length)PV2=list[0].username;
+async function dPlan(){const list=pVis();if(!PV2&&list.length)PV2=list[0].username;
  if(!PV2){$('app').innerHTML='<div class="empty">ویزیتوری (حضوری یا تلفنی) تعریف نشده؛ در صفحه نقش‌ها نقش کاربر را «ویزیتور» بگذارید.</div>';return}
  $('app').innerHTML='<div class="empty">در حال بارگذاری…</div>';const ds=pDays();
  try{const rows=await rpc('atg_vplan_range',{p_token:TK,p_visitor:PV2,p_from:ds[0],p_to:ds[ds.length-1]})||[];PMap={};rows.forEach(r=>{(PMap[r.day]=PMap[r.day]||[]).push(r.route_id)})}catch(e){$('app').innerHTML='<div class="ro">خطا: '+esc(e.message)+'</div>';return}
  pDraw(list)}
-function pDraw(list){list=list||VS.filter(v=>['field_visitor','phone_visitor'].includes(v.role));const td=pTodayS(),ds=pDays();
+function pDraw(list){list=list||pVis();const td=pTodayS(),ds=pDays();
  const tot=ds.reduce((a,d)=>{const i=pDayInfo(d);if(i.ids.length){a.days++;a.cust+=i.cust;a.km+=i.km}return a},{days:0,cust:0,km:0});
  const rc={};ds.forEach(d=>(PMap[d]||[]).forEach(i=>rc[i]=(rc[i]||0)+1));
  const weeks=pWeeks();
@@ -285,7 +287,7 @@ function pDraw(list){list=list||VS.filter(v=>['field_visitor','phone_visitor'].i
   panel=`<div class="sec" style="border:1px solid var(--gold-d);border-radius:10px;padding:12px;margin-top:10px"><b>تخصیص مسیر به ${selDays.length} روز انتخاب‌شده</b> <span style="color:var(--mu);font-size:12px">(${selDays.length<=3?selDays.join('، '):selDays[0]+' … '+selDays[selDays.length-1]})</span>${same?'':'<div style="color:#ffa24a;font-size:12px">روزهای انتخاب‌شده مسیرهای متفاوت دارند؛ ذخیره، مسیرهای همه آن‌ها را با انتخاب شما جایگزین می‌کند.</div>'}
   <div style="margin:8px 0">${RT.map(r=>`<label style="display:inline-block;margin:3px 12px 3px 0;font-size:13px"><input type="checkbox" ${PRT.has(r.id)?'checked':''} onchange="this.checked?PRT.add('${r.id}'):PRT.delete('${r.id}')"> ${esc(r.name)} <span style="color:var(--mu);font-size:11px">(${pRtCnt(r.id)} مشتری${r.total_km!=null?' · '+(+r.total_km).toFixed(1)+' km':''})</span></label>`).join('')||'<span style="color:var(--mu)">ابتدا مسیر تعریف کنید</span>'}</div>
   <button class="btn ok" onclick="pSave()">💾 ذخیره</button> <button class="btn" style="border-color:#e07070;color:#e07070" onclick="pClear()">پاک کردن برنامه این روزها</button> <button class="btn" onclick="PSEL.clear();PRT.clear();pDraw()">لغو انتخاب</button>${selDays.length===1?` <button class="btn" onclick="window.open('my_day.html?v='+encodeURIComponent(PV2)+'&d=${selDays[0]}','_blank')">👁 مشاهده این روز</button>`:''}</div>`}
- $('app').innerHTML=`<div class="fl"><label>ویزیتور</label><select onchange="PV2=this.value;PSEL.clear();PRT.clear();dPlan()">${opts(list.map(v=>[v.username,v.name+(v.role==='phone_visitor'?' (تلفنی)':' (حضوری)')]),PV2)}</select><label>ماه</label><input type="month" value="${PMo}" onchange="PMo=this.value;PSEL.clear();PRT.clear();dPlan()"><button class="btn" onclick="pMon(-1)">◀</button><button class="btn" onclick="pMon(1)">▶</button><button class="btn" onclick="pExp()">⬇️ خروجی Excel (CSV)</button><button class="btn" onclick="pPrint()">🖨 چاپ / PDF</button></div>
+ $('app').innerHTML=`<div class="fl"><label>ویزیتور</label><select onchange="PV2=this.value;PSEL.clear();PRT.clear();dPlan()">${opts(list.map(v=>[v.username,v.name+pRole(v.role)]),PV2)}</select><label>ماه</label><input type="month" value="${PMo}" onchange="PMo=this.value;PSEL.clear();PRT.clear();dPlan()"><button class="btn" onclick="pMon(-1)">◀</button><button class="btn" onclick="pMon(1)">▶</button><button class="btn" onclick="pExp()">⬇️ خروجی Excel (CSV)</button><button class="btn" onclick="pPrint()">🖨 چاپ / PDF</button></div>
  <div class="fl"><span><b>${tot.days}</b> روز برنامه‌ریزی‌شده از ${ds.length}</span><span><b>${tot.cust}</b> ویزیت مشتری</span><span><b>${tot.km.toFixed(1)}</b> km</span><span style="color:var(--mu)">${Object.keys(rc).map(i=>esc(rname(i))+': '+rc[i]+' روز').join(' · ')}</span></div>
  <div style="color:var(--mu);font-size:12px;margin-bottom:6px">روی روز کلیک کنید (چند روز را می‌شود انتخاب کرد؛ کلیک روی نام روز هفته یا شماره هفته، همه آن روزها را انتخاب می‌کند)، مسیر را تیک بزنید و «ذخیره» را بزنید. جمعه و شنبه کم‌رنگ هستند ولی قابل برنامه‌ریزی‌اند.</div>
  <div class="sec tw"><table>${head}${body}</table></div>${panel}`}
