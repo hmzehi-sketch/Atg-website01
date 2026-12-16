@@ -84,6 +84,7 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .vf{background:#FFF4D6;border:2px solid #C9A84C;border-radius:14px;padding:12px 14px;margin:14px 0 6px;font-weight:700;line-height:1.6;color:#5a4300}.more{font-weight:700;margin:10px 0 4px}.inv input.in.need{border-color:#d33;background:#fff6f6}
+.per{background:#EEF6F5;border-radius:12px;padding:10px 14px;margin:6px 0;font-size:14px;line-height:1.6}.per.bad{background:#fdeceb;color:#C0392B;font-weight:700}
 </style>
 </head>
 <body>
@@ -101,6 +102,7 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 <div><label class="f" for="ln" id="tLn"></label><input class="in" id="ln" autocomplete="family-name" maxlength="40"></div></div>
 <label class="f" for="ph" id="tPhone"></label><div class="phone"><span>+968</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="9XXX XXXX" maxlength="9"></div>
 <div class="vf" id="vf" role="note"></div>
+<div class="per" id="per"></div>
 <label class="f" id="tInv"></label>
 <div id="invs"></div>
 <div class="spin" id="spin" role="status"></div>
@@ -167,11 +169,11 @@ how:'كيف تزيد فرصتك في الفوز؟',
 howL:['يقرأ النظام صورة فاتورتك تلقائيًا ويُظهر منتجاتنا وعددها.','إذا نقص منتج، أضف فاتورة أخرى — تُجمع الفواتير (حتى من متجرين) ويُعاد الفحص.','كل مجموعة كاملة (قطعة من كل مجموعة) = نقطة. ٢ من كل مجموعة = نقطتان.','سجّل فواتير أخرى لاحقًا بنفس الاسم والجوال وتتجمع نقاطك. الجوائز: ١٠٠ و٧٥ و٥٠ ريال عماني.'],
 fn:'الاسم',ln:'اسم العائلة',phone:'رقم الهاتف',
 inv:'فواتيرك',cam:'التقط صورة',gal:'اختر من المعرض',invH:'يجب أن يظهر اسم المتجر والتاريخ والمنتجات بوضوح.',
-store:'اسم المتجر (من الفاتورة)',vf:'⚠️ مهم: سيتم التحقق من فواتير الفائزين مع المتجر الذي تم الشراء منه. يجب أن تكون الفاتورة حقيقية وصحيحة.',more:'هل لديك فاتورة أخرى؟ يمكنك إضافة حتى ٣ فواتير.',maxm:'وصلت إلى الحد الأقصى: ٣ فواتير.',storePh:'اكتب اسم المتجر هنا',storeH:'اكتب اسم المتجر يدويًا (لم نتمكن من قراءته)',storeOk:'اسم المتجر',found:'المنتجات المكتشفة',none:'لم يتم العثور على منتجاتنا في هذه الفاتورة',rm:'حذف',
+store:'اسم المتجر (من الفاتورة)',per:(n,a,b)=>'📅 دورة السحب: '+n+' ('+a+' → '+b+') — كل فاتورة صالحة من بداية الدورة حتى نهايتها.',noper:'لا توجد دورة سحب مفتوحة حاليًا.',prev:n=>'نقاطك المسجلة حتى الآن في هذه الدورة: '+n,okA:n=>'✓ مع هذه الفاتورة، مجموع نقاطك في الدورة: '+n,noA:m=>'لا نقاط بعد — ينقصك: '+m+'. يمكنك إرسال هذه الفاتورة الآن وإضافة فواتير أخرى لاحقًا بنفس الرقم.',eOut:'تاريخ هذه الفاتورة خارج فترة الدورة الحالية.',eNoP:'لا توجد دورة سحب مفتوحة حاليًا.',eNoProd:'لا تحتوي الفواتير على أي من منتجاتنا.',missL:'ما زال ينقصك لأول نقطة: ',doneAll:'ممتاز! استوفيت الشروط.',vf:'⚠️ مهم: سيتم التحقق من فواتير الفائزين مع المتجر الذي تم الشراء منه. يجب أن تكون الفاتورة حقيقية وصحيحة.',more:'هل لديك فاتورة أخرى؟ يمكنك إضافة حتى ٣ فواتير.',maxm:'وصلت إلى الحد الأقصى: ٣ فواتير.',storePh:'اكتب اسم المتجر هنا',storeH:'اكتب اسم المتجر يدويًا (لم نتمكن من قراءته)',storeOk:'اسم المتجر',found:'المنتجات المكتشفة',none:'لم يتم العثور على منتجاتنا في هذه الفاتورة',rm:'حذف',
 scan:'جارٍ تحليل الفاتورة…',ck:'شروط المشاركة',
 ok:n=>'✓ تستوفي الشروط — نقاطك: '+n,no:m=>'ينقصك: '+m+'. أضف فاتورة أخرى.',
 go:'إرسال المشاركة',
-done:'تم تسجيل مشاركتك!',doneP:'نقطة مضافة',tot:'مجموع نقاطك هذا الشهر',mon:'شهر السحب',
+done:'تم تسجيل مشاركتك!',doneP:'نقطة مضافة بهذه الفاتورة',tot:'مجموع نقاطك في هذه الدورة',mon:'الدورة',
 doneN:'سيتم التحقق من فاتورة كل فائز لدى المتجر الذي اشترى منه قبل تسليم الجائزة.',again:'مشاركة جديدة',
 foot:'يتم التحقق من فواتير الفائزين لدى المتاجر. الجوائز: ١٠٠ / ٧٥ / ٥٠ ريال عماني.',
 tkOpen:'🎫 لم تنجح المراجعة؟ افتح تذكرة',tkHint:'إذا لم تُقرأ فاتورتك أو كانت المراجعة التلقائية غير متاحة، أرسل صورتها وسيراجعها فريقنا يدويًا.',tkTitle:'تذكرة مراجعة يدوية',tkLead:'أرفق صورة فاتورتك (يمكنك إضافة أكثر من صورة) وسيراجعها فريقنا يدويًا ويضيف نقاطك إذا استوفت الشروط.',tkStoreL:'اسم المتجر (اختياري)',tkNoteL:'ملاحظة (اختياري)',tkPhotos:'صور الفواتير',tkCam:'التقط صورة',tkGal:'اختر من المعرض',tkSend:'إرسال التذكرة',tkBack:'رجوع',tkDone:'تم استلام تذكرتك',tkNoL:'رقم التذكرة — احتفظ به',tkDoneN:'سيراجع فريقنا فاتورتك يدويًا ويتواصل معك على رقم الجوال إذا لزم الأمر.',tkAgain:'العودة للصفحة الرئيسية',eTk:'أرفق صورة واحدة على الأقل.',
@@ -184,11 +186,11 @@ how:'How to increase your chances?',
 howL:['The system reads your invoice photo automatically and shows our products and their quantities.','If a product is missing, add another invoice — invoices are combined (even from two stores) and re-checked.','Each full set (one item from every group) = 1 point. Two of each group = 2 points.','Register more invoices later with the same name and mobile and your points add up. Prizes: OMR 100, 75 and 50.'],
 fn:'First name',ln:'Family name',phone:'Mobile number',
 inv:'Your invoices',cam:'Take a photo',gal:'Choose from gallery',invH:'The store name, date and products must be clearly visible.',
-store:'Store name (from the invoice)',vf:'⚠️ Important: the winners’ invoices will be verified with the store where the purchase was made. Your invoice must be real and genuine.',more:'Do you have another invoice? You can add up to 3 invoices.',maxm:'Maximum reached: 3 invoices.',storePh:'Type the store name here',storeH:'Type the store name manually (we could not read it)',storeOk:'Store name',found:'Detected products',none:'None of our products were found on this invoice',rm:'Remove',
+store:'Store name (from the invoice)',per:(n,a,b)=>'📅 Draw period: '+n+' ('+a+' → '+b+') — every invoice is valid from the start to the end of the period.',noper:'There is no open draw period right now.',prev:n=>'Your points so far in this period: '+n,okA:n=>'✓ With this invoice, your total points in the period: '+n,noA:m=>'No points yet — missing: '+m+'. You can submit this invoice now and add more invoices later with the same number.',eOut:'This invoice date is outside the current period.',eNoP:'There is no open draw period right now.',eNoProd:'These invoices contain none of our products.',missL:'Still missing for your first point: ',doneAll:'Great! You meet the conditions.',vf:'⚠️ Important: the winners’ invoices will be verified with the store where the purchase was made. Your invoice must be real and genuine.',more:'Do you have another invoice? You can add up to 3 invoices.',maxm:'Maximum reached: 3 invoices.',storePh:'Type the store name here',storeH:'Type the store name manually (we could not read it)',storeOk:'Store name',found:'Detected products',none:'None of our products were found on this invoice',rm:'Remove',
 scan:'Analyzing invoice…',ck:'Entry conditions',
 ok:n=>'✓ You meet the conditions — your points: '+n,no:m=>'Missing: '+m+'. Add another invoice.',
 go:'Submit entry',
-done:'Your entry is registered!',doneP:'point(s) added',tot:'Your points this month',mon:'Draw month',
+done:'Your entry is registered!',doneP:'point(s) added by this submission',tot:'Your total points in this period',mon:'Period',
 doneN:'Each winner\'s invoice is verified with the store they bought from before the prize is handed over.',again:'New entry',
 foot:'Winners\' invoices are verified with the stores. Prizes: OMR 100 / 75 / 50.',
 tkOpen:'🎫 Check not working? Open a ticket',tkHint:'If your invoice could not be read or the automatic check is unavailable, send a photo and our team will review it manually.',tkTitle:'Manual review ticket',tkLead:'Attach a photo of your invoice (you can add more than one). Our team will review it manually and add your points if it meets the conditions.',tkStoreL:'Store name (optional)',tkNoteL:'Note (optional)',tkPhotos:'Invoice photos',tkCam:'Take a photo',tkGal:'Choose from gallery',tkSend:'Send ticket',tkBack:'Back',tkDone:'Your ticket was received',tkNoL:'Ticket number — keep it',tkDoneN:'Our team will review your invoice manually and contact you on your mobile number if needed.',tkAgain:'Back to the main page',eTk:'Attach at least one photo.',
@@ -196,11 +198,12 @@ eFn:'Enter first and family name (at least 2 characters each).',ePhone:'Enter a 
 eNotInv:'The image does not look like a purchase invoice. Take a clearer photo.',eRate:'Too many attempts. Please try later.',eAi:'Could not analyze the invoice. Try a clearer photo, or open a ticket with the button below.',eSvc:'Automatic check is unavailable right now. Open a ticket with the button below and our team will review your invoice.',eNet:'Connection failed. Check your internet and try again.',eMany:'Too many entries today. Please try later.',eStore:'Enter the store name for every invoice.'}};
 const $=i=>document.getElementById(i);
 let L='ar';try{const s=localStorage.getItem('atg-raffle-lang');L=s||((navigator.language||'').toLowerCase().startsWith('en')?'en':'ar')}catch(e){}
-let INV=[],LAST=null,BUSY=false;
+let INV=[],LAST=null,BUSY=false,PER=null,PREV=null,PTS=0;
+async function loadSt(){try{const r=await fetch(SB+'/rest/v1/rpc/atg_raffle_status',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_phone:/^[79]\d{7}$/.test(phone())?phone():null})});const j=await r.json();PER=j.period||null;PREV=j.totals||null;PTS=j.points||0}catch(e){}draw()}
 const AD=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cn=c=>L==='ar'?c.ar:c.en;
-function totals(){const t={};CATS.forEach(c=>t[c.id]=0);INV.forEach(v=>CATS.forEach(c=>t[c.id]+=v.counts[c.id]||0));return t}
+function totals(){const t={};CATS.forEach(c=>t[c.id]=PREV?(PREV[c.id]||0):0);INV.forEach(v=>CATS.forEach(c=>t[c.id]+=v.counts[c.id]||0));return t}
 const sets=()=>Math.min(...Object.values(totals()));
 function phone(){let p=AD($('ph').value).replace(/\D/g,'');if(p.length===11&&p.startsWith('968'))p=p.slice(3);return p}
 function tx(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
@@ -213,11 +216,13 @@ function draw(){const t=T[L],tt=totals();
   return `<div class="inv"><div class="top"><img alt="" src="${v.thumb}"><div style="flex:1;min-width:0"><small>${v.aiStore?t.storeOk:t.storeH}</small><input class="in${v.store.trim().length<2?' need':''}" data-i="${i}" value="${esc(v.store)}" maxlength="100" placeholder="${t.storePh}" aria-label="${t.store}"></div><button type="button" class="rm" data-rm="${i}">${t.rm}</button></div><div class="chips"><small style="width:100%;margin:0">${t.found}</small>${chips}</div></div>`}).join('');
  $('ck').innerHTML=CATS.map(c=>`<div class="ckr${tt[c.id]>0?' on':''}"><i aria-hidden="true">${tt[c.id]>0?'✓':'✗'}</i><b>${esc(cn(c))}${c.he?`<small>${L==='ar'?c.ha:c.he}</small>`:''}</b><em>${tt[c.id]}</em></div>`).join('');
  const miss=CATS.filter(c=>tt[c.id]<1).map(cn),s=sets(),bn=$('bn');
- if(!INV.length){bn.style.display='none'}else{bn.style.display='block';bn.className='banner '+(miss.length?'no':'ok');bn.textContent=miss.length?t.no(miss.join(L==='ar'?'، ':', ')):t.ok(s)}
+ const pe=$('per');pe.className='per'+(PER?'':' bad');pe.textContent=PER?t.per(PER.name,PER.start,PER.end)+(PREV?' · '+t.prev(PTS):''):t.noper;
+ const newP=INV.some(v=>CATS.some(c=>(v.counts[c.id]||0)>0));
+ if(!INV.length){bn.style.display='none'}else{bn.style.display='block';bn.className='banner '+(miss.length?'no':'ok');bn.textContent=miss.length?t.noA(miss.join(L==='ar'?'، ':', ')):t.okA(s)}
  $('more').textContent=!INV.length?'':INV.length>=3?t.maxm:t.more;$('upw').style.display=INV.length>=3?'none':'';
  const storesOk=INV.every(v=>v.store.trim().length>=2);
- $('go').disabled=BUSY||!INV.length||miss.length>0||!storesOk}
-$('invs').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;INV[+i].store=e.target.value;$('go').disabled=BUSY||!(INV.every(v=>v.store.trim().length>=2)&&CATS.every(c=>totals()[c.id]>0))});
+ $('go').disabled=BUSY||!PER||!INV.length||!newP||!storesOk}
+$('invs').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;INV[+i].store=e.target.value;draw()});
 $('invs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;INV.splice(+b.dataset.rm,1);draw()});
 $('lg').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('atg-raffle-lang',L)}catch(e){}tx()};
 function err(id,m){const e=$(id);e.textContent=m;e.style.display=m?'block':'none'}
@@ -230,6 +235,7 @@ async function pick(e){const f=e.target.files[0];e.target.value='';if(!f)return;
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok){const k=j.error;throw new Error(k==='rate'?'eRate':k==='no_key'||k==='no_credit'?'eSvc':k==='ai_fail'||k==='too_large'||k==='bad_image'?'eAi':'eNet')}
   if(!j.is_invoice)throw new Error('eNotInv');
+  if(PER&&j.date&&(j.date<PER.start||j.date>PER.end))throw new Error('eOut');
   INV.push({scan_id:j.scan_id,store:j.store||'',aiStore:!!j.store,counts:j.counts||{},thumb:url})}
  catch(x){const k=String(x.message||'');err('e0',t[k]||t.eNet)}
  BUSY=false;$('spin').style.display='none';draw()}
@@ -242,12 +248,12 @@ $('go').onclick=async()=>{const t=T[L];err('e1','');
  BUSY=true;draw();
  try{const r=await fetch(SB+'/rest/v1/rpc/atg_raffle_submit',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p:{first:$('fn').value.trim(),last:$('ln').value.trim(),phone:phone(),invoices:INV.map(v=>({scan_id:v.scan_id,store:v.store.trim()}))}})});
   const j=await r.json();
-  if(!r.ok){const m=String(j.message||'');throw new Error(m.includes('too_many')?'eMany':m.includes('bad_name')?'eFn':m.includes('bad_phone')?'ePhone':m.includes('bad_store')?'eStore':'eNet')}
+  if(!r.ok){const m=String(j.message||'');throw new Error(m.includes('too_many')?'eMany':m.includes('bad_name')?'eFn':m.includes('bad_phone')?'ePhone':m.includes('bad_store')?'eStore':m.includes('out_of_period')?'eOut':m.includes('no_period')?'eNoP':m.includes('no_products')?'eNoProd':'eNet')}
   LAST=j;fillDone();show(3)}
  catch(e){err('e1',t[e.message]||t.eNet)}
  BUSY=false;draw()};
-function fillDone(){$('dPts').textContent=LAST.points;$('dTot').textContent=LAST.total;$('dMon').textContent=LAST.month}
-$('again').onclick=()=>{INV=[];LAST=null;err('e0','');err('e1','');draw();show(1)};
+function fillDone(){const t=T[L],m=(LAST.missing||[]).map(id=>cn(CATS.find(c=>c.id===id))).join(L==='ar'?'، ':', ');$('dPts').textContent=LAST.points;$('dTot').textContent=LAST.total;$('dMon').textContent=LAST.period.name;$('tDoneN').textContent=(m?t.missL+m+'. ':t.doneAll+' ')+t.doneN}
+$('again').onclick=()=>{INV=[];LAST=null;err('e0','');err('e1','');loadSt();show(1)};
 let TK=[];
 function tkDraw(){const t=T[L];$('tkList').innerHTML=TK.map((f,i)=>`<div class="inv"><div class="top"><img alt="" src="${f.thumb}"><div style="flex:1"></div><button type="button" class="rm" data-tr="${i}">${t.rm}</button></div></div>`).join('');$('tkSend').disabled=BUSY||!TK.length}
 $('tkList').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;TK.splice(+b.dataset.tr,1);tkDraw()});
@@ -277,6 +283,8 @@ $('tkSend').onclick=async()=>{const t=T[L];err('e4','');if(!TK.length){err('e4',
  BUSY=false;tkDraw()};
 $('tkAgain').onclick=()=>{TK=[];INV=[];$('tkNote').value='';$('tkStore').value='';LAST=null;draw();show(1)};
 
+$('ph').addEventListener('input',()=>{if(/^[79]\d{7}$/.test(phone()))loadSt();else if(PREV){PREV=null;PTS=0;draw()}});
+loadSt();
 tx();
 </script>
 </body>
