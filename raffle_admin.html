@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مدیریت قرعه‌کشی</title>
+<script>try{var _s=sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x');if(!_s)location.replace('index.html')}catch(e){}</script>
+<style>body{margin:0;background:#0f1419;color:#e8e6df;font-family:Tajawal,Tahoma,sans-serif;padding:16px}h1{color:#C9A84C;font-size:20px}h2{font-size:16px;color:#C9A84C;margin:22px 0 8px}.c{background:#1a212a;border:1px solid #2c3744;border-radius:12px;padding:14px;margin-bottom:12px}input,select{background:#0f1419;color:#fff;border:1px solid #3a4756;border-radius:8px;padding:9px;font:inherit;margin:3px}button{background:#C9A84C;color:#111;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;margin:3px}button.s{background:#2c3744;color:#fff}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #2c3744;padding:6px;text-align:center}.ok{color:#5fd08b}.bad{color:#ff7b6e}a{color:#C9A84C}.cur{border-color:#C9A84C}</style></head><body>
+<a href="index.html">← خانه</a><h1>🎁 مدیریت قرعه‌کشی ماهانه</h1>
+<div class="c"><b>تعریف / ویرایش دوره</b><br><small>هر فاکتور فقط برای دوره‌ای که تاریخ آن داخل بازه‌اش باشد معتبر است. بازه‌ها نباید هم‌پوشانی داشته باشند.</small><br>
+<input id="pn" placeholder="نام دوره (مثلاً January 2027)"> از <input id="ps" type="date"> تا <input id="pe" type="date"> <button id="sv">ذخیره</button> <button class="s" id="nw">دوره جدید</button><div id="msg"></div></div>
+<h2>دوره‌ها</h2><div id="pl"></div>
+<h2>امتیاز شرکت‌کنندگان در دوره‌ی انتخاب‌شده</h2><div class="c"><table><thead><tr><th>#</th><th>نام</th><th>موبایل</th><th>فاکتور</th><th>نیتل</th><th>دست</th><th>ظرف</th><th>فلافی</th><th>کوکو</th><th>شیشه</th><th>لکه</th><th>امتیاز</th></tr></thead><tbody id="tb"></tbody></table><div id="sm"></div></div>
+<script>
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+let SS={};try{SS=JSON.parse(sessionStorage.getItem('atg_session')||localStorage.getItem('atg_session_x')||'{}')}catch(e){}
+const TK=SS.token||'',$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||'خطا');return j}
+let EID=null,CUR=null;
+async function load(pid){try{const d=await rpc('atg_raffle_admin',{p_token:TK,p_period:pid||null});CUR=d.current;
+ $('pl').innerHTML=d.periods.map(p=>`<div class="c${p.id===CUR?' cur':''}"><b>${esc(p.name)}</b> &nbsp; ${p.starts_on} → ${p.ends_on} <button class="s" data-v="${p.id}">نمایش امتیازها</button><button class="s" data-e="${p.id}" data-n="${esc(p.name)}" data-s="${p.starts_on}" data-t="${p.ends_on}">ویرایش</button></div>`).join('')||'<div class="c">دوره‌ای نیست</div>';
+ $('tb').innerHTML=d.rows.map((r,i)=>{const t=r.totals||{};return `<tr><td>${i+1}</td><td>${esc(r.name)}</td><td dir="ltr">${esc(r.phone)}</td><td>${r.invoices}</td>${['nitel','hand','dish','fluffy','coco','bglass','bstain'].map(c=>`<td class="${t[c]>0?'ok':'bad'}">${t[c]||0}</td>`).join('')}<td><b>${r.points}</b></td></tr>`}).join('')||'<tr><td colspan="12">هنوز شرکت‌کننده‌ای نیست</td></tr>';
+ $('sm').innerHTML='<small>مجموع امتیاز دوره: <b>'+d.rows.reduce((a,r)=>a+r.points,0)+'</b> — شرکت‌کنندهٔ دارای امتیاز: '+d.rows.filter(r=>r.points>0).length+'</small>'}catch(e){$('msg').innerHTML='<span class="bad">'+esc(e.message)+' (فقط ادمین)</span>'}}
+$('pl').onclick=e=>{const v=e.target.dataset.v,ed=e.target.dataset.e;if(v)load(v);if(ed){EID=ed;$('pn').value=e.target.dataset.n;$('ps').value=e.target.dataset.s;$('pe').value=e.target.dataset.t}};
+$('nw').onclick=()=>{EID=null;$('pn').value='';$('ps').value='';$('pe').value=''};
+$('sv').onclick=async()=>{try{await rpc('atg_raffle_period_set',{p_token:TK,p_name:$('pn').value,p_start:$('ps').value,p_end:$('pe').value,p_id:EID});$('msg').innerHTML='<span class="ok">ذخیره شد ✓</span>';EID=null;load(CUR)}catch(e){$('msg').innerHTML='<span class="bad">'+esc(e.message==='overlap'?'بازه با دورهٔ دیگر هم‌پوشانی دارد':e.message==='bad_input'?'نام یا تاریخ‌ها نادرست است':e.message)+'</span>'}};
+load();
+</script></body></html>
