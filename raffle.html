@@ -83,6 +83,7 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 .spin:before{content:'';display:inline-block;width:18px;height:18px;border:3px solid var(--bd);border-top-color:var(--tealD);border-radius:50%;margin-inline-end:8px;vertical-align:-3px;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.vf{background:#FFF4D6;border:2px solid #C9A84C;border-radius:14px;padding:12px 14px;margin:14px 0 6px;font-weight:700;line-height:1.6;color:#5a4300}.more{font-weight:700;margin:10px 0 4px}.inv input.in.need{border-color:#d33;background:#fff6f6}
 </style>
 </head>
 <body>
@@ -99,10 +100,12 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 <div class="two"><div><label class="f" for="fn" id="tFn"></label><input class="in" id="fn" autocomplete="given-name" maxlength="40"></div>
 <div><label class="f" for="ln" id="tLn"></label><input class="in" id="ln" autocomplete="family-name" maxlength="40"></div></div>
 <label class="f" for="ph" id="tPhone"></label><div class="phone"><span>+968</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="9XXX XXXX" maxlength="9"></div>
+<div class="vf" id="vf" role="note"></div>
 <label class="f" id="tInv"></label>
 <div id="invs"></div>
 <div class="spin" id="spin" role="status"></div>
-<div class="two"><label class="up" id="upc"><span aria-hidden="true" style="font-size:30px">📷</span><span id="tCam"></span><input id="cam" type="file" accept="image/*" capture="environment"></label>
+<p class="more" id="more"></p>
+<div class="two" id="upw"><label class="up" id="upc"><span aria-hidden="true" style="font-size:30px">📷</span><span id="tCam"></span><input id="cam" type="file" accept="image/*" capture="environment"></label>
 <label class="up" id="upg"><span aria-hidden="true" style="font-size:30px">🖼️</span><span id="tGal"></span><input id="file" type="file" accept="image/*"></label></div>
 <p class="hint" id="tInvH"></p>
 <div class="err" id="e0" role="alert"></div>
@@ -111,6 +114,29 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 <div class="banner" id="bn" role="status"></div>
 <div class="err" id="e1" role="alert"></div>
 <button class="btn" id="go" type="button" disabled></button>
+<button class="btn alt" id="tkOpen" type="button"></button>
+<p class="hint" id="tkHint"></p>
+</div>
+<!-- ticket -->
+<div class="sec" id="s4">
+<h3 id="tkTitle"></h3><p class="lead" id="tkLead"></p>
+<label class="f" for="tkStore" id="tkStoreL"></label><input class="in" id="tkStore" maxlength="100">
+<label class="f" for="tkNote" id="tkNoteL"></label><textarea class="in" id="tkNote" rows="3" maxlength="600" style="padding:12px 16px;min-height:90px"></textarea>
+<label class="f" id="tkPhotos"></label>
+<div id="tkList"></div>
+<div class="spin" id="tkSpin" role="status"></div>
+<div class="two"><label class="up"><span aria-hidden="true" style="font-size:30px">📷</span><span id="tkCam"></span><input id="tcam" type="file" accept="image/*" capture="environment"></label>
+<label class="up"><span aria-hidden="true" style="font-size:30px">🖼️</span><span id="tkGal"></span><input id="tfile" type="file" accept="image/*"></label></div>
+<div class="err" id="e4" role="alert"></div>
+<button class="btn" id="tkSend" type="button" disabled></button>
+<button class="btn alt" id="tkBack" type="button"></button>
+</div>
+<div class="sec" id="s5">
+<div class="ic" aria-hidden="true">🎫</div>
+<h3 style="text-align:center" id="tkDone"></h3>
+<div class="card"><div class="big" id="tkNo" dir="ltr"></div><p style="text-align:center;margin:4px 0 0" id="tkNoL"></p></div>
+<p class="lead" id="tkDoneN"></p>
+<button class="btn" id="tkAgain" type="button"></button>
 </div>
 <!-- step 3 done -->
 <div class="sec" id="s3">
@@ -141,15 +167,16 @@ how:'كيف تزيد فرصتك في الفوز؟',
 howL:['يقرأ النظام صورة فاتورتك تلقائيًا ويُظهر منتجاتنا وعددها.','إذا نقص منتج، أضف فاتورة أخرى — تُجمع الفواتير (حتى من متجرين) ويُعاد الفحص.','كل مجموعة كاملة (قطعة من كل مجموعة) = نقطة. ٢ من كل مجموعة = نقطتان.','سجّل فواتير أخرى لاحقًا بنفس الاسم والجوال وتتجمع نقاطك. الجوائز: ١٠٠ و٧٥ و٥٠ ريال عماني.'],
 fn:'الاسم',ln:'اسم العائلة',phone:'رقم الهاتف',
 inv:'فواتيرك',cam:'التقط صورة',gal:'اختر من المعرض',invH:'يجب أن يظهر اسم المتجر والتاريخ والمنتجات بوضوح.',
-store:'اسم المتجر (من الفاتورة)',storeH:'لم نتمكن من قراءة اسم المتجر — اكتبه يدويًا',storeOk:'اسم المتجر',found:'المنتجات المكتشفة',none:'لم يتم العثور على منتجاتنا في هذه الفاتورة',rm:'حذف',
+store:'اسم المتجر (من الفاتورة)',vf:'⚠️ مهم: سيتم التحقق من فواتير الفائزين مع المتجر الذي تم الشراء منه. يجب أن تكون الفاتورة حقيقية وصحيحة.',more:'هل لديك فاتورة أخرى؟ يمكنك إضافة حتى ٣ فواتير.',maxm:'وصلت إلى الحد الأقصى: ٣ فواتير.',storePh:'اكتب اسم المتجر هنا',storeH:'اكتب اسم المتجر يدويًا (لم نتمكن من قراءته)',storeOk:'اسم المتجر',found:'المنتجات المكتشفة',none:'لم يتم العثور على منتجاتنا في هذه الفاتورة',rm:'حذف',
 scan:'جارٍ تحليل الفاتورة…',ck:'شروط المشاركة',
 ok:n=>'✓ تستوفي الشروط — نقاطك: '+n,no:m=>'ينقصك: '+m+'. أضف فاتورة أخرى.',
 go:'إرسال المشاركة',
 done:'تم تسجيل مشاركتك!',doneP:'نقطة مضافة',tot:'مجموع نقاطك هذا الشهر',mon:'شهر السحب',
 doneN:'سيتم التحقق من فاتورة كل فائز لدى المتجر الذي اشترى منه قبل تسليم الجائزة.',again:'مشاركة جديدة',
 foot:'يتم التحقق من فواتير الفائزين لدى المتاجر. الجوائز: ١٠٠ / ٧٥ / ٥٠ ريال عماني.',
+tkOpen:'🎫 لم تنجح المراجعة؟ افتح تذكرة',tkHint:'إذا لم تُقرأ فاتورتك أو كانت المراجعة التلقائية غير متاحة، أرسل صورتها وسيراجعها فريقنا يدويًا.',tkTitle:'تذكرة مراجعة يدوية',tkLead:'أرفق صورة فاتورتك (يمكنك إضافة أكثر من صورة) وسيراجعها فريقنا يدويًا ويضيف نقاطك إذا استوفت الشروط.',tkStoreL:'اسم المتجر (اختياري)',tkNoteL:'ملاحظة (اختياري)',tkPhotos:'صور الفواتير',tkCam:'التقط صورة',tkGal:'اختر من المعرض',tkSend:'إرسال التذكرة',tkBack:'رجوع',tkDone:'تم استلام تذكرتك',tkNoL:'رقم التذكرة — احتفظ به',tkDoneN:'سيراجع فريقنا فاتورتك يدويًا ويتواصل معك على رقم الجوال إذا لزم الأمر.',tkAgain:'العودة للصفحة الرئيسية',eTk:'أرفق صورة واحدة على الأقل.',
 eFn:'أدخل الاسم واسم العائلة (حرفان على الأقل لكل منهما).',ePhone:'أدخل رقم جوال عماني صحيح (8 أرقام يبدأ بـ 7 أو 9).',
-eNotInv:'الصورة لا تبدو فاتورة شراء. التقط صورة أوضح للفاتورة.',eRate:'عدد كبير من المحاولات. حاول لاحقًا.',eAi:'تعذّر تحليل الفاتورة. حاول مرة أخرى بصورة أوضح.',eSvc:'الخدمة غير جاهزة حاليًا. حاول لاحقًا.',eNet:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',eMany:'عدد كبير من المشاركات اليوم. حاول لاحقًا.',eStore:'أدخل اسم المتجر لكل فاتورة.'},
+eNotInv:'الصورة لا تبدو فاتورة شراء. التقط صورة أوضح للفاتورة.',eRate:'عدد كبير من المحاولات. حاول لاحقًا.',eAi:'تعذّر تحليل الفاتورة. جرّب صورة أوضح، أو افتح تذكرة بالزر أدناه.',eSvc:'المراجعة التلقائية غير متاحة حاليًا. افتح تذكرة بالزر أدناه وسيراجع فريقنا فاتورتك.',eNet:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',eMany:'عدد كبير من المشاركات اليوم. حاول لاحقًا.',eStore:'أدخل اسم المتجر لكل فاتورة.'},
 en:{
 title:'Monthly Draw',lang:'عربي',hero:'Your invoice is your chance to win!',sub:'3 winners every month',
 reg:'Register your invoice',lead:'Your invoices must include at least one item from each product group in the list below.',
@@ -157,15 +184,16 @@ how:'How to increase your chances?',
 howL:['The system reads your invoice photo automatically and shows our products and their quantities.','If a product is missing, add another invoice — invoices are combined (even from two stores) and re-checked.','Each full set (one item from every group) = 1 point. Two of each group = 2 points.','Register more invoices later with the same name and mobile and your points add up. Prizes: OMR 100, 75 and 50.'],
 fn:'First name',ln:'Family name',phone:'Mobile number',
 inv:'Your invoices',cam:'Take a photo',gal:'Choose from gallery',invH:'The store name, date and products must be clearly visible.',
-store:'Store name (from the invoice)',storeH:'We could not read the store name — type it in',storeOk:'Store name',found:'Detected products',none:'None of our products were found on this invoice',rm:'Remove',
+store:'Store name (from the invoice)',vf:'⚠️ Important: the winners’ invoices will be verified with the store where the purchase was made. Your invoice must be real and genuine.',more:'Do you have another invoice? You can add up to 3 invoices.',maxm:'Maximum reached: 3 invoices.',storePh:'Type the store name here',storeH:'Type the store name manually (we could not read it)',storeOk:'Store name',found:'Detected products',none:'None of our products were found on this invoice',rm:'Remove',
 scan:'Analyzing invoice…',ck:'Entry conditions',
 ok:n=>'✓ You meet the conditions — your points: '+n,no:m=>'Missing: '+m+'. Add another invoice.',
 go:'Submit entry',
 done:'Your entry is registered!',doneP:'point(s) added',tot:'Your points this month',mon:'Draw month',
 doneN:'Each winner\'s invoice is verified with the store they bought from before the prize is handed over.',again:'New entry',
 foot:'Winners\' invoices are verified with the stores. Prizes: OMR 100 / 75 / 50.',
+tkOpen:'🎫 Check not working? Open a ticket',tkHint:'If your invoice could not be read or the automatic check is unavailable, send a photo and our team will review it manually.',tkTitle:'Manual review ticket',tkLead:'Attach a photo of your invoice (you can add more than one). Our team will review it manually and add your points if it meets the conditions.',tkStoreL:'Store name (optional)',tkNoteL:'Note (optional)',tkPhotos:'Invoice photos',tkCam:'Take a photo',tkGal:'Choose from gallery',tkSend:'Send ticket',tkBack:'Back',tkDone:'Your ticket was received',tkNoL:'Ticket number — keep it',tkDoneN:'Our team will review your invoice manually and contact you on your mobile number if needed.',tkAgain:'Back to the main page',eTk:'Attach at least one photo.',
 eFn:'Enter first and family name (at least 2 characters each).',ePhone:'Enter a valid Omani mobile number (8 digits starting with 7 or 9).',
-eNotInv:'The image does not look like a purchase invoice. Take a clearer photo.',eRate:'Too many attempts. Please try later.',eAi:'Could not analyze the invoice. Try again with a clearer photo.',eSvc:'The service is not ready right now. Please try later.',eNet:'Connection failed. Check your internet and try again.',eMany:'Too many entries today. Please try later.',eStore:'Enter the store name for every invoice.'}};
+eNotInv:'The image does not look like a purchase invoice. Take a clearer photo.',eRate:'Too many attempts. Please try later.',eAi:'Could not analyze the invoice. Try a clearer photo, or open a ticket with the button below.',eSvc:'Automatic check is unavailable right now. Open a ticket with the button below and our team will review your invoice.',eNet:'Connection failed. Check your internet and try again.',eMany:'Too many entries today. Please try later.',eStore:'Enter the store name for every invoice.'}};
 const $=i=>document.getElementById(i);
 let L='ar';try{const s=localStorage.getItem('atg-raffle-lang');L=s||((navigator.language||'').toLowerCase().startsWith('en')?'en':'ar')}catch(e){}
 let INV=[],LAST=null,BUSY=false;
@@ -176,16 +204,17 @@ function totals(){const t={};CATS.forEach(c=>t[c.id]=0);INV.forEach(v=>CATS.forE
 const sets=()=>Math.min(...Object.values(totals()));
 function phone(){let p=AD($('ph').value).replace(/\D/g,'');if(p.length===11&&p.startsWith('968'))p=p.slice(3);return p}
 function tx(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
- const m={tTitle:'title',lg:'lang',tHero:'hero',tSub:'sub',tReg:'reg',tLead:'lead',tHow:'how',tFn:'fn',tLn:'ln',tPhone:'phone',tInv:'inv',tCam:'cam',tGal:'gal',tInvH:'invH',tCk:'ck',go:'go',tDone:'done',tDoneP:'doneP',tTot:'tot',tMon:'mon',tDoneN:'doneN',again:'again',tFoot:'foot',spin:'scan'};
+ const m={vf:'vf',tTitle:'title',lg:'lang',tHero:'hero',tSub:'sub',tReg:'reg',tLead:'lead',tHow:'how',tFn:'fn',tLn:'ln',tPhone:'phone',tInv:'inv',tCam:'cam',tGal:'gal',tInvH:'invH',tCk:'ck',go:'go',tDone:'done',tDoneP:'doneP',tTot:'tot',tMon:'mon',tDoneN:'doneN',again:'again',tFoot:'foot',spin:'scan',tkOpen:'tkOpen',tkHint:'tkHint',tkTitle:'tkTitle',tkLead:'tkLead',tkStoreL:'tkStoreL',tkNoteL:'tkNoteL',tkPhotos:'tkPhotos',tkCam:'tkCam',tkGal:'tkGal',tkSend:'tkSend',tkBack:'tkBack',tkDone:'tkDone',tkNoL:'tkNoL',tkDoneN:'tkDoneN',tkAgain:'tkAgain',tkSpin:'scan'};
  for(const k in m)$(k).textContent=t[m[k]];
  $('tHowL').innerHTML=t.howL.map(x=>'<li>'+x+'</li>').join('');
  draw();if(LAST)fillDone()}
 function draw(){const t=T[L],tt=totals();
  $('invs').innerHTML=INV.map((v,i)=>{const chips=CATS.filter(c=>v.counts[c.id]>0).map(c=>`<span class="chip">${esc(cn(c))} × ${v.counts[c.id]}</span>`).join('')||`<span class="chip no">${t.none}</span>`;
-  return `<div class="inv"><div class="top"><img alt="" src="${v.thumb}"><div style="flex:1;min-width:0"><small>${v.aiStore?t.storeOk:t.storeH}</small><input class="in" data-i="${i}" value="${esc(v.store)}" maxlength="100" aria-label="${t.store}"></div><button type="button" class="rm" data-rm="${i}">${t.rm}</button></div><div class="chips"><small style="width:100%;margin:0">${t.found}</small>${chips}</div></div>`}).join('');
+  return `<div class="inv"><div class="top"><img alt="" src="${v.thumb}"><div style="flex:1;min-width:0"><small>${v.aiStore?t.storeOk:t.storeH}</small><input class="in${v.store.trim().length<2?' need':''}" data-i="${i}" value="${esc(v.store)}" maxlength="100" placeholder="${t.storePh}" aria-label="${t.store}"></div><button type="button" class="rm" data-rm="${i}">${t.rm}</button></div><div class="chips"><small style="width:100%;margin:0">${t.found}</small>${chips}</div></div>`}).join('');
  $('ck').innerHTML=CATS.map(c=>`<div class="ckr${tt[c.id]>0?' on':''}"><i aria-hidden="true">${tt[c.id]>0?'✓':'✗'}</i><b>${esc(cn(c))}${c.he?`<small>${L==='ar'?c.ha:c.he}</small>`:''}</b><em>${tt[c.id]}</em></div>`).join('');
  const miss=CATS.filter(c=>tt[c.id]<1).map(cn),s=sets(),bn=$('bn');
  if(!INV.length){bn.style.display='none'}else{bn.style.display='block';bn.className='banner '+(miss.length?'no':'ok');bn.textContent=miss.length?t.no(miss.join(L==='ar'?'، ':', ')):t.ok(s)}
+ $('more').textContent=!INV.length?'':INV.length>=3?t.maxm:t.more;$('upw').style.display=INV.length>=3?'none':'';
  const storesOk=INV.every(v=>v.store.trim().length>=2);
  $('go').disabled=BUSY||!INV.length||miss.length>0||!storesOk}
 $('invs').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;INV[+i].store=e.target.value;$('go').disabled=BUSY||!(INV.every(v=>v.store.trim().length>=2)&&CATS.every(c=>totals()[c.id]>0))});
@@ -194,18 +223,18 @@ $('lg').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('atg-raffle-l
 function err(id,m){const e=$(id);e.textContent=m;e.style.display=m?'block':'none'}
 function compress(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.85);res(url)};im.src=r.result};r.readAsDataURL(f)})}
 async function pick(e){const f=e.target.files[0];e.target.value='';if(!f)return;const t=T[L];err('e0','');
- if(INV.length>=8)return;
+ if(INV.length>=3)return;
  BUSY=true;$('spin').style.display='block';draw();
  try{const url=await compress(f);
   const r=await fetch(SB+'/functions/v1/raffle-scan',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({image_b64:url.split(',')[1],media_type:'image/jpeg'})});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.ok){const k=j.error;throw new Error(k==='rate'?'eRate':k==='no_key'?'eSvc':k==='ai_fail'||k==='too_large'||k==='bad_image'?'eAi':'eNet')}
+  if(!r.ok||!j.ok){const k=j.error;throw new Error(k==='rate'?'eRate':k==='no_key'||k==='no_credit'?'eSvc':k==='ai_fail'||k==='too_large'||k==='bad_image'?'eAi':'eNet')}
   if(!j.is_invoice)throw new Error('eNotInv');
   INV.push({scan_id:j.scan_id,store:j.store||'',aiStore:!!j.store,counts:j.counts||{},thumb:url})}
  catch(x){const k=String(x.message||'');err('e0',t[k]||t.eNet)}
  BUSY=false;$('spin').style.display='none';draw()}
 $('file').onchange=pick;$('cam').onchange=pick;
-function show(n){['s1','s3'].forEach(i=>$(i).classList.toggle('show',i==='s'+n));scrollTo({top:0,behavior:'smooth'})}
+function show(n){['s1','s3','s4','s5'].forEach(i=>$(i).classList.toggle('show',i==='s'+n));scrollTo({top:0,behavior:'smooth'})}
 $('go').onclick=async()=>{const t=T[L];err('e1','');
  if($('fn').value.trim().length<2||$('ln').value.trim().length<2){err('e1',t.eFn);$('fn').focus();return}
  if(!/^[79]\d{7}$/.test(phone())){err('e1',t.ePhone);$('ph').focus();return}
@@ -219,6 +248,35 @@ $('go').onclick=async()=>{const t=T[L];err('e1','');
  BUSY=false;draw()};
 function fillDone(){$('dPts').textContent=LAST.points;$('dTot').textContent=LAST.total;$('dMon').textContent=LAST.month}
 $('again').onclick=()=>{INV=[];LAST=null;err('e0','');err('e1','');draw();show(1)};
+let TK=[];
+function tkDraw(){const t=T[L];$('tkList').innerHTML=TK.map((f,i)=>`<div class="inv"><div class="top"><img alt="" src="${f.thumb}"><div style="flex:1"></div><button type="button" class="rm" data-tr="${i}">${t.rm}</button></div></div>`).join('');$('tkSend').disabled=BUSY||!TK.length}
+$('tkList').addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;TK.splice(+b.dataset.tr,1);tkDraw()});
+$('tkOpen').onclick=()=>{const t=T[L];err('e1','');
+ if($('fn').value.trim().length<2||$('ln').value.trim().length<2){err('e1',t.eFn);$('fn').focus();return}
+ if(!/^[79]\d{7}$/.test(phone())){err('e1',t.ePhone);$('ph').focus();return}
+ if(!$('tkStore').value&&INV.length&&INV[0].store)$('tkStore').value=INV[0].store;
+ err('e4','');tkDraw();show(4)};
+$('tkBack').onclick=()=>show(1);
+async function tpick(e){const f=e.target.files[0];e.target.value='';if(!f)return;const t=T[L];err('e4','');if(TK.length>=8)return;
+ BUSY=true;$('tkSpin').style.display='block';tkDraw();
+ try{const url=await compress(f);
+  const r=await fetch(SB+'/functions/v1/raffle-scan',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({skip_ai:true,image_b64:url.split(',')[1],media_type:'image/jpeg'})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(j.error==='rate'?'eRate':'eNet');
+  TK.push({scan_id:j.scan_id,thumb:url})}
+ catch(x){err('e4',t[String(x.message)]||t.eNet)}
+ BUSY=false;$('tkSpin').style.display='none';tkDraw()}
+$('tfile').onchange=tpick;$('tcam').onchange=tpick;
+$('tkSend').onclick=async()=>{const t=T[L];err('e4','');if(!TK.length){err('e4',t.eTk);return}
+ BUSY=true;tkDraw();
+ try{const r=await fetch(SB+'/rest/v1/rpc/atg_raffle_ticket',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p:{first:$('fn').value.trim(),last:$('ln').value.trim(),phone:phone(),store:$('tkStore').value.trim(),note:$('tkNote').value.trim(),scan_ids:TK.map(f=>f.scan_id)}})});
+  const j=await r.json();
+  if(!r.ok){const m=String(j.message||'');throw new Error(m.includes('too_many')?'eMany':'eNet')}
+  $('tkNo').textContent='#'+j.ticket;show(5)}
+ catch(e){err('e4',t[e.message]||t.eNet)}
+ BUSY=false;tkDraw()};
+$('tkAgain').onclick=()=>{TK=[];INV=[];$('tkNote').value='';$('tkStore').value='';LAST=null;draw();show(1)};
+
 tx();
 </script>
 </body>
