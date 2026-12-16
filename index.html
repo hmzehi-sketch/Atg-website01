@@ -1435,6 +1435,7 @@
     { key:'orgroles', icon:'🏢', name:'Units & Roles', desc:'واحدها و نقش‌ها<br>شرح وظایف و اختیارات', href:'roles.html', label:'🏢 Roles' },
     { key:'hr', icon:'👥', name:'Human Resources', desc:'منابع انسانی<br>کاربران و نقش‌ها', href:'hr.html', label:'👥 HR' },
     { key:'audit', icon:'📜', name:'Activity Log', desc:'گزارش فعالیت‌ها<br>چه کسی، چه زمانی، چه تغییری', href:'audit.html', label:'📜 Log' },
+    { key:'raffle', icon:'🎁', name:'Monthly Draw Admin', desc:'مدیریت قرعه‌کشی ماهانه<br>دوره‌ها و امتیاز مشتریان', href:'raffle_admin.html', label:'🎁 Draw' },
     { key:'customers', icon:'👥', name:'Customers', desc:'مشتریان، مسیرها، کلاس<br>لیست انتظار و تخصیص ویزیتور', href:'customers.html', label:'👥 Customers' },
     { key:'myday', icon:'📅', name:'My Day', desc:'برنامه امروز، هدف و پورسانت<br>مسیر بهینه ویزیت', href:'my_day.html', label:'📅 My Day' }
   ];
@@ -1472,7 +1473,7 @@
 
     let allowed = user.role === 'admin' ? APP_REG.map(a => a.key) : userApps(user).slice();
     if (['field_visitor','salesperson','supervisor','agent','sales_manager'].includes(user.role) && !allowed.includes('myday')) allowed.push('myday');
-    html += APP_REG.filter(a => allowed.includes(a.key)).map(a => `
+    html += APP_REG.filter(a => allowed.includes(a.key) && (a.key !== 'raffle' || user.role === 'admin')).map(a => `
       <a class="app-card" href="${a.href}" target="_blank">
         <span class="app-card-icon">${a.icon}</span>
         <div class="app-card-name">${a.name}</div>
