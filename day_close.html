@@ -52,6 +52,7 @@ function tgt(d){const r=D[d.date]||{};const q={};P.forEach(p=>q[p.k]=tProd(r,d,p
 function act(d){const r=D[d.date];if(!r||r.sales==null&&!P.some(p=>r[p.k]!=null))return null;const q={};P.forEach(p=>q[p.k]=num(r[p.k])||0);return{sales:num(r.sales)||0,q}}
 const isHol=d=>d.s===0&&d.v===0&&d.j===0;
 const hasRep=v=>!!(v&&[v.summary,v.talk,v.actions,v.decisions,v.next_steps].some(x=>x&&String(x).trim()));
+const isV=v=>!!(v&&(v.visited_at||v.report_at||hasRep(v)));
 function st(m,c){const e=$('tst');e.textContent=m||'';e.style.color=c||'#9fb0c8'}
 let VNAME='';
 async function init(){try{VIS=(await rpc('atg_visitors_list',{p_token:TK}))||[]}catch(e){}
@@ -89,16 +90,16 @@ function render(){const d=days.find(x=>x.date===DAY),rt=RATE;X={};
  // 1) visits vs plan
  const cust=PLAN.flatMap(r=>(r.customers||[]).map(s=>Object.assign({route:r.name},s)));
  const inPlan=new Set(cust.map(s=>s.id));
- const visited=cust.filter(s=>CV[s.id]&&CV[s.id].visited_at),verified=visited.filter(s=>CV[s.id].status==='ok'),reported=cust.filter(s=>hasRep(CV[s.id])),
-  extra=Object.keys(CV).filter(id=>!inPlan.has(id)&&CV[id].visited_at);
+ const visited=cust.filter(s=>isV(CV[s.id])),verified=visited.filter(s=>CV[s.id].status==='ok'),reported=cust.filter(s=>hasRep(CV[s.id])),
+  extra=Object.keys(CV).filter(id=>!inPlan.has(id)&&isV(CV[id]));
  const pct=(a,b)=>b?Math.round(100*a/b)+'٪':'—';
  h+=`<h2>۱) گزارش ویزیت در برابر برنامه</h2>`;
  if(!cust.length)h+='<div class="note w">برای این روز برنامهٔ مسیر ثبت نشده است.</div>';
  const kv=(l,v,c)=>`<div class="k"><small>${l}</small><b class="${c||''}">${v}</b></div>`;
- h+=`<div class="kp">${kv('مشتری در برنامه',cust.length)}${kv('ویزیت (Check-in) شده',visited.length+' — '+pct(visited.length,cust.length),visited.length<cust.length?'r':'g')}${kv('موقعیت تأییدشده',verified.length)}${kv('گزارش نوشته‌شده',reported.length+' — '+pct(reported.length,cust.length),reported.length<cust.length?'r':'g')}${kv('ویزیت خارج از برنامه',extra.length)}${d?kv('هدف تعداد ویزیت روز',d.v):''}</div>`;
- const vrows=cust.map(s=>{const v=CV[s.id]||{},vi=!!v.visited_at,rp=hasRep(v);
-  const stt=!vi?'<span class="bd no">ویزیت نشده</span>':v.status==='ok'?'<span class="bd ok">✓ تأیید</span>':v.status==='near'?'<span class="bd wn">⚠ نزدیک</span>':v.status==='far'?'<span class="bd no">✗ دور</span>':'<span class="bd wn">ثبت شد</span>';
-  return {r:s.route,n:s.name,vi,st:stt,tm:vi?hm(v.visited_at):'',dm:v.distance_m!=null&&vi?Math.round(v.distance_m):'',rp,sum:(v.summary||'').slice(0,140),nx:(v.next_steps||'').slice(0,100)}});
+ h+=`<div class="kp">${kv('مشتری در برنامه',cust.length)}${kv('ویزیت‌شده (Check-in یا گزارش)',visited.length+' — '+pct(visited.length,cust.length),visited.length<cust.length?'r':'g')}${kv('موقعیت تأییدشده',verified.length)}${kv('گزارش نوشته‌شده',reported.length+' — '+pct(reported.length,cust.length),reported.length<cust.length?'r':'g')}${kv('ویزیت خارج از برنامه',extra.length)}${d?kv('هدف تعداد ویزیت روز',d.v):''}</div>`;
+ const vrows=cust.map(s=>{const v=CV[s.id]||{},vi=isV(v),rp=hasRep(v);
+  const stt=!vi?'<span class="bd no">ویزیت نشده</span>':!v.visited_at?'<span class="bd ok">✓ ویزیت (با گزارش)</span>':v.status==='ok'?'<span class="bd ok">✓ تأیید</span>':v.status==='near'?'<span class="bd wn">⚠ نزدیک</span>':v.status==='far'?'<span class="bd no">✗ دور</span>':'<span class="bd wn">ثبت شد</span>';
+  return {r:s.route,n:s.name,vi,st:stt,tm:vi?hm(v.visited_at||v.report_at):'',dm:v.distance_m!=null&&v.visited_at?Math.round(v.distance_m):'',rp,sum:(v.summary||'').slice(0,140),nx:(v.next_steps||'').slice(0,100)}});
  X.visits=vrows;
  h+=`<div class="tw"><table><tr><th>مسیر</th><th>مشتری</th><th>وضعیت ویزیت</th><th>ساعت</th><th>فاصله (m)</th><th>گزارش</th><th>خلاصه گزارش</th><th>اقدام بعدی</th></tr>${vrows.map(r=>`<tr><td>${esc(r.r)}</td><td>${esc(r.n)}</td><td>${r.st}</td><td dir="ltr">${r.tm}</td><td dir="ltr">${r.dm}</td><td>${r.rp?'<span class="bd ok">✓</span>':'<span class="bd no">ندارد</span>'}</td><td style="text-align:right">${esc(r.sum)}</td><td style="text-align:right">${esc(r.nx)}</td></tr>`).join('')||'<tr><td colspan="8" class="mu">—</td></tr>'}</table></div>`;
  const miss=vrows.filter(r=>!r.vi).map(r=>r.n),norep=vrows.filter(r=>r.vi&&!r.rp).map(r=>r.n);
