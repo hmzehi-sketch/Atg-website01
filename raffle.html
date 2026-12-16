@@ -62,6 +62,26 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 .ok{color:var(--ok)}.ic{width:84px;height:84px;margin:6px auto 10px;border-radius:50%;background:#EAF7F0;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--ok)}
 .sm{font-size:13px;color:var(--mu);text-align:center;margin:18px 6px 0}
 .sec{display:none}.sec.show{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inv{background:#fff;border:1.5px solid var(--bd);border-radius:18px;padding:12px;margin:0 0 12px}
+.inv .top{display:flex;gap:10px;align-items:flex-start}
+.inv img{width:64px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--bd);flex:none}
+.inv .in{min-height:48px;font-size:16px}
+.inv small{display:block;color:var(--mu);font-size:12px;margin:0 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:#EAF7F0;color:#12643F;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.chip.no{background:#f3f3f3;color:#777}
+.rm{border:0;background:transparent;color:var(--bad);font:inherit;font-weight:700;cursor:pointer;min-height:44px;padding:0 6px}
+.ck{display:grid;gap:6px}
+.ckr{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--bd);border-radius:14px;padding:10px 12px}
+.ckr i{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;background:#f1d9d5;color:var(--bad)}
+.ckr.on{border-color:var(--ok);background:#EAF7F0}.ckr.on i{background:var(--ok);color:#fff}
+.ckr b{flex:1;font-size:15px}.ckr small{display:block;color:var(--mu);font-weight:400;font-size:12px}.ckr em{font-style:normal;font-weight:800;font-size:18px}
+.banner{margin:14px 0 0;padding:14px;border-radius:14px;font-weight:800;font-size:16px}
+.banner.ok{background:#EAF7F0;color:#12643F}.banner.no{background:#FFF4DC;color:#7A4B00}
+.spin{display:none;margin:10px 0;text-align:center;font-weight:700;color:var(--tealD)}
+.spin:before{content:'';display:inline-block;width:18px;height:18px;border:3px solid var(--bd);border-top-color:var(--tealD);border-radius:50%;margin-inline-end:8px;vertical-align:-3px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -76,26 +96,20 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 <h3 id="tReg"></h3>
 <p class="lead" id="tLead"></p>
 <details><summary id="tHow"></summary><ul id="tHowL"></ul></details>
-<label class="f" for="nm" id="tName"></label><input class="in" id="nm" autocomplete="name" maxlength="80">
+<div class="two"><div><label class="f" for="fn" id="tFn"></label><input class="in" id="fn" autocomplete="given-name" maxlength="40"></div>
+<div><label class="f" for="ln" id="tLn"></label><input class="in" id="ln" autocomplete="family-name" maxlength="40"></div></div>
 <label class="f" for="ph" id="tPhone"></label><div class="phone"><span>+968</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="9XXX XXXX" maxlength="9"></div>
-<label class="f" for="stn" id="tStore"></label><input class="in" id="stn" maxlength="100" autocomplete="off">
-<label class="f" id="tProd"></label><p class="lead" style="font-size:14px;margin:-4px 0 10px;color:var(--mu)" id="tProdH"></p>
-<div class="prods" id="prods"></div>
-<div class="meter"><span id="mCnt"></span><span id="mPts"></span></div>
 <label class="f" id="tInv"></label>
+<div id="invs"></div>
+<div class="spin" id="spin" role="status"></div>
 <label class="up" id="upl"><span aria-hidden="true" style="font-size:30px">📷</span><span id="tUp"></span><input id="file" type="file" accept="image/*"></label>
-<img class="thumb" id="th" alt="">
 <p class="hint" id="tInvH"></p>
+<div class="err" id="e0" role="alert"></div>
+<label class="f" id="tCk"></label>
+<div class="ck" id="ck"></div>
+<div class="banner" id="bn" role="status"></div>
 <div class="err" id="e1" role="alert"></div>
-<button class="btn" id="go" type="button"></button>
-</div>
-<!-- step 2 review -->
-<div class="sec" id="s2">
-<h3 id="tRev"></h3><p class="lead" id="tRevL"></p>
-<div class="card" id="rv"></div>
-<div class="err" id="e2" role="alert"></div>
-<button class="btn" id="send" type="button"></button>
-<button class="btn alt" id="back" type="button"></button>
+<button class="btn" id="go" type="button" disabled></button>
 </div>
 <!-- step 3 done -->
 <div class="sec" id="s3">
@@ -111,91 +125,98 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 </div>
 <script>
 const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
-const PR=[
-['Nitel Masala Chai (sugar free)','نايتل شاي ماسالا (بدون سكر)'],
-['Nitel Caffè Latte (sugar free)','نايتل كافيه لاتيه (بدون سكر)'],
-['Nolin Hand Wash — Economy (pink)','نولين سائل غسل اليدين — اقتصادي (وردي)'],
-['Nolin Hand Wash — Premium (blue)','نولين سائل غسل اليدين — بريميوم (أزرق)'],
-['Nolin Hand Wash — Gold Series','نولين سائل غسل اليدين — السلسلة الذهبية'],
-['Fluffy Facial Tissues','فلافي مناديل ورقية'],
-['Cocozar Coconut Charcoal (72 pcs)','كوكوزار فحم جوز الهند (٧٢ قطعة)'],
-['Brillix Glass & Stain Remover','بريليكس منظف الزجاج ومزيل البقع'],
-['Brillix Spotless Stain Cleaner','بريليكس منظف البقع']];
+const CATS=[
+{id:'nitel',en:'Nitel instant drinks',ar:'نايتل — مشروبات فورية',he:'any of the 10 flavours',ha:'أي نكهة من النكهات العشر'},
+{id:'hand',en:'Nolin hand wash',ar:'نولين سائل غسل اليدين',he:'any of the 3 classes',ha:'أي فئة من الفئات الثلاث'},
+{id:'dish',en:'Nolin dish wash',ar:'نولين سائل غسل الأطباق',he:'any of the 3 classes',ha:'أي فئة من الفئات الثلاث'},
+{id:'fluffy',en:'Fluffy tissues',ar:'فلافي مناديل ورقية'},
+{id:'coco',en:'Cocozar charcoal',ar:'كوكوزار فحم جوز الهند'},
+{id:'bglass',en:'Brillix glass & stain remover',ar:'بريليكس منظف الزجاج ومزيل البقع'},
+{id:'bstain',en:'Brillix spotless stain cleaner',ar:'بريليكس منظف البقع'}];
 const T={ar:{
 title:'السحب الشهري',lang:'English',hero:'فاتورتك فرصتك للفوز!',sub:'٣ فائزين كل شهر',
-reg:'سجّل فاتورتك',lead:'تأكّد من أن فاتورتك تضمّ قطعة واحدة على الأقل من كل منتج من المنتجات التسعة أعلاه.',
+reg:'سجّل فاتورتك',lead:'يجب أن تضمّ فواتيرك قطعة واحدة على الأقل من كل مجموعة منتجات في القائمة أدناه.',
 how:'كيف تزيد فرصتك في الفوز؟',
-howL:['كل مجموعة كاملة (قطعة من كل منتج) تمنحك نقطة. ٢ من كل منتج = نقطتان.','سجّل أكثر من فاتورة بنفس الاسم ورقم الجوال وتتجمع نقاطك.','يمكنك الشراء من أكثر من متجر؛ تُحسب نقاط كل فاتورة مستوفية للشرط.','الجوائز الشهرية: ١٠٠ و٧٥ و٥٠ ريال عماني. كلما زادت نقاطك زادت فرصتك.'],
-name:'الاسم',phone:'رقم الهاتف',store:'اسم المتجر الذي اشتريت منه',
-prod:'المنتجات في فاتورتك',prodH:'حدّد عدد القطع من كل منتج كما في فاتورتك.',cnt:n=>n+' / 9 منتجات',pts:n=>'النقاط: '+n,
-inv:'صورة الفاتورة',up:'التقط صورة أو اختر من المعرض',invH:'يجب أن يظهر اسم المتجر والتاريخ والمنتجات والمبلغ بوضوح.',
-go:'مراجعة المشاركة ←',rev:'راجع مشاركتك',revL:'تأكّد من صحة البيانات قبل الإرسال.',send:'إرسال المشاركة',back:'تعديل',
-rName:'الاسم',rPhone:'الهاتف',rStore:'المتجر',rPts:'نقاط هذه الفاتورة',rInv:'الفاتورة',
-done:'تم تسجيل مشاركتك!',doneP:'نقطة مضافة من هذه الفاتورة',tot:'مجموع نقاطك هذا الشهر',mon:'شهر السحب',
-doneN:'سيتم التحقق من فاتورة كل فائز لدى المتجر الذي اشترى منه قبل تسليم الجائزة.',again:'تسجيل فاتورة أخرى',
+howL:['يقرأ النظام صورة فاتورتك تلقائيًا ويُظهر منتجاتنا وعددها.','إذا نقص منتج، أضف فاتورة أخرى — تُجمع الفواتير (حتى من متجرين) ويُعاد الفحص.','كل مجموعة كاملة (قطعة من كل مجموعة) = نقطة. ٢ من كل مجموعة = نقطتان.','سجّل فواتير أخرى لاحقًا بنفس الاسم والجوال وتتجمع نقاطك. الجوائز: ١٠٠ و٧٥ و٥٠ ريال عماني.'],
+fn:'الاسم',ln:'اسم العائلة',phone:'رقم الهاتف',
+inv:'فواتيرك',up:'أضف صورة فاتورة (التقط أو اختر من المعرض)',invH:'يجب أن يظهر اسم المتجر والتاريخ والمنتجات بوضوح.',
+store:'اسم المتجر (من الفاتورة)',storeH:'لم نتمكن من قراءة اسم المتجر — اكتبه يدويًا',storeOk:'اسم المتجر',found:'المنتجات المكتشفة',none:'لم يتم العثور على منتجاتنا في هذه الفاتورة',rm:'حذف',
+scan:'جارٍ تحليل الفاتورة…',ck:'شروط المشاركة',
+ok:n=>'✓ تستوفي الشروط — نقاطك: '+n,no:m=>'ينقصك: '+m+'. أضف فاتورة أخرى.',
+go:'إرسال المشاركة',
+done:'تم تسجيل مشاركتك!',doneP:'نقطة مضافة',tot:'مجموع نقاطك هذا الشهر',mon:'شهر السحب',
+doneN:'سيتم التحقق من فاتورة كل فائز لدى المتجر الذي اشترى منه قبل تسليم الجائزة.',again:'مشاركة جديدة',
 foot:'يتم التحقق من فواتير الفائزين لدى المتاجر. الجوائز: ١٠٠ / ٧٥ / ٥٠ ريال عماني.',
-eName:'أدخل الاسم (حرفان على الأقل).',ePhone:'أدخل رقم جوال عماني صحيح (8 أرقام يبدأ بـ 7 أو 9).',eStore:'أدخل اسم المتجر.',
-eNot:'يجب أن تحتوي الفاتورة على قطعة واحدة على الأقل من كل المنتجات التسعة.',eImg:'أرفق صورة الفاتورة.',
-eNet:'تعذّر الإرسال. تحقّق من الاتصال وحاول مرة أخرى.',eMany:'عدد كبير من المشاركات اليوم. حاول لاحقًا.'},
+eFn:'أدخل الاسم واسم العائلة (حرفان على الأقل لكل منهما).',ePhone:'أدخل رقم جوال عماني صحيح (8 أرقام يبدأ بـ 7 أو 9).',
+eNotInv:'الصورة لا تبدو فاتورة شراء. التقط صورة أوضح للفاتورة.',eRate:'عدد كبير من المحاولات. حاول لاحقًا.',eAi:'تعذّر تحليل الفاتورة. حاول مرة أخرى بصورة أوضح.',eSvc:'الخدمة غير جاهزة حاليًا. حاول لاحقًا.',eNet:'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.',eMany:'عدد كبير من المشاركات اليوم. حاول لاحقًا.',eStore:'أدخل اسم المتجر لكل فاتورة.'},
 en:{
 title:'Monthly Draw',lang:'عربي',hero:'Your invoice is your chance to win!',sub:'3 winners every month',
-reg:'Register your invoice',lead:'Make sure your invoice includes at least one piece of each of the nine products above.',
+reg:'Register your invoice',lead:'Your invoices must include at least one item from each product group in the list below.',
 how:'How to increase your chances?',
-howL:['Each full set (one of every product) earns 1 point. Two of each product = 2 points.','Register more than one invoice with the same name and mobile number and your points add up.','You can buy from more than one store; every invoice that meets the condition counts.','Monthly prizes: OMR 100, 75 and 50. More points means a better chance.'],
-name:'Name',phone:'Mobile number',store:'Store you bought from',
-prod:'Products on your invoice',prodH:'Set the number of pieces of each product as shown on your invoice.',cnt:n=>n+' / 9 products',pts:n=>'Points: '+n,
-inv:'Invoice photo',up:'Take a photo or choose from gallery',invH:'The store name, date, products and amount must be clearly visible.',
-go:'Review entry →',rev:'Review your entry',revL:'Check your details before sending.',send:'Submit entry',back:'Edit',
-rName:'Name',rPhone:'Mobile',rStore:'Store',rPts:'Points for this invoice',rInv:'Invoice',
-done:'Your entry is registered!',doneP:'point(s) added from this invoice',tot:'Your points this month',mon:'Draw month',
-doneN:'Each winner\'s invoice is verified with the store they bought from before the prize is handed over.',again:'Register another invoice',
+howL:['The system reads your invoice photo automatically and shows our products and their quantities.','If a product is missing, add another invoice — invoices are combined (even from two stores) and re-checked.','Each full set (one item from every group) = 1 point. Two of each group = 2 points.','Register more invoices later with the same name and mobile and your points add up. Prizes: OMR 100, 75 and 50.'],
+fn:'First name',ln:'Family name',phone:'Mobile number',
+inv:'Your invoices',up:'Add an invoice photo (take or choose)',invH:'The store name, date and products must be clearly visible.',
+store:'Store name (from the invoice)',storeH:'We could not read the store name — type it in',storeOk:'Store name',found:'Detected products',none:'None of our products were found on this invoice',rm:'Remove',
+scan:'Analyzing invoice…',ck:'Entry conditions',
+ok:n=>'✓ You meet the conditions — your points: '+n,no:m=>'Missing: '+m+'. Add another invoice.',
+go:'Submit entry',
+done:'Your entry is registered!',doneP:'point(s) added',tot:'Your points this month',mon:'Draw month',
+doneN:'Each winner\'s invoice is verified with the store they bought from before the prize is handed over.',again:'New entry',
 foot:'Winners\' invoices are verified with the stores. Prizes: OMR 100 / 75 / 50.',
-eName:'Enter your name (at least 2 characters).',ePhone:'Enter a valid Omani mobile number (8 digits starting with 7 or 9).',eStore:'Enter the store name.',
-eNot:'The invoice must include at least one piece of each of the nine products.',eImg:'Attach the invoice photo.',
-eNet:'Could not submit. Check your connection and try again.',eMany:'Too many entries today. Please try later.'}};
+eFn:'Enter first and family name (at least 2 characters each).',ePhone:'Enter a valid Omani mobile number (8 digits starting with 7 or 9).',
+eNotInv:'The image does not look like a purchase invoice. Take a clearer photo.',eRate:'Too many attempts. Please try later.',eAi:'Could not analyze the invoice. Try again with a clearer photo.',eSvc:'The service is not ready right now. Please try later.',eNet:'Connection failed. Check your internet and try again.',eMany:'Too many entries today. Please try later.',eStore:'Enter the store name for every invoice.'}};
 const $=i=>document.getElementById(i);
 let L='ar';try{const s=localStorage.getItem('atg-raffle-lang');L=s||((navigator.language||'').toLowerCase().startsWith('en')?'en':'ar')}catch(e){}
-const Q=Array(9).fill(0);let IMG=null,LAST=null;
+let INV=[],LAST=null,BUSY=false;
 const AD=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-const pts=()=>Math.min(...Q),have=()=>Q.filter(x=>x>0).length;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cn=c=>L==='ar'?c.ar:c.en;
+function totals(){const t={};CATS.forEach(c=>t[c.id]=0);INV.forEach(v=>CATS.forEach(c=>t[c.id]+=v.counts[c.id]||0));return t}
+const sets=()=>Math.min(...Object.values(totals()));
+function phone(){let p=AD($('ph').value).replace(/\D/g,'');if(p.length===11&&p.startsWith('968'))p=p.slice(3);return p}
 function tx(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
- const m={tTitle:'title',lg:'lang',tHero:'hero',tSub:'sub',tReg:'reg',tLead:'lead',tHow:'how',tName:'name',tPhone:'phone',tStore:'store',tProd:'prod',tProdH:'prodH',tInv:'inv',tUp:'up',tInvH:'invH',go:'go',tRev:'rev',tRevL:'revL',send:'send',back:'back',tDone:'done',tDoneP:'doneP',tTot:'tot',tMon:'mon',tDoneN:'doneN',again:'again',tFoot:'foot'};
+ const m={tTitle:'title',lg:'lang',tHero:'hero',tSub:'sub',tReg:'reg',tLead:'lead',tHow:'how',tFn:'fn',tLn:'ln',tPhone:'phone',tInv:'inv',tUp:'up',tInvH:'invH',tCk:'ck',go:'go',tDone:'done',tDoneP:'doneP',tTot:'tot',tMon:'mon',tDoneN:'doneN',again:'again',tFoot:'foot',spin:'scan'};
  for(const k in m)$(k).textContent=t[m[k]];
  $('tHowL').innerHTML=t.howL.map(x=>'<li>'+x+'</li>').join('');
- drawP();meter();if(LAST)fillDone()}
-function drawP(){const i=L==='ar'?1:0,o=L==='ar'?0:1;$('prods').innerHTML=PR.map((p,k)=>`<div class="pr${Q[k]>0?' on':''}"><b>${p[i]}<small dir="auto">${p[o]}</small></b><div class="st"><button type="button" data-k="${k}" data-d="-1" aria-label="−">−</button><output>${Q[k]}</output><button type="button" data-k="${k}" data-d="1" aria-label="+">+</button></div></div>`).join('')}
-function meter(){const t=T[L];$('mCnt').textContent=t.cnt(have());$('mPts').textContent=t.pts(pts())}
-$('prods').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=+b.dataset.k;Q[k]=Math.max(0,Math.min(99,Q[k]+ +b.dataset.d));drawP();meter()});
+ draw();if(LAST)fillDone()}
+function draw(){const t=T[L],tt=totals();
+ $('invs').innerHTML=INV.map((v,i)=>{const chips=CATS.filter(c=>v.counts[c.id]>0).map(c=>`<span class="chip">${esc(cn(c))} × ${v.counts[c.id]}</span>`).join('')||`<span class="chip no">${t.none}</span>`;
+  return `<div class="inv"><div class="top"><img alt="" src="${v.thumb}"><div style="flex:1;min-width:0"><small>${v.aiStore?t.storeOk:t.storeH}</small><input class="in" data-i="${i}" value="${esc(v.store)}" maxlength="100" aria-label="${t.store}"></div><button type="button" class="rm" data-rm="${i}">${t.rm}</button></div><div class="chips"><small style="width:100%;margin:0">${t.found}</small>${chips}</div></div>`}).join('');
+ $('ck').innerHTML=CATS.map(c=>`<div class="ckr${tt[c.id]>0?' on':''}"><i aria-hidden="true">${tt[c.id]>0?'✓':'✗'}</i><b>${esc(cn(c))}${c.he?`<small>${L==='ar'?c.ha:c.he}</small>`:''}</b><em>${tt[c.id]}</em></div>`).join('');
+ const miss=CATS.filter(c=>tt[c.id]<1).map(cn),s=sets(),bn=$('bn');
+ if(!INV.length){bn.style.display='none'}else{bn.style.display='block';bn.className='banner '+(miss.length?'no':'ok');bn.textContent=miss.length?t.no(miss.join(L==='ar'?'، ':', ')):t.ok(s)}
+ const storesOk=INV.every(v=>v.store.trim().length>=2);
+ $('go').disabled=BUSY||!INV.length||miss.length>0||!storesOk}
+$('invs').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;INV[+i].store=e.target.value;$('go').disabled=BUSY||!(INV.every(v=>v.store.trim().length>=2)&&CATS.every(c=>totals()[c.id]>0))});
+$('invs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;INV.splice(+b.dataset.rm,1);draw()});
 $('lg').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('atg-raffle-lang',L)}catch(e){}tx()};
-function show(n){['s1','s2','s3'].forEach(i=>$(i).classList.toggle('show',i==='s'+n));scrollTo({top:0,behavior:'smooth'})}
 function err(id,m){const e=$(id);e.textContent=m;e.style.display=m?'block':'none'}
-function phone(){let p=AD($('ph').value).replace(/\D/g,'');if(p.length===11&&p.startsWith('968'))p=p.slice(3);return p}
-function compress(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.src=r.result};r.readAsDataURL(f)})}
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{IMG=await compress(f);const u=URL.createObjectURL(IMG);$('th').src=u;$('th').style.display='block'}catch(x){IMG=null}};
-$('go').onclick=()=>{const t=T[L];err('e1','');
- if($('nm').value.trim().length<2)return err('e1',t.eName),$('nm').focus();
- if(!/^[79]\d{7}$/.test(phone()))return err('e1',t.ePhone),$('ph').focus();
- if($('stn').value.trim().length<2)return err('e1',t.eStore),$('stn').focus();
- if(pts()<1)return err('e1',t.eNot);
- if(!IMG)return err('e1',t.eImg);
- const i=L==='ar'?1:0;
- $('rv').innerHTML=`<div class="row"><span>${t.rName}</span><b>${esc($('nm').value.trim())}</b></div><div class="row"><span>${t.rPhone}</span><b dir="ltr">+968 ${phone()}</b></div><div class="row"><span>${t.rStore}</span><b>${esc($('stn').value.trim())}</b></div>`+PR.map((p,k)=>`<div class="row"><span>${p[i]}</span><b>× ${Q[k]}</b></div>`).join('')+`<div class="row"><span>${t.rPts}</span><b class="ok">${pts()}</b></div>`;
- err('e2','');show(2)};
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-$('back').onclick=()=>show(1);
-function uid(){return crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
-$('send').onclick=async()=>{const t=T[L],b=$('send');b.disabled=true;err('e2','');
- try{const path='inv/'+uid()+'.jpg';
-  const u=await fetch(SB+'/storage/v1/object/raffle-invoices/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'image/jpeg','x-upsert':'false'},body:IMG});
-  if(!u.ok)throw new Error('upload');
-  const r=await fetch(SB+'/rest/v1/rpc/atg_raffle_submit',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p:{name:$('nm').value.trim(),phone:phone(),store:$('stn').value.trim(),qty:Q,invoice_path:path}})});
+function compress(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.85);res(url)};im.src=r.result};r.readAsDataURL(f)})}
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=T[L];err('e0','');
+ if(INV.length>=8)return;
+ BUSY=true;$('spin').style.display='block';draw();
+ try{const url=await compress(f);
+  const r=await fetch(SB+'/functions/v1/raffle-scan',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({image_b64:url.split(',')[1],media_type:'image/jpeg'})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok){const k=j.error;throw new Error(k==='rate'?'eRate':k==='no_key'?'eSvc':k==='ai_fail'||k==='too_large'||k==='bad_image'?'eAi':'eNet')}
+  if(!j.is_invoice)throw new Error('eNotInv');
+  INV.push({scan_id:j.scan_id,store:j.store||'',aiStore:!!j.store,counts:j.counts||{},thumb:url})}
+ catch(x){const k=String(x.message||'');err('e0',t[k]||t.eNet)}
+ BUSY=false;$('spin').style.display='none';draw()};
+function show(n){['s1','s3'].forEach(i=>$(i).classList.toggle('show',i==='s'+n));scrollTo({top:0,behavior:'smooth'})}
+$('go').onclick=async()=>{const t=T[L];err('e1','');
+ if($('fn').value.trim().length<2||$('ln').value.trim().length<2){err('e1',t.eFn);$('fn').focus();return}
+ if(!/^[79]\d{7}$/.test(phone())){err('e1',t.ePhone);$('ph').focus();return}
+ if(!INV.every(v=>v.store.trim().length>=2)){err('e1',t.eStore);return}
+ BUSY=true;draw();
+ try{const r=await fetch(SB+'/rest/v1/rpc/atg_raffle_submit',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p:{first:$('fn').value.trim(),last:$('ln').value.trim(),phone:phone(),invoices:INV.map(v=>({scan_id:v.scan_id,store:v.store.trim()}))}})});
   const j=await r.json();
-  if(!r.ok){const m=String(j.message||'');throw new Error(m.includes('too_many')?'many':m.includes('not_eligible')?'not':'net')}
+  if(!r.ok){const m=String(j.message||'');throw new Error(m.includes('too_many')?'eMany':m.includes('bad_name')?'eFn':m.includes('bad_phone')?'ePhone':m.includes('bad_store')?'eStore':'eNet')}
   LAST=j;fillDone();show(3)}
- catch(e){err('e2',e.message==='many'?t.eMany:e.message==='not'?t.eNot:t.eNet)}
- b.disabled=false};
+ catch(e){err('e1',t[e.message]||t.eNet)}
+ BUSY=false;draw()};
 function fillDone(){$('dPts').textContent=LAST.points;$('dTot').textContent=LAST.total;$('dMon').textContent=LAST.month}
-$('again').onclick=()=>{Q.fill(0);IMG=null;LAST=null;$('file').value='';$('th').style.display='none';$('th').removeAttribute('src');drawP();meter();show(1)};
+$('again').onclick=()=>{INV=[];LAST=null;err('e0','');err('e1','');draw();show(1)};
 tx();
 </script>
 </body>
