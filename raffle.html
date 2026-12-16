@@ -102,7 +102,8 @@ label.f{display:block;font-weight:800;font-size:18px;margin:16px 0 8px}
 <label class="f" id="tInv"></label>
 <div id="invs"></div>
 <div class="spin" id="spin" role="status"></div>
-<label class="up" id="upl"><span aria-hidden="true" style="font-size:30px">📷</span><span id="tUp"></span><input id="file" type="file" accept="image/*"></label>
+<div class="two"><label class="up" id="upc"><span aria-hidden="true" style="font-size:30px">📷</span><span id="tCam"></span><input id="cam" type="file" accept="image/*" capture="environment"></label>
+<label class="up" id="upg"><span aria-hidden="true" style="font-size:30px">🖼️</span><span id="tGal"></span><input id="file" type="file" accept="image/*"></label></div>
 <p class="hint" id="tInvH"></p>
 <div class="err" id="e0" role="alert"></div>
 <label class="f" id="tCk"></label>
@@ -139,7 +140,7 @@ reg:'سجّل فاتورتك',lead:'يجب أن تضمّ فواتيرك قطعة
 how:'كيف تزيد فرصتك في الفوز؟',
 howL:['يقرأ النظام صورة فاتورتك تلقائيًا ويُظهر منتجاتنا وعددها.','إذا نقص منتج، أضف فاتورة أخرى — تُجمع الفواتير (حتى من متجرين) ويُعاد الفحص.','كل مجموعة كاملة (قطعة من كل مجموعة) = نقطة. ٢ من كل مجموعة = نقطتان.','سجّل فواتير أخرى لاحقًا بنفس الاسم والجوال وتتجمع نقاطك. الجوائز: ١٠٠ و٧٥ و٥٠ ريال عماني.'],
 fn:'الاسم',ln:'اسم العائلة',phone:'رقم الهاتف',
-inv:'فواتيرك',up:'أضف صورة فاتورة (التقط أو اختر من المعرض)',invH:'يجب أن يظهر اسم المتجر والتاريخ والمنتجات بوضوح.',
+inv:'فواتيرك',cam:'التقط صورة',gal:'اختر من المعرض',invH:'يجب أن يظهر اسم المتجر والتاريخ والمنتجات بوضوح.',
 store:'اسم المتجر (من الفاتورة)',storeH:'لم نتمكن من قراءة اسم المتجر — اكتبه يدويًا',storeOk:'اسم المتجر',found:'المنتجات المكتشفة',none:'لم يتم العثور على منتجاتنا في هذه الفاتورة',rm:'حذف',
 scan:'جارٍ تحليل الفاتورة…',ck:'شروط المشاركة',
 ok:n=>'✓ تستوفي الشروط — نقاطك: '+n,no:m=>'ينقصك: '+m+'. أضف فاتورة أخرى.',
@@ -155,7 +156,7 @@ reg:'Register your invoice',lead:'Your invoices must include at least one item f
 how:'How to increase your chances?',
 howL:['The system reads your invoice photo automatically and shows our products and their quantities.','If a product is missing, add another invoice — invoices are combined (even from two stores) and re-checked.','Each full set (one item from every group) = 1 point. Two of each group = 2 points.','Register more invoices later with the same name and mobile and your points add up. Prizes: OMR 100, 75 and 50.'],
 fn:'First name',ln:'Family name',phone:'Mobile number',
-inv:'Your invoices',up:'Add an invoice photo (take or choose)',invH:'The store name, date and products must be clearly visible.',
+inv:'Your invoices',cam:'Take a photo',gal:'Choose from gallery',invH:'The store name, date and products must be clearly visible.',
 store:'Store name (from the invoice)',storeH:'We could not read the store name — type it in',storeOk:'Store name',found:'Detected products',none:'None of our products were found on this invoice',rm:'Remove',
 scan:'Analyzing invoice…',ck:'Entry conditions',
 ok:n=>'✓ You meet the conditions — your points: '+n,no:m=>'Missing: '+m+'. Add another invoice.',
@@ -175,7 +176,7 @@ function totals(){const t={};CATS.forEach(c=>t[c.id]=0);INV.forEach(v=>CATS.forE
 const sets=()=>Math.min(...Object.values(totals()));
 function phone(){let p=AD($('ph').value).replace(/\D/g,'');if(p.length===11&&p.startsWith('968'))p=p.slice(3);return p}
 function tx(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
- const m={tTitle:'title',lg:'lang',tHero:'hero',tSub:'sub',tReg:'reg',tLead:'lead',tHow:'how',tFn:'fn',tLn:'ln',tPhone:'phone',tInv:'inv',tUp:'up',tInvH:'invH',tCk:'ck',go:'go',tDone:'done',tDoneP:'doneP',tTot:'tot',tMon:'mon',tDoneN:'doneN',again:'again',tFoot:'foot',spin:'scan'};
+ const m={tTitle:'title',lg:'lang',tHero:'hero',tSub:'sub',tReg:'reg',tLead:'lead',tHow:'how',tFn:'fn',tLn:'ln',tPhone:'phone',tInv:'inv',tCam:'cam',tGal:'gal',tInvH:'invH',tCk:'ck',go:'go',tDone:'done',tDoneP:'doneP',tTot:'tot',tMon:'mon',tDoneN:'doneN',again:'again',tFoot:'foot',spin:'scan'};
  for(const k in m)$(k).textContent=t[m[k]];
  $('tHowL').innerHTML=t.howL.map(x=>'<li>'+x+'</li>').join('');
  draw();if(LAST)fillDone()}
@@ -192,7 +193,7 @@ $('invs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(
 $('lg').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('atg-raffle-lang',L)}catch(e){}tx()};
 function err(id,m){const e=$(id);e.textContent=m;e.style.display=m?'block':'none'}
 function compress(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',.85);res(url)};im.src=r.result};r.readAsDataURL(f)})}
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=T[L];err('e0','');
+async function pick(e){const f=e.target.files[0];e.target.value='';if(!f)return;const t=T[L];err('e0','');
  if(INV.length>=8)return;
  BUSY=true;$('spin').style.display='block';draw();
  try{const url=await compress(f);
@@ -202,7 +203,8 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   if(!j.is_invoice)throw new Error('eNotInv');
   INV.push({scan_id:j.scan_id,store:j.store||'',aiStore:!!j.store,counts:j.counts||{},thumb:url})}
  catch(x){const k=String(x.message||'');err('e0',t[k]||t.eNet)}
- BUSY=false;$('spin').style.display='none';draw()};
+ BUSY=false;$('spin').style.display='none';draw()}
+$('file').onchange=pick;$('cam').onchange=pick;
 function show(n){['s1','s3'].forEach(i=>$(i).classList.toggle('show',i==='s'+n));scrollTo({top:0,behavior:'smooth'})}
 $('go').onclick=async()=>{const t=T[L];err('e1','');
  if($('fn').value.trim().length<2||$('ln').value.trim().length<2){err('e1',t.eFn);$('fn').focus();return}
