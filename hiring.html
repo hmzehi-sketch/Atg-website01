@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Careers | ATG</title>
+<style>
+:root{--gold:#C9A84C}*{box-sizing:border-box}body{margin:0;background:#0f1419;color:#e8e6df;font-family:Tajawal,Tahoma,Arial,sans-serif;line-height:1.6}
+.w{max-width:680px;margin:0 auto;padding:16px}h1{color:var(--gold);font-size:22px;margin:6px 0}h2{color:var(--gold);font-size:18px;margin:4px 0 12px}
+.top{display:flex;justify-content:space-between;align-items:center}.top a,.top button{color:var(--gold);background:none;border:1px solid var(--gold);border-radius:8px;padding:5px 12px;cursor:pointer;text-decoration:none;font-size:14px}
+.card{background:#1a212a;border:1px solid #2b3540;border-radius:12px;padding:16px;margin:12px 0}
+label.q{display:block;margin:14px 0 6px;font-weight:700}small,.h{color:#9aa4ae;font-size:13px}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],textarea,select{width:100%;background:#0f1419;color:#e8e6df;border:1px solid #394552;border-radius:8px;padding:10px;font:inherit}
+textarea{min-height:90px}.opt{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid #2b3540;border-radius:8px;margin:5px 0;cursor:pointer}.opt input{margin-top:5px}.opt:has(input:checked){border-color:var(--gold);background:#242c36}
+.btn{background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}.btn.s{background:#2b3540;color:#e8e6df}.btn:disabled{opacity:.4}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.bar{height:6px;background:#2b3540;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.err{color:#ff8a80;margin-top:10px;font-weight:700}.cond{border:1px solid #2b3540;border-radius:10px;padding:10px;margin:10px 0}.cond .t{font-weight:700;margin-bottom:6px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chg{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:6px 0}
+.hp{position:absolute;left:-9999px;opacity:0}.big{text-align:center;padding:30px 10px}.big .i{font-size:48px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<div class="top"><a href="index.html" id="home"></a><button id="lg"></button></div>
+<h1 id="ttl"></h1><div class="bar"><i id="pb" style="width:0"></i></div><div id="app"></div></div>
+<script>
+const SB='https://spvkshylftshggunpnoa.supabase.co',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwdmtzaHlsZnRzaGdndW5wbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NjUwNjYsImV4cCI6MjA5NTU0MTA2Nn0.uRwk5kuXTej6HLQWSmqiQljyzCAL7K7qATz2lHEpZww';
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let L=(navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en';
+try{const s=localStorage.getItem('hr_lang');if(s)L=s}catch(e){}
+const TOKEN=new URLSearchParams(location.search).get('t');
+async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j;try{j=JSON.parse(x)}catch(e){j=x}if(!r.ok)throw new Error((j&&j.message)||x);return j}
+// ---------- text ----------
+const X={
+ttl:['Join the ATG Field Sales Team','انضم إلى فريق مبيعات ATG الميداني'],home:['← Home','← الرئيسية'],lg:['العربية','English'],
+next:['Next','التالي'],back:['Back','السابق'],send:['Submit application','إرسال الطلب'],
+fillall:['Please complete all required fields.','يرجى تعبئة جميع الحقول المطلوبة.'],
+st:['Eligibility','الأهلية'],cn:['Terms','الشروط'],ab:['About you','عنك'],ex:['Experience','الخبرة'],om:['Oman market','السوق العُماني'],chn:['Channels','القنوات'],pf:['Performance','الأداء'],dc:['Declaration','الإقرار'],
+q_status:['Your status in Oman','وضعك في عُمان'],o_omani:['Omani citizen','مواطن عُماني'],o_res:['Resident with a valid residence card','مقيم ببطاقة إقامة سارية'],o_other:['Other (no residence card / visit visa)','أخرى (بدون بطاقة إقامة / تأشيرة زيارة)'],
+q_exp:['Residence card expiry date','تاريخ انتهاء بطاقة الإقامة'],q_sp:['Your current sponsorship status','وضع الكفالة الحالي'],sp_free:['Free / not currently employed','حر / غير موظف حالياً'],sp_noc:['Employed – I can get a No-Objection Certificate (NOC)','موظف – أستطيع الحصول على شهادة عدم ممانعة'],sp_no:['Employed – I cannot get a NOC','موظف – لا أستطيع الحصول على شهادة عدم ممانعة'],
+rej_other:['Thank you for your interest. At this time we can only consider Omani nationals and residents with a valid residence card. We wish you every success.','شكراً لاهتمامك. في الوقت الحالي ننظر فقط في طلبات المواطنين العُمانيين والمقيمين ببطاقة إقامة سارية. نتمنى لك التوفيق.'],
+rej_card:['Your residence card appears to be expired. Please renew it and apply again. Thank you.','يبدو أن بطاقة إقامتك منتهية. يرجى تجديدها ثم التقديم مرة أخرى. شكراً لك.'],
+rej_cond:['Thank you for your honesty. As the mandatory terms do not suit you, we cannot proceed. We wish you success.','نشكرك على صراحتك. بما أن الشروط الأساسية لا تناسبك لا يمكننا المتابعة. نتمنى لك التوفيق.'],
+rej_dup:['An application with this phone number was already received recently. Please wait for our reply.','تم استلام طلب بهذا الرقم مؤخراً. يرجى انتظار ردنا.'],
+terms_h:['Please read the terms carefully and answer each one','يرجى قراءة الشروط بعناية والإجابة عن كل شرط'],
+ag:['I agree','أوافق'],cl:['I need clarification','أحتاج إلى توضيح'],dg:['I do not agree','لا أوافق'],cnote:['Note on the terms you need clarified (optional)','ملاحظة على الشروط التي تحتاج إلى توضيحها (اختياري)'],
+c1:['Commission-only: there is no fixed salary.','العمل بالعمولة فقط: لا يوجد راتب ثابت.'],
+c2:['Variable commission of up to 7.5% on recorded sales excluding 5% VAT (actual rates vary by product). Example: a 630 OMR day = 600 OMR before VAT, up to about 45 OMR commission.','عمولة متغيرة تصل إلى 7.5% من المبيعات المسجّلة بدون ضريبة القيمة المضافة 5% (تختلف النسبة حسب المنتج). مثال: يوم مبيعات 630 ر.ع = 600 ر.ع قبل الضريبة، وبحد أقصى حوالي 45 ر.ع عمولة.'],
+c3:['Daily sales target: 630 OMR.','هدف المبيعات اليومي: 630 ر.ع.'],c4:['20–25 store visits per day.','20–25 زيارة محل يومياً.'],c5:['You must have your own vehicle. During the 45-day trial only, ATG reimburses 30% of petrol receipts, maximum 6 OMR per week; the receipt must show the plate number of the vehicle you use. No fuel allowance after the trial. A meal allowance is paid when the daily target is reached.','يجب أن تملك سيارة خاصة. خلال فترة التجربة (45 يوماً) فقط تتحمل ATG ما نسبته 30% من فواتير البنزين وبحد أقصى 6 ر.ع أسبوعياً، ويجب أن تظهر على الفاتورة لوحة السيارة المستخدمة. لا يوجد بدل وقود بعد التجربة. يُصرف بدل وجبة عند تحقيق الهدف اليومي.'],
+c6:['A valid Oman driving licence.','رخصة قيادة عُمانية سارية.'],c7:['You can negotiate with customers in English AND Urdu (Omani or not).','تستطيع التفاوض مع العملاء بالإنجليزية والأردية معاً (عُمانياً كنت أو غير ذلك).'],c8:['A 45-day paid-by-results trial. If accepted, your residence is transferred to ATG.','فترة تجربة 45 يوماً بالعمولة. عند القبول تُنقل إقامتك إلى ATG.'],
+first:['First name','الاسم الأول'],last:['Last name','اسم العائلة'],phone:['Mobile / WhatsApp (with country code, e.g. 96899123456)','الجوال / واتساب (مع رمز الدولة مثل 96899123456)'],email:['Email (optional)','البريد الإلكتروني (اختياري)'],area:['Area where you live','منطقة السكن'],
+start:['When can you start?','متى تستطيع البدء؟'],s_now:['Immediately','فوراً'],s_2w:['Within 2 weeks','خلال أسبوعين'],s_later:['Later','لاحقاً'],
+src:['How did you hear about us? (optional)','كيف عرفت عنا؟ (اختياري)'],src_o:[['Social media','Friend / colleague','Job site','Other'],['وسائل التواصل','صديق / زميل','موقع توظيف','أخرى']],
+lang_h:['Your language level','مستوى لغاتك'],en:['English','الإنجليزية'],ur:['Urdu','الأردية'],ar:['Arabic','العربية'],lv:[['strong','Strong'],['medium','Medium'],['weak','Weak']],lv_ar:[['strong','قوي'],['medium','متوسط'],['weak','ضعيف']],
+ex_y:['Total years of field sales experience','إجمالي سنوات الخبرة في المبيعات الميدانية'],ex_co:['Last company','آخر شركة'],ex_po:['Last position','آخر منصب'],
+pos_rel:['Was your last role field sales (visiting stores)?','هل كان منصبك الأخير مبيعات ميدانية (زيارة المحلات)؟'],pr:[['field','Yes, field sales'],['other','Other sales role'],['none','No']],pr_ar:[['field','نعم، مبيعات ميدانية'],['other','وظيفة مبيعات أخرى'],['none','لا']],
+brand:['Type of products you sold','نوع المنتجات التي بعتها'],br:[['similar','Similar to ours (food, cleaning, personal care)'],['fmcg','Other FMCG'],['other','Other']],br_ar:[['similar','مشابهة لمنتجاتنا (غذاء، تنظيف، عناية شخصية)'],['fmcg','سلع استهلاكية أخرى'],['other','أخرى']],
+cust:['Main customers you sold to','أبرز العملاء الذين بعت لهم'],cu:[['retail','Groceries / supermarkets'],['other','Other trade customers'],['none','None']],cu_ar:[['retail','بقالات / سوبرماركت'],['other','عملاء تجاريون آخرون'],['none','لا يوجد']],
+om_y:['Years you have lived/worked in Oman','سنوات إقامتك/عملك في عُمان'],regions:['Regions you know well (select all)','المناطق التي تعرفها جيداً (اختر الكل)'],
+rg:[['muscat','Muscat'],['barka','Barka'],['sohar','Sohar'],['suwaiq','Suwaiq'],['rustaq','Rustaq'],['nizwa','Nizwa'],['salalah','Salalah'],['other','Other']],rg_ar:[['muscat','مسقط'],['barka','بركاء'],['sohar','صحار'],['suwaiq','السويق'],['rustaq','الرستاق'],['nizwa','نزوى'],['salalah','صلالة'],['other','أخرى']],
+routes:['How well do you know the roads and store locations in these regions?','ما مدى معرفتك بالطرق ومواقع المحلات في هذه المناطق؟'],rt:[['very_high','Very well'],['high','Well'],['medium','Average'],['low','Little']],rt_ar:[['very_high','ممتازة'],['high','جيدة'],['medium','متوسطة'],['low','قليلة']],
+rel:['How many store owners/buyers do you personally know in Oman?','كم صاحب محل/مشتري تعرفه شخصياً في عُمان؟'],routing:['Can you plan your own daily route?','هل تستطيع تخطيط مسار يومك بنفسك؟'],ro:[['yes','Yes'],['train','With some training'],['no','No']],ro_ar:[['yes','نعم'],['train','مع بعض التدريب'],['no','لا']],
+ch_h:['Years of experience in each sales channel (0 if none)','سنوات الخبرة في كل قناة بيع (0 إن لم توجد)'],
+ch:{cap:['Capillary / direct to small stores','البيع المباشر للمحلات الصغيرة'],groc:['Groceries / supermarkets','بقالات / سوبرماركت'],pre:['Pre-sell (order taking)','البيع المسبق (أخذ الطلبات)'],van:['Van sales','البيع بالسيارة'],whl:['Wholesale / souqs','الجملة / الأسواق'],hyp:['Hypermarkets','الهايبرماركت'],mer:['Merchandising','الميرشندايزنغ'],hor:['HORECA','هوريكا'],ins:['Institutional','المؤسسات'],tel:['Telesales','البيع الهاتفي']},
+spec:['Your main specialization','تخصصك الرئيسي'],sp2:[['retail','Retail stores'],['other','Other channel'],['none','None']],sp2_ar:[['retail','محلات التجزئة'],['other','قناة أخرى'],['none','لا يوجد']],
+pp:['% of your sales that came from customers YOU acquired (0–100)','نسبة مبيعاتك من عملاء اكتسبتهم أنت (0–100)'],
+unk:['Have you launched an unknown brand?','هل أطلقت علامة تجارية غير معروفة من قبل؟'],uk:[['data','Yes, and I can show results'],['nodata','Yes, no data'],['limited','Limited'],['none','No']],uk_ar:[['data','نعم، ويمكنني إثبات النتائج'],['nodata','نعم، بدون بيانات'],['limited','محدود'],['none','لا']],
+ns:['I have no previous sales experience','ليس لدي خبرة سابقة في المبيعات'],
+pf_h:['Your best typical results in your last sales job (approximate is fine; these will be verified at interview)','أفضل نتائجك المعتادة في آخر وظيفة مبيعات (تقريبية، وسيتم التحقق منها في المقابلة)'],
+k:{ach:['Target achievement %','نسبة تحقيق الهدف %'],hit:['Months target achieved (of last 12)','أشهر تحقيق الهدف (من آخر 12)'],active:['Active customers','العملاء النشطون'],newc:['New customers per month','عملاء جدد شهرياً'],visits:['Visits per day','زيارات يومياً'],orders:['Orders per day','طلبات يومياً'],invoice:['Average invoice (OMR)','متوسط الفاتورة (ر.ع)'],coll:['Collection %','نسبة التحصيل %']},
+cons:['I agree that my data is used for recruitment and kept for up to 6 months if I am not selected.','أوافق على استخدام بياناتي لأغراض التوظيف وحفظها حتى 6 أشهر إن لم يتم اختياري.'],acc:['I confirm that all information is accurate and I understand it will be verified at interview.','أقرّ بأن جميع المعلومات صحيحة وأفهم أنه سيتم التحقق منها في المقابلة.'],
+ok_h:['Application received','تم استلام طلبك'],ok_t:['Thank you! Our team will review your application and contact you on WhatsApp if you are shortlisted. Reference:','شكراً لك! سيراجع فريقنا طلبك ويتواصل معك عبر واتساب في حال الترشيح. الرقم المرجعي:'],
+// stage 2
+s2_h:['Stage 2 – a few more questions','المرحلة الثانية – أسئلة إضافية'],s2_hi:['Hello','مرحباً'],s2_i:['Thank you for passing the first stage. Please answer in your own words, with real examples.','شكراً لاجتيازك المرحلة الأولى. يرجى الإجابة بكلماتك مع أمثلة حقيقية.'],
+p_plan30:['What would you do in your first 30 days with ATG?','ماذا ستفعل في أول 30 يوماً لك مع ATG؟'],p_biggest:['Your biggest sales achievement (with numbers)','أكبر إنجاز مبيعات حققته (مع الأرقام)'],p_region_zero:['Describe a time you developed a region or customer base from zero','صف تجربة طورت فيها منطقة أو قاعدة عملاء من الصفر'],p_shortfall:['If you are behind on the daily target by afternoon, what do you do?','إذا كنت متأخراً عن الهدف اليومي بعد الظهر، ماذا تفعل؟'],p_firstorder:['How do you win the first order from a store that has never bought from you?','كيف تحصل على أول طلب من محل لم يشترِ منكم من قبل؟'],
+ev:['Can you show evidence of your results (reports, statements)?','هل تستطيع إثبات نتائجك (تقارير، كشوف)؟'],ev_o:[['available','Yes, available'],['alt','Alternative evidence'],['none','No']],ev_o_ar:[['available','نعم، متوفر'],['alt','دليل بديل'],['none','لا']],evn:['Notes (optional)','ملاحظات (اختياري)'],
+cv:['CV (PDF, max 1.5 MB – optional)','السيرة الذاتية (PDF بحد أقصى 1.5 ميجا – اختياري)'],
+bad:['This link is invalid or has expired.','هذا الرابط غير صالح أو منتهي.'],done:['You already submitted this stage. Thank you!','لقد أرسلت هذه المرحلة مسبقاً. شكراً لك!'],s2_ok:['Thank you! We will review your answers and contact you on WhatsApp.','شكراً لك! سنراجع إجاباتك ونتواصل معك عبر واتساب.'],
+net:['Could not send. Please check your connection and try again.','تعذر الإرسال. تحقق من الاتصال وحاول مرة أخرى.'],bphone:['Invalid phone number.','رقم الجوال غير صحيح.'],bin:['Some values are invalid. Please check your entries.','بعض القيم غير صحيحة. يرجى المراجعة.'],bcv:['The CV must be a PDF up to 1.5 MB.','يجب أن تكون السيرة PDF وبحجم أقل من 1.5 ميجا.']
+};
+const t=k=>{const v=X[k];return v?v[L==='ar'?1:0]:k};
+const idx=L=>L==='ar'?1:0;
+const D={cond:{},lang:{},ch:{},kpi:{},regions:[]};let step=0,done=false;
+const STEPS=['st','cn','ab','ex','om','chn','pf','dc'];
+function radio(name,opts,val,cls){return opts.map(o=>`<label class="opt"><input type="radio" name="${name}" value="${o[0]}" ${val===o[0]?'checked':''}><span>${esc(o[1])}</span></label>`).join('')}
+const pick=(en,ar)=>L==='ar'?X[ar]:X[en];
+function inp(id,label,type,val,extra){return `<label class="q" for="${id}">${label}</label><input id="${id}" type="${type||'text'}" value="${esc(val||'')}" ${extra||''}>`}
+function render(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';$('ttl').textContent=t('ttl');$('home').textContent=t('home');$('lg').textContent=t('lg');
+ if(TOKEN)return renderS2();
+ const s=STEPS[step];$('pb').style.width=((step+1)/STEPS.length*100)+'%';let h=`<div class="card"><h2>${step+1}/${STEPS.length} · ${t(s)}</h2>`;
+ if(s==='st'){h+=`<label class="q">${t('q_status')}</label>`+radio('nat',[['omani',t('o_omani')],['resident',t('o_res')],['other',t('o_other')]],D.nat);
+  if(D.nat==='resident')h+=inp('res_exp',t('q_exp'),'date',D.res_exp)+`<label class="q">${t('q_sp')}</label>`+radio('sponsor',[['free',t('sp_free')],['noc',t('sp_noc')],['no_noc',t('sp_no')]],D.sponsor)}
+ if(s==='cn'){h+=`<p class="h">${t('terms_h')}</p>`;for(let i=1;i<=8;i++){const c='c'+i;h+=`<div class="cond"><div class="t">${i}. ${t(c)}</div>`+radio(c,[['agree',t('ag')],['clarify',t('cl')],['disagree',t('dg')]],D.cond[c])+'</div>'}
+  h+=`<label class="q" for="cn">${t('cnote')}</label><textarea id="cn" maxlength="600">${esc(D.cond_note||'')}</textarea>`}
+ if(s==='ab'){h+=`<div class="row2"><div>${inp('first',t('first'),'text',D.first,'maxlength=40')}</div><div>${inp('last',t('last'),'text',D.last,'maxlength=40')}</div></div>`+inp('phone',t('phone'),'tel',D.phone,'inputmode=numeric dir=ltr')+inp('email',t('email'),'email',D.email,'dir=ltr')+inp('area',t('area'),'text',D.area,'maxlength=80')+`<label class="q">${t('start')}</label>`+radio('start',[['now',t('s_now')],['2w',t('s_2w')],['later',t('s_later')]],D.start)+
+  `<label class="q" for="source">${t('src')}</label><select id="source"><option value=""></option>${['social','friend','site','other'].map((v,i)=>`<option value="${v}" ${D.source===v?'selected':''}>${esc(X.src_o[idx(L)][i])}</option>`).join('')}</select>`+`<label class="q">${t('lang_h')}</label>`+['en','ur','ar'].map(g=>`<div class="cond"><div class="t">${t(g)}</div>${radio('lang_'+g,L==='ar'?X.lv_ar:X.lv,D.lang[g])}</div>`).join('')}
+ if(s==='ex'){h+=`<label class="opt"><input type="checkbox" id="nosales" ${D.nosales?'checked':''}><span>${t('ns')}</span></label>`+inp('exp_years',t('ex_y'),'number',D.exp_years,'min=0 max=60 step=0.5')+inp('last_company',t('ex_co'),'text',D.last_company,'maxlength=100')+inp('last_position',t('ex_po'),'text',D.last_position,'maxlength=100')+`<label class="q">${t('pos_rel')}</label>`+radio('pos_rel',L==='ar'?X.pr_ar:X.pr,D.pos_rel)+`<label class="q">${t('brand')}</label>`+radio('brand',L==='ar'?X.br_ar:X.br,D.brand)+`<label class="q">${t('cust')}</label>`+radio('cust',L==='ar'?X.cu_ar:X.cu,D.cust)}
+ if(s==='om'){h+=inp('oman_years',t('om_y'),'number',D.oman_years,'min=0 max=60 step=0.5')+`<label class="q">${t('regions')}</label>`+(L==='ar'?X.rg_ar:X.rg).map(r=>`<label class="opt"><input type="checkbox" name="rg" value="${r[0]}" ${D.regions.includes(r[0])?'checked':''}><span>${r[1]}</span></label>`).join('')+`<label class="q">${t('routes')}</label>`+radio('routes',L==='ar'?X.rt_ar:X.rt,D.routes)+inp('rel',t('rel'),'number',D.rel,'min=0 max=100000')+`<label class="q">${t('routing')}</label>`+radio('routing',L==='ar'?X.ro_ar:X.ro,D.routing)}
+ if(s==='chn'){h+=`<label class="q">${t('ch_h')}</label>`+Object.keys(X.ch).map(k=>`<div class="chg"><span>${X.ch[k][idx(L)]}</span><input type="number" min="0" max="10" step="0.5" data-ch="${k}" value="${esc(D.ch[k]??'')}"></div>`).join('')+`<label class="q">${t('spec')}</label>`+radio('spec',L==='ar'?X.sp2_ar:X.sp2,D.spec)+inp('personal_pct',t('pp'),'number',D.personal_pct,'min=0 max=100')+`<label class="q">${t('unk')}</label>`+radio('unknown',L==='ar'?X.uk_ar:X.uk,D.unknown)}
+ if(s==='pf'){if(D.nosales)h+=`<p class="h">✔ ${t('ns')}</p>`;else h+=`<p class="h">${t('pf_h')}</p>`+Object.keys(X.k).map(k=>`<div class="chg"><span>${X.k[k][idx(L)]}</span><input type="number" min="0" data-kp="${k}" value="${esc(D.kpi[k]??'')}"></div>`).join('')}
+ if(s==='dc'){h+=`<label class="opt"><input type="checkbox" id="consent" ${D.consent?'checked':''}><span>${t('cons')}</span></label><label class="opt"><input type="checkbox" id="accurate" ${D.accurate?'checked':''}><span>${t('acc')}</span></label><input class="hp" id="website" tabindex="-1" autocomplete="off">`}
+ h+=`<div class="err" id="er"></div><div class="nav"><button class="btn s" id="bk" ${step?'':'disabled'}>${t('back')}</button><button class="btn" id="nx">${s==='dc'?t('send'):t('next')}</button></div></div>`;$('app').innerHTML=h;
+ $('bk').onclick=()=>{collect();step--;render()};$('nx').onclick=advance;
+ document.querySelectorAll('input[name=nat]').forEach(e=>e.onchange=()=>{collect();render()})}
+function rv(n){const e=document.querySelector(`input[name=${n}]:checked`);return e?e.value:undefined}
+function collect(){const s=STEPS[step],g=id=>{const e=$(id);return e?e.value.trim():''};
+ if(s==='st'){D.nat=rv('nat');if(D.nat==='resident'){D.res_exp=g('res_exp');D.sponsor=rv('sponsor')}}
+ if(s==='cn'){for(let i=1;i<=8;i++)D.cond['c'+i]=rv('c'+i);D.cond_note=g('cn')}
+ if(s==='ab'){['first','last','phone','email','area','source'].forEach(k=>D[k]=g(k));D.start=rv('start');['en','ur','ar'].forEach(x=>D.lang[x]=rv('lang_'+x))}
+ if(s==='ex'){D.nosales=$('nosales').checked;['exp_years','last_company','last_position'].forEach(k=>D[k]=g(k));['pos_rel','brand','cust'].forEach(k=>D[k]=rv(k))}
+ if(s==='om'){D.oman_years=g('oman_years');D.rel=g('rel');D.routes=rv('routes');D.routing=rv('routing');D.regions=[...document.querySelectorAll('input[name=rg]:checked')].map(e=>e.value)}
+ if(s==='chn'){document.querySelectorAll('[data-ch]').forEach(e=>D.ch[e.dataset.ch]=e.value);D.spec=rv('spec');D.personal_pct=g('personal_pct');D.unknown=rv('unknown')}
+ if(s==='pf'){document.querySelectorAll('[data-kp]').forEach(e=>D.kpi[e.dataset.kp]=e.value)}
+ if(s==='dc'){D.consent=$('consent').checked;D.accurate=$('accurate').checked}}
+function fail(m){$('er').textContent=m}
+function valid(){const s=STEPS[step];
+ if(s==='st')return D.nat&&(D.nat!=='resident'||(D.res_exp&&D.sponsor));
+ if(s==='cn')return [1,2,3,4,5,6,7,8].every(i=>D.cond['c'+i]);
+ if(s==='ab')return D.first&&D.last&&D.phone&&D.start&&['en','ur','ar'].every(x=>D.lang[x]);
+ if(s==='ex')return D.exp_years!==''&&D.pos_rel&&D.brand&&D.cust;
+ if(s==='om')return D.oman_years!==''&&D.routes&&D.routing&&D.rel!=='';
+ if(s==='chn')return Object.keys(X.ch).every(k=>D.ch[k]!==''&&D.ch[k]!=null)&&D.spec&&D.personal_pct!==''&&D.unknown;
+ if(s==='pf')return D.nosales||Object.keys(X.k).every(k=>D.kpi[k]!==''&&D.kpi[k]!=null);
+ if(s==='dc')return D.consent&&D.accurate;return true}
+function reject(k){done=true;$('pb').style.width='100%';$('app').innerHTML=`<div class="card big"><div class="i">🙏</div><p>${t(k)}</p></div>`}
+async function advance(){collect();const s=STEPS[step];if(!valid())return fail(t('fillall'));
+ if(s==='st'){if(D.nat==='other')return reject('rej_other');if(D.nat==='resident'&&D.res_exp<new Date().toISOString().slice(0,10))return reject('rej_card')}
+ if(s==='cn'&&Object.values(D.cond).includes('disagree'))return reject('rej_cond');
+ if(s==='ab'){const p=D.phone.replace(/\D/g,'');if(!/^[1-9][0-9]{7,14}$/.test(p))return fail(t('bphone'));D.phone=p}
+ if(s!=='dc'){step++;return render()}
+ $('nx').disabled=true;
+ const p={...D,lang_ui:L,website:$('website').value,kpi:D.nosales?{}:D.kpi,nosales:!!D.nosales};
+ try{const r=await rpc('atg_hiring_submit1',{p});done=true;$('pb').style.width='100%';$('app').innerHTML=`<div class="card big"><div class="i">✅</div><h2>${t('ok_h')}</h2><p>${t('ok_t')} <b dir="ltr">${esc(r.ref)}</b></p></div>`}
+ catch(e){$('nx').disabled=false;const m=String(e.message);if(/duplicate/.test(m))return reject('rej_dup');if(/condition_declined/.test(m))return reject('rej_cond');if(/not_eligible/.test(m))return reject('rej_other');if(/card_expired/.test(m))return reject('rej_card');if(/bad_phone/.test(m))return fail(t('bphone'));if(/bad_/.test(m))return fail(t('bin'));fail(t('net'))}}
+// ---------- stage 2 ----------
+let S2={};
+async function renderS2(){$('pb').style.width='100%';
+ if(S2.state==null){$('app').innerHTML='<div class="card">…</div>';try{const r=await rpc('atg_hiring_s2_get',{p_token:TOKEN});S2.state=r.ok?'ok':(r.error==='done'?'done':'bad');S2.name=r.name;if(r.ok&&r.lang&&!localStorage.getItem('hr_lang'))L=r.lang}catch(e){S2.state='bad'}}
+ document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';$('ttl').textContent=t('ttl');$('home').textContent=t('home');$('lg').textContent=t('lg');
+ if(S2.state==='bad')return $('app').innerHTML=`<div class="card big"><p>${t('bad')}</p></div>`;
+ if(S2.state==='done')return $('app').innerHTML=`<div class="card big"><div class="i">✅</div><p>${t('done')}</p></div>`;
+ if(S2.state==='sent')return $('app').innerHTML=`<div class="card big"><div class="i">✅</div><p>${t('s2_ok')}</p></div>`;
+ const f=['plan30','biggest','region_zero','shortfall','firstorder'];
+ $('app').innerHTML=`<div class="card"><h2>${t('s2_h')}</h2><p>${t('s2_hi')} ${esc(S2.name)}، ${t('s2_i')}</p>`+f.map(k=>`<label class="q" for="s_${k}">${t('p_'+k)}</label><textarea id="s_${k}" maxlength="2000">${esc(S2[k]||'')}</textarea>`).join('')+
+ `<label class="q">${t('ev')}</label>`+radio('ev',L==='ar'?X.ev_o_ar:X.ev_o,S2.ev)+`<label class="q" for="evn">${t('evn')}</label><textarea id="evn" maxlength="500">${esc(S2.evn||'')}</textarea><label class="q" for="cvf">${t('cv')}</label><input type="file" id="cvf" accept="application/pdf"><label class="opt" style="margin-top:14px"><input type="checkbox" id="acc2"><span>${t('acc')}</span></label><div class="err" id="er"></div><div class="nav"><span></span><button class="btn" id="nx">${t('send')}</button></div></div>`;$('nx').onclick=sendS2}
+function s2collect(){['plan30','biggest','region_zero','shortfall','firstorder'].forEach(k=>S2[k]=$('s_'+k)?$('s_'+k).value.trim():'');S2.ev=rv('ev');S2.evn=$('evn')?$('evn').value.trim():''}
+function b64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)})}
+async function sendS2(){s2collect();if(!['plan30','biggest','region_zero','shortfall','firstorder'].every(k=>S2[k].length>=3)||!S2.ev||!$('acc2').checked)return fail(t('fillall'));
+ let cv=null;const f=$('cvf').files[0];if(f){if(f.size>1.5*1024*1024||!/pdf$/i.test(f.type||f.name))return fail(t('bcv'));cv={fname:f.name,b64:await b64(f)}}
+ $('nx').disabled=true;
+ try{await rpc('atg_hiring_submit2',{p_token:TOKEN,p:{plan30:S2.plan30,biggest:S2.biggest,region_zero:S2.region_zero,shortfall:S2.shortfall,firstorder:S2.firstorder,evidence:S2.ev,evidence_note:S2.evn,accurate:true,cv}});S2.state='sent';renderS2()}
+ catch(e){$('nx').disabled=false;fail(/bad_cv/.test(e.message)?t('bcv'):/invalid/.test(e.message)?t('bad'):t('net'))}}
+$('lg').onclick=()=>{if(TOKEN)s2collect();else if(!done)collect();L=L==='ar'?'en':'ar';try{localStorage.setItem('hr_lang',L)}catch(e){}if(!done||TOKEN)render();else location.reload()};
+render();
+</script></body></html>
