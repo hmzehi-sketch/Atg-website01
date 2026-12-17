@@ -409,6 +409,9 @@
     }
     .nav-links a:hover { color: var(--gold); }
     .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .draw-m { display: none !important; }
+    .burger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; background: transparent; color: var(--gold); border: 0.5px solid var(--gold); font-size: 20px; cursor: pointer; font-family: inherit; }
+    .nav-links a.mob-only { display: none; }
     .lang-btn {
       display: inline-flex; gap: 4px;
       background: var(--black-3);
@@ -687,6 +690,7 @@
     .footer-copy { font-size: 11px; color: #444; }
 
     /* RESPONSIVE */
+    @media (max-width: 480px) { .logo-text { display: none; } }
     @media (max-width: 768px) {
       .hero h1 { font-size: 28px; }
       .stats { grid-template-columns: repeat(2, 1fr); }
@@ -695,8 +699,17 @@
       .about-visual { display: none; }
       .services-grid { grid-template-columns: 1fr; }
       .contact-inner { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-      .draw-m { display: inline-flex !important; }
+      nav { padding: 0 12px; }
+      .nav-right { gap: 8px; }
+      .logo-sub { display: none; }
+      .btn-nav { display: none; }
+      .burger { display: inline-flex; }
+      .btn-login { padding: 8px 10px; font-size: 12px; white-space: nowrap; min-height: 40px; }
+      .lang-btn button { min-height: 36px; }
+      .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; background: rgba(10,10,10,.98); border-bottom: 1px solid var(--gold); padding: 6px 16px 12px; max-height: calc(100vh - 64px); overflow-y: auto; }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 14px 4px; font-size: 15px; border-bottom: 0.5px solid var(--black-4); min-height: 44px; display: flex; align-items: center; }
+      .nav-links a.mob-only { display: flex; }
     }
       .role-sel{margin-top:6px;background:rgba(255,255,255,.05);color:var(--gold);border:1px solid rgba(200,150,10,.35);border-radius:6px;padding:4px 6px;font-size:11px;max-width:210px}
     .role-sel option{background:#0b1220;color:#e8e0c8}
@@ -721,6 +734,7 @@
     <a href="card.html" target="_blank" rel="noopener" id="nl-7">Card</a>
     <a href="hiring.html" id="nl-10" style="color:#C9A84C;font-weight:700">&#129309; Careers</a>
     <a href="raffle.html" id="nl-8" style="color:#E6BC45;font-weight:700">&#127873; Monthly Draw</a>
+    <a onclick="goTo('contact')" id="nl-cta" class="mob-only" style="color:#C9A84C;font-weight:700">Get in Touch</a>
   </div>
   <div class="nav-right">
     <a href="hiring.html" class="draw-m" id="nl-11">&#129309; <span id="nl-11t">Careers</span></a>
@@ -730,7 +744,8 @@
       <button id="btn-ar" onclick="setLang('ar')">AR</button>
     </div>
     <button class="btn-nav" id="nav-cta" onclick="goTo('contact')">Get in Touch</button>
-    <button class="btn-login" onclick="openLogin()">&#128274; Member Login</button>
+    <button class="btn-login" id="btn-login" onclick="openLogin()">&#128274; Member Login</button>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links" onclick="toggleNav()">&#9776;</button>
   </div>
 </nav>
 
@@ -1142,6 +1157,8 @@
   let currentOffset = 0;
   let filtered = [...products];
 
+  function toggleNav(force) { const m = document.getElementById('nav-links'), b = document.getElementById('burger'); const o = typeof force === 'boolean' ? force : !m.classList.contains('open'); m.classList.toggle('open', o); b.setAttribute('aria-expanded', o); b.innerHTML = o ? '&#10005;' : '&#9776;'; }
+  document.addEventListener('click', e => { const m = document.getElementById('nav-links'); if (m && m.classList.contains('open') && !e.target.closest('#burger') && (e.target.closest('#nav-links a') || !e.target.closest('#nav-links'))) toggleNav(false); });
   function goTo(id) { document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
 
   function buildCatTags(d) {
@@ -1243,6 +1260,8 @@
       if (el) el.textContent = d.navLinks[i-1];
     });
     const ar_ = (l === 'ar'), setT = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
+    setT('btn-login', ar_ ? '&#128274; دخول الأعضاء' : '&#128274; Member Login');
+    setT('nl-cta', ar_ ? 'تواصل معنا' : 'Get in Touch');
     setT('cat-btn-t', ar_ ? 'افتح الكتالوج' : 'Open Catalog');
     setT('hero-cat-t', ar_ ? 'الكتالوج الرقمي' : 'Digital Catalog');
     setT('hero-cat2-t', ar_ ? 'كتالوج العناية بالسيارات' : 'Car Care Catalog');
