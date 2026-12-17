@@ -10,7 +10,7 @@ textarea{min-height:90px}.opt{display:flex;gap:8px;align-items:flex-start;paddin
 .btn{background:var(--gold);color:#111;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}.btn.s{background:#2b3540;color:#e8e6df}.btn:disabled{opacity:.4}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.bar{height:6px;background:#2b3540;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
 .err{color:#ff8a80;margin-top:10px;font-weight:700}.cond{border:1px solid #2b3540;border-radius:10px;padding:10px;margin:10px 0}.cond .t{font-weight:700;margin-bottom:6px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chg{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:6px 0}
-.hp{position:absolute;left:-9999px;opacity:0}.big{text-align:center;padding:30px 10px}.big .i{font-size:48px}
+.job{display:flex;gap:14px;align-items:center;cursor:pointer}.job:hover{border-color:var(--gold)}.ji{font-size:40px}.hp{position:absolute;left:-9999px;opacity:0}.big{text-align:center;padding:30px 10px}.big .i{font-size:48px}
 @media(max-width:520px){.row2{grid-template-columns:1fr}}
 </style></head><body><div class="w">
 <div class="top"><a href="index.html" id="home"></a><button id="lg"></button></div>
@@ -24,7 +24,8 @@ const TOKEN=new URLSearchParams(location.search).get('t');
 async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{})});const x=await r.text();let j;try{j=JSON.parse(x)}catch(e){j=x}if(!r.ok)throw new Error((j&&j.message)||x);return j}
 // ---------- text ----------
 const X={
-ttl:['Join the ATG Field Sales Team','انضم إلى فريق مبيعات ATG الميداني'],home:['← Home','← الرئيسية'],lg:['العربية','English'],
+jobs_h:['Choose the position you are applying for','اختر الوظيفة التي تتقدم لها'],j_sales:['Sales Person','مندوب مبيعات'],j_sales_d:['Field sales – visit stores, take orders and grow your own customer base (commission-based).','مبيعات ميدانية – زيارة المحلات وأخذ الطلبات وتنمية قاعدة عملائك (بالعمولة).'],apply:['Apply now','قدّم الآن'],
+ttl:['Join the ATG Team','انضم إلى فريق ATG'],home:['← Home','← الرئيسية'],lg:['العربية','English'],
 next:['Next','التالي'],back:['Back','السابق'],send:['Submit application','إرسال الطلب'],
 fillall:['Please complete all required fields.','يرجى تعبئة جميع الحقول المطلوبة.'],
 st:['Eligibility','الأهلية'],cn:['Terms','الشروط'],ab:['About you','عنك'],ex:['Experience','الخبرة'],om:['Oman market','السوق العُماني'],chn:['Channels','القنوات'],pf:['Performance','الأداء'],dc:['Declaration','الإقرار'],
@@ -72,13 +73,15 @@ net:['Could not send. Please check your connection and try again.','تعذر ا�
 };
 const t=k=>{const v=X[k];return v?v[L==='ar'?1:0]:k};
 const idx=L=>L==='ar'?1:0;
-const D={cond:{},lang:{},ch:{},kpi:{},regions:[]};let step=0,done=false;
+let JOB=null;const D={cond:{},lang:{},ch:{},kpi:{},regions:[]};let step=0,done=false;
 const STEPS=['st','cn','ab','ex','om','chn','pf','dc'];
+function renderJobs(){$('pb').style.width='0';$('app').innerHTML=`<p class="h" style="margin:12px 0 4px">${t('jobs_h')}</p><div class="jobs"><div class="card job" id="j_sales"><div class="ji">🛒</div><div><h2 style="margin:0 0 4px">${t('j_sales')}</h2><div class="h">${t('j_sales_d')}</div><div style="margin-top:8px;color:var(--gold);font-weight:700">${t('apply')} ${L==='ar'?'←':'→'}</div></div></div></div>`;$('j_sales').onclick=()=>{JOB='sales';step=0;render()}}
 function radio(name,opts,val,cls){return opts.map(o=>`<label class="opt"><input type="radio" name="${name}" value="${o[0]}" ${val===o[0]?'checked':''}><span>${esc(o[1])}</span></label>`).join('')}
 const pick=(en,ar)=>L==='ar'?X[ar]:X[en];
 function inp(id,label,type,val,extra){return `<label class="q" for="${id}">${label}</label><input id="${id}" type="${type||'text'}" value="${esc(val||'')}" ${extra||''}>`}
 function render(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';$('ttl').textContent=t('ttl');$('home').textContent=t('home');$('lg').textContent=t('lg');
  if(TOKEN)return renderS2();
+ if(!JOB)return renderJobs();
  const s=STEPS[step];$('pb').style.width=((step+1)/STEPS.length*100)+'%';let h=`<div class="card"><h2>${step+1}/${STEPS.length} · ${t(s)}</h2>`;
  if(s==='st'){h+=`<label class="q">${t('q_status')}</label>`+radio('nat',[['omani',t('o_omani')],['resident',t('o_res')],['other',t('o_other')]],D.nat);
   if(D.nat==='resident')h+=inp('res_exp',t('q_exp'),'date',D.res_exp)+`<label class="q">${t('q_sp')}</label>`+radio('sponsor',[['free',t('sp_free')],['noc',t('sp_noc')],['no_noc',t('sp_no')]],D.sponsor)}
@@ -91,8 +94,8 @@ function render(){document.documentElement.lang=L;document.documentElement.dir=L
  if(s==='chn'){h+=`<label class="q">${t('ch_h')}</label>`+Object.keys(X.ch).map(k=>`<div class="chg"><span>${X.ch[k][idx(L)]}</span><input type="number" min="0" max="10" step="0.5" data-ch="${k}" value="${esc(D.ch[k]??'')}"></div>`).join('')+`<label class="q">${t('spec')}</label>`+radio('spec',L==='ar'?X.sp2_ar:X.sp2,D.spec)+inp('personal_pct',t('pp'),'number',D.personal_pct,'min=0 max=100')+`<label class="q">${t('unk')}</label>`+radio('unknown',L==='ar'?X.uk_ar:X.uk,D.unknown)}
  if(s==='pf'){if(D.nosales)h+=`<p class="h">✔ ${t('ns')}</p>`;else h+=`<p class="h">${t('pf_h')}</p>`+Object.keys(X.k).map(k=>`<div class="chg"><span>${X.k[k][idx(L)]}</span><input type="number" min="0" data-kp="${k}" value="${esc(D.kpi[k]??'')}"></div>`).join('')}
  if(s==='dc'){h+=`<label class="opt"><input type="checkbox" id="consent" ${D.consent?'checked':''}><span>${t('cons')}</span></label><label class="opt"><input type="checkbox" id="accurate" ${D.accurate?'checked':''}><span>${t('acc')}</span></label><input class="hp" id="website" tabindex="-1" autocomplete="off">`}
- h+=`<div class="err" id="er"></div><div class="nav"><button class="btn s" id="bk" ${step?'':'disabled'}>${t('back')}</button><button class="btn" id="nx">${s==='dc'?t('send'):t('next')}</button></div></div>`;$('app').innerHTML=h;
- $('bk').onclick=()=>{collect();step--;render()};$('nx').onclick=advance;
+ h+=`<div class="err" id="er"></div><div class="nav"><button class="btn s" id="bk">${t('back')}</button><button class="btn" id="nx">${s==='dc'?t('send'):t('next')}</button></div></div>`;$('app').innerHTML=h;
+ $('bk').onclick=()=>{collect();if(step===0)JOB=null;else step--;render()};$('nx').onclick=advance;
  document.querySelectorAll('input[name=nat]').forEach(e=>e.onchange=()=>{collect();render()})}
 function rv(n){const e=document.querySelector(`input[name=${n}]:checked`);return e?e.value:undefined}
 function collect(){const s=STEPS[step],g=id=>{const e=$(id);return e?e.value.trim():''};
@@ -142,6 +145,6 @@ async function sendS2(){s2collect();if(!['plan30','biggest','region_zero','short
  $('nx').disabled=true;
  try{await rpc('atg_hiring_submit2',{p_token:TOKEN,p:{plan30:S2.plan30,biggest:S2.biggest,region_zero:S2.region_zero,shortfall:S2.shortfall,firstorder:S2.firstorder,evidence:S2.ev,evidence_note:S2.evn,accurate:true,cv}});S2.state='sent';renderS2()}
  catch(e){$('nx').disabled=false;fail(/bad_cv/.test(e.message)?t('bcv'):/invalid/.test(e.message)?t('bad'):t('net'))}}
-$('lg').onclick=()=>{if(TOKEN)s2collect();else if(!done)collect();L=L==='ar'?'en':'ar';try{localStorage.setItem('hr_lang',L)}catch(e){}if(!done||TOKEN)render();else location.reload()};
+$('lg').onclick=()=>{if(TOKEN)s2collect();else if(!done&&JOB)collect();L=L==='ar'?'en':'ar';try{localStorage.setItem('hr_lang',L)}catch(e){}if(!done||TOKEN)render();else location.reload()};
 render();
 </script></body></html>
