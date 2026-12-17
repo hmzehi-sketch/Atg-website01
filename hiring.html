@@ -26,6 +26,8 @@ async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST
 const X={
 jobs_h:['Choose the position you are applying for','اختر الوظيفة التي تتقدم لها'],j_sales:['Sales Person','مندوب مبيعات'],j_sales_d:['Field sales – visit stores, take orders and grow your own customer base (commission-based).','مبيعات ميدانية – زيارة المحلات وأخذ الطلبات وتنمية قاعدة عملائك (بالعمولة).'],apply:['Apply now','قدّم الآن'],
 fixh:['Please correct this field:','يرجى تصحيح هذا الحقل:'],fixb:['Go and fix it','اذهب للتصحيح'],fixr:['(value out of the allowed range or missing)','(قيمة خارج النطاق المسموح أو ناقصة)'],fixo:['Orders per day cannot be more than visits per day','عدد الطلبات اليومية لا يمكن أن يزيد على عدد الزيارات'],
+car:['Do you own a personal car that you can use for work?','هل تملك سيارة شخصية يمكنك استخدامها للعمل؟'],yes:['Yes','نعم'],no:['No','لا'],rej_car:['A personal vehicle is required for this position, so we cannot proceed. Thank you for your interest.','السيارة الشخصية شرط أساسي لهذه الوظيفة، لذا لا يمكننا المتابعة. شكراً لاهتمامك.'],
+tk_h:['Thank you for your interest','شكراً لاهتمامك'],tk_p:['Thank you for your honesty. Based on your answers, some of the mandatory terms do not match this position, so we are unable to continue the application at this time. If you would like, leave us a message below and our team may get back to you.','نشكرك على صراحتك. بناءً على إجاباتك، بعض الشروط الأساسية لا تتوافق مع هذه الوظيفة، لذلك لا يمكننا متابعة الطلب في الوقت الحالي. إن رغبت يمكنك ترك رسالة أدناه وقد يتواصل معك فريقنا.'],tk_m:['Your message','رسالتك'],tk_s:['Send message','إرسال الرسالة'],tk_ok:['Your message has been sent. Thank you!','تم إرسال رسالتك. شكراً لك!'],tk_many:['Too many messages today. Please try again tomorrow.','عدد كبير من الرسائل اليوم. يرجى المحاولة غداً.'],tk_e:['Please check your name, phone, email and message.','يرجى التحقق من الاسم والجوال والبريد الإلكتروني والرسالة.'],
 ttl:['Join the ATG Team','انضم إلى فريق ATG'],home:['← Home','← الرئيسية'],lg:['العربية','English'],
 next:['Next','التالي'],back:['Back','السابق'],send:['Submit application','إرسال الطلب'],
 fillall:['Please complete all required fields.','يرجى تعبئة جميع الحقول المطلوبة.'],
@@ -86,8 +88,8 @@ function render(){document.documentElement.lang=L;document.documentElement.dir=L
  const s=STEPS[step];$('pb').style.width=((step+1)/STEPS.length*100)+'%';let h=`<div class="card"><h2>${step+1}/${STEPS.length} · ${t(s)}</h2>`;
  if(s==='st'){h+=`<label class="q">${t('q_status')}</label>`+radio('nat',[['omani',t('o_omani')],['resident',t('o_res')],['other',t('o_other')]],D.nat);
   if(D.nat==='resident')h+=inp('res_exp',t('q_exp'),'date',D.res_exp)+`<label class="q">${t('q_sp')}</label>`+radio('sponsor',[['free',t('sp_free')],['noc',t('sp_noc')],['no_noc',t('sp_no')]],D.sponsor)}
- if(s==='cn'){h+=`<p class="h">${t('terms_h')}</p>`;for(let i=1;i<=8;i++){const c='c'+i;h+=`<div class="cond"><div class="t">${i}. ${t(c)}</div>`+radio(c,[['agree',t('ag')],['clarify',t('cl')],['disagree',t('dg')]],D.cond[c])+'</div>'}
-  h+=`<label class="q" for="cn">${t('cnote')}</label><textarea id="cn" maxlength="600">${esc(D.cond_note||'')}</textarea>`}
+ if(s==='cn'){h+=`<p class="h">${t('terms_h')}</p>`;for(let i=1;i<=8;i++){const c='c'+i;h+=`<div class="cond"><div class="t">${i}. ${t(c)}</div>`+radio(c,[['agree',t('ag')],['disagree',t('dg')]],D.cond[c])+'</div>'}
+  h+=`<div class="cond"><div class="t">${t('car')}</div>`+radio('car',[['yes',t('yes')],['no',t('no')]],D.car)+'</div>';}
  if(s==='ab'){h+=`<div class="row2"><div>${inp('first',t('first'),'text',D.first,'maxlength=40')}</div><div>${inp('last',t('last'),'text',D.last,'maxlength=40')}</div></div>`+inp('phone',t('phone'),'tel',D.phone,'inputmode=numeric dir=ltr')+inp('email',t('email'),'email',D.email,'dir=ltr')+inp('area',t('area'),'text',D.area,'maxlength=80')+`<label class="q">${t('start')}</label>`+radio('start',[['now',t('s_now')],['2w',t('s_2w')],['later',t('s_later')]],D.start)+
   `<label class="q" for="source">${t('src')}</label><select id="source"><option value=""></option>${['social','friend','site','other'].map((v,i)=>`<option value="${v}" ${D.source===v?'selected':''}>${esc(X.src_o[idx(L)][i])}</option>`).join('')}</select>`+`<label class="q">${t('lang_h')}</label>`+['en','ur','ar'].map(g=>`<div class="cond"><div class="t">${t(g)}</div>${radio('lang_'+g,L==='ar'?X.lv_ar:X.lv,D.lang[g])}</div>`).join('')}
  if(s==='ex'){h+=`<label class="opt"><input type="checkbox" id="nosales" ${D.nosales?'checked':''}><span>${t('ns')}</span></label>`+inp('exp_years',t('ex_y'),'number',D.exp_years,'min=0 max=60 step=0.5')+inp('last_company',t('ex_co'),'text',D.last_company,'maxlength=100')+inp('last_position',t('ex_po'),'text',D.last_position,'maxlength=100')+`<label class="q">${t('pos_rel')}</label>`+radio('pos_rel',L==='ar'?X.pr_ar:X.pr,D.pos_rel)+`<label class="q">${t('brand')}</label>`+radio('brand',L==='ar'?X.br_ar:X.br,D.brand)+`<label class="q">${t('cust')}</label>`+radio('cust',L==='ar'?X.cu_ar:X.cu,D.cust)}
@@ -101,7 +103,7 @@ function render(){document.documentElement.lang=L;document.documentElement.dir=L
 function rv(n){const e=document.querySelector(`input[name=${n}]:checked`);return e?e.value:undefined}
 function collect(){const s=STEPS[step],g=id=>{const e=$(id);return e?e.value.trim():''};
  if(s==='st'){D.nat=rv('nat');if(D.nat==='resident'){D.res_exp=g('res_exp');D.sponsor=rv('sponsor')}}
- if(s==='cn'){for(let i=1;i<=8;i++)D.cond['c'+i]=rv('c'+i);D.cond_note=g('cn')}
+ if(s==='cn'){for(let i=1;i<=8;i++)D.cond['c'+i]=rv('c'+i);D.cond_note='';D.car=rv('car')}
  if(s==='ab'){['first','last','phone','email','area','source'].forEach(k=>D[k]=g(k));D.start=rv('start');['en','ur','ar'].forEach(x=>D.lang[x]=rv('lang_'+x))}
  if(s==='ex'){D.nosales=$('nosales').checked;['exp_years','last_company','last_position'].forEach(k=>D[k]=g(k));['pos_rel','brand','cust'].forEach(k=>D[k]=rv(k))}
  if(s==='om'){D.oman_years=g('oman_years');D.rel=g('rel');D.routes=rv('routes');D.routing=rv('routing');D.regions=[...document.querySelectorAll('input[name=rg]:checked')].map(e=>e.value)}
@@ -111,7 +113,7 @@ function collect(){const s=STEPS[step],g=id=>{const e=$(id);return e?e.value.tri
 function fail(m){$('er').textContent=m}
 function valid(){const s=STEPS[step];
  if(s==='st')return D.nat&&(D.nat!=='resident'||(D.res_exp&&D.sponsor));
- if(s==='cn')return [1,2,3,4,5,6,7,8].every(i=>D.cond['c'+i]);
+ if(s==='cn')return [1,2,3,4,5,6,7,8].every(i=>D.cond['c'+i])&&D.car;
  if(s==='ab')return D.first&&D.last&&D.phone&&D.start&&['en','ur','ar'].every(x=>D.lang[x]);
  if(s==='ex')return D.exp_years!==''&&D.pos_rel&&D.brand&&D.cust;
  if(s==='om')return D.oman_years!==''&&D.routes&&D.routing&&D.rel!=='';
@@ -121,16 +123,20 @@ function valid(){const s=STEPS[step];
 const FMAP={res_exp:[0,'q_exp','res_exp'],start:[2,'start'],en:[2,'en'],ur:[2,'ur'],ar:[2,'ar'],exp_years:[3,'ex_y','exp_years'],pos_rel:[3,'pos_rel'],brand:[3,'brand'],cust:[3,'cust'],oman_years:[4,'om_y','oman_years'],rel:[4,'rel','rel'],routes:[4,'routes'],routing:[4,'routing'],spec:[5,'spec'],personal_pct:[5,'pp','personal_pct'],unknown:[5,'unk']};
 function flab(k){if(X.ch[k])return[5,X.ch[k][idx(L)],'[data-ch='+k+']'];if(X.k[k])return[6,X.k[k][idx(L)]+(k==='orders'?' — '+t('fixo'):''),'[data-kp='+k+']'];const m=FMAP[k];if(!m)return null;return[m[0],t(m[1]),m[2]?'#'+m[2]:null]}
 function showFix(k){const f=flab(k);if(!f)return fail(t('bin'));$('er').innerHTML=esc(t('fixh'))+' <b>'+esc(f[1])+'</b> '+esc(t('fixr'))+' <button class="btn s" id="fx" type="button">'+esc(t('fixb'))+'</button>';$('fx').onclick=()=>{step=f[0];render();if(f[2]){const e=document.querySelector(f[2]);if(e){e.style.borderColor='#ff8a80';e.scrollIntoView({block:'center'});if(e.focus)e.focus()}}}}
+function ticket(reason){done=true;$('pb').style.width='100%';$('app').innerHTML=`<div class="card"><div class="big" style="padding:10px"><div class="i">🙏</div><h2>${t('tk_h')}</h2><p>${t('tk_p')}</p></div><div class="row2"><div>${inp('tk_f',t('first'),'text','','maxlength=40')}</div><div>${inp('tk_l',t('last'),'text','','maxlength=40')}</div></div>${inp('tk_p2',t('phone'),'tel','','inputmode=numeric dir=ltr')}${inp('tk_e2',t('email').replace(/ \(.*\)/,''),'email','','dir=ltr')}<label class="q" for="tk_m">${t('tk_m')}</label><textarea id="tk_m" maxlength="1500"></textarea><input class="hp" id="tk_w" tabindex="-1" autocomplete="off"><div class="err" id="er"></div><div class="nav"><span></span><button class="btn" id="tk_b">${t('tk_s')}</button></div></div>`;
+ $('tk_b').onclick=async()=>{const g=id=>$(id).value.trim();if(!g('tk_f')||!g('tk_l')||!g('tk_p2')||!g('tk_e2')||!g('tk_m'))return fail(t('fillall'));$('tk_b').disabled=true;
+  try{await rpc('atg_hiring_msg',{p:{first:g('tk_f'),last:g('tk_l'),phone:g('tk_p2'),email:g('tk_e2'),msg:g('tk_m'),reason,lang_ui:L,website:$('tk_w').value}});$('app').innerHTML=`<div class="card big"><div class="i">✅</div><p>${t('tk_ok')}</p></div>`}
+  catch(e){$('tk_b').disabled=false;fail(/too_many/.test(e.message)?t('tk_many'):/bad_input/.test(e.message)?t('tk_e'):t('net'))}}}
 function reject(k){done=true;$('pb').style.width='100%';$('app').innerHTML=`<div class="card big"><div class="i">🙏</div><p>${t(k)}</p></div>`}
 async function advance(){collect();const s=STEPS[step];if(!valid())return fail(t('fillall'));
  if(s==='st'){if(D.nat==='other')return reject('rej_other');if(D.nat==='resident'&&D.res_exp<new Date().toISOString().slice(0,10))return reject('rej_card')}
- if(s==='cn'&&Object.values(D.cond).includes('disagree'))return reject('rej_cond');
+ if(s==='cn'){const bad=Object.keys(D.cond).filter(c=>D.cond[c]==='disagree').concat(D.car==='no'?['car']:[]);if(bad.length)return ticket(bad.join(','))}
  if(s==='ab'){const p=D.phone.replace(/\D/g,'');if(!/^[1-9][0-9]{7,14}$/.test(p))return fail(t('bphone'));D.phone=p}
  if(s!=='dc'){step++;return render()}
  $('nx').disabled=true;
  const p={...D,lang_ui:L,website:$('website').value,kpi:D.nosales?{}:D.kpi,nosales:!!D.nosales};
  try{const r=await rpc('atg_hiring_submit1',{p});done=true;$('pb').style.width='100%';$('app').innerHTML=`<div class="card big"><div class="i">✅</div><h2>${t('ok_h')}</h2><p>${t('ok_t')} <b dir="ltr">${esc(r.ref)}</b></p></div>`}
- catch(e){$('nx').disabled=false;const m=String(e.message);if(/duplicate/.test(m))return reject('rej_dup');if(/condition_declined/.test(m))return reject('rej_cond');if(/not_eligible/.test(m))return reject('rej_other');if(/card_expired/.test(m))return reject('rej_card');if(/bad_phone/.test(m))return fail(t('bphone'));const bm=m.match(/bad_input:(\w+)/);if(bm)return showFix(bm[1]);if(/bad_/.test(m))return fail(t('bin'));fail(t('net'))}}
+ catch(e){$('nx').disabled=false;const m=String(e.message);if(/duplicate/.test(m))return reject('rej_dup');if(/condition_declined/.test(m))return ticket('server');if(/no_car/.test(m))return ticket('car');if(/not_eligible/.test(m))return reject('rej_other');if(/card_expired/.test(m))return reject('rej_card');if(/bad_phone/.test(m))return fail(t('bphone'));const bm=m.match(/bad_input:(\w+)/);if(bm)return showFix(bm[1]);if(/bad_/.test(m))return fail(t('bin'));fail(t('net'))}}
 // ---------- stage 2 ----------
 let S2={};
 async function renderS2(){$('pb').style.width='100%';
