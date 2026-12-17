@@ -10,6 +10,7 @@ button,select,input,textarea{font:inherit;background:#0f1419;color:#e8e6df;borde
 <div class="c">وضعیت: <select id="fs"><option value="">همه</option></select> جستجو: <input id="q" placeholder="نام / موبایل"> <button id="xl" class="s">خروجی Excel</button> <button id="pg" class="s">پاکسازی قدیمی‌ها (&gt;۶ ماه)</button> <span id="msg"></span>
 <div><small>مرحله ۲ از امتیاز ۴۰ (از ۷۷) · دعوت به مصاحبه از ۷۰ (از ۱۰۰) · لیست انتظار ۶۰–۶۹ · امتیاز هرگز به متقاضی نشان داده نمی‌شود.</small></div></div>
 <div class="c"><table><thead><tr><th>#</th><th>نام</th><th>موبایل</th><th>وضعیت</th><th>مرحله ۱</th><th>مرحله ۲</th><th>جمع</th><th>پرچم‌ها</th></tr></thead><tbody id="tb"></tbody></table></div>
+<h3>📩 پیام‌های متقاضیان ردشده (فرم تیکت)</h3><div class="c" id="ms">…</div>
 <div id="dt"><div id="dc"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -66,5 +67,8 @@ async function open(id){try{const r=await rpc('atg_hiring_get',{p_token:TK,p_id:
 }catch(e){$('msg').innerHTML='<span class="er">'+esc(e.message)+'</span>'}}
 $('xl').onclick=()=>{if(!window.XLSX)return $('msg').textContent='کتابخانه Excel بارگذاری نشد';const rows=ROWS.map(r=>({نام:r.name,موبایل:r.phone,ملیت:NAT[r.nat],وضعیت:ST[r.status],'مرحله ۱':r.score1,'مرحله ۲':r.score2,جمع:r.total,پرچم‌ها:(r.flags||[]).map(f=>(FL[f]||[f])[0]).join('، '),تاریخ:(r.created_at||'').slice(0,10)}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Applicants');XLSX.writeFile(wb,'ATG_hiring_'+new Date().toISOString().slice(0,10)+'.xlsx')};
 $('pg').onclick=async()=>{if(!confirm('درخواست‌های رد/انتظار/زیرحد قدیمی‌تر از ۶ ماه برای همیشه حذف شوند؟ (استخدام‌شده‌ها و دعوت‌شده‌ها حذف نمی‌شوند)'))return;try{const x=await rpc('atg_hiring_purge',{p_token:TK});$('msg').innerHTML='<span class="ok">'+x.deleted+' مورد حذف شد</span>';load()}catch(e){$('msg').innerHTML='<span class="er">'+esc(e.message)+'</span>'}};
-load();
+const RS={car:'ماشین شخصی ندارد'};CNDT.forEach((t,i)=>RS['c'+(i+1)]=t);
+async function loadMsgs(){try{const m=await rpc('atg_hiring_msgs',{p_token:TK});$('ms').innerHTML=m.length?m.map(x=>`<div class="c" style="${x.done?'opacity:.5':''}"><b>${esc(x.name)}</b> · <a href="https://wa.me/${esc(x.phone)}" target="_blank" dir="ltr">${esc(x.phone)}</a> · <a href="mailto:${esc(x.email)}" dir="ltr">${esc(x.email)}</a> · <small>${(x.created_at||'').slice(0,10)}</small><div style="white-space:pre-wrap;margin:6px 0">${esc(x.msg)}</div><small>دلیل رد: ${esc((x.reason||'').split(',').map(r=>RS[r]||r).join('، '))}</small> <button class="s" data-m="${x.id}" data-d="${x.done?0:1}">${x.done?'برگشت به پیگیری‌نشده':'✓ پیگیری شد'}</button></div>`).join(''):'<small>پیامی نیست.</small>'}catch(e){$('ms').innerHTML='<span class="er">'+esc(e.message)+'</span>'}}
+$('ms').onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;try{await rpc('atg_hiring_msg_done',{p_token:TK,p_id:b.dataset.m,p_done:b.dataset.d==='1'});loadMsgs()}catch(x){$('ms').innerHTML='<span class="er">'+esc(x.message)+'</span>'}};
+load();loadMsgs();
 </script></body></html>
