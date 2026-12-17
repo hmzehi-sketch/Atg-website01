@@ -25,6 +25,7 @@ async function rpc(fn,a){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST
 // ---------- text ----------
 const X={
 jobs_h:['Choose the position you are applying for','اختر الوظيفة التي تتقدم لها'],j_sales:['Sales Person','مندوب مبيعات'],j_sales_d:['Field sales – visit stores, take orders and grow your own customer base (commission-based).','مبيعات ميدانية – زيارة المحلات وأخذ الطلبات وتنمية قاعدة عملائك (بالعمولة).'],apply:['Apply now','قدّم الآن'],
+fixh:['Please correct this field:','يرجى تصحيح هذا الحقل:'],fixb:['Go and fix it','اذهب للتصحيح'],fixr:['(value out of the allowed range or missing)','(قيمة خارج النطاق المسموح أو ناقصة)'],fixo:['Orders per day cannot be more than visits per day','عدد الطلبات اليومية لا يمكن أن يزيد على عدد الزيارات'],
 ttl:['Join the ATG Team','انضم إلى فريق ATG'],home:['← Home','← الرئيسية'],lg:['العربية','English'],
 next:['Next','التالي'],back:['Back','السابق'],send:['Submit application','إرسال الطلب'],
 fillall:['Please complete all required fields.','يرجى تعبئة جميع الحقول المطلوبة.'],
@@ -117,6 +118,9 @@ function valid(){const s=STEPS[step];
  if(s==='chn')return Object.keys(X.ch).every(k=>D.ch[k]!==''&&D.ch[k]!=null)&&D.spec&&D.personal_pct!==''&&D.unknown;
  if(s==='pf')return D.nosales||Object.keys(X.k).every(k=>D.kpi[k]!==''&&D.kpi[k]!=null);
  if(s==='dc')return D.consent&&D.accurate;return true}
+const FMAP={res_exp:[0,'q_exp','res_exp'],start:[2,'start'],en:[2,'en'],ur:[2,'ur'],ar:[2,'ar'],exp_years:[3,'ex_y','exp_years'],pos_rel:[3,'pos_rel'],brand:[3,'brand'],cust:[3,'cust'],oman_years:[4,'om_y','oman_years'],rel:[4,'rel','rel'],routes:[4,'routes'],routing:[4,'routing'],spec:[5,'spec'],personal_pct:[5,'pp','personal_pct'],unknown:[5,'unk']};
+function flab(k){if(X.ch[k])return[5,X.ch[k][idx(L)],'[data-ch='+k+']'];if(X.k[k])return[6,X.k[k][idx(L)]+(k==='orders'?' — '+t('fixo'):''),'[data-kp='+k+']'];const m=FMAP[k];if(!m)return null;return[m[0],t(m[1]),m[2]?'#'+m[2]:null]}
+function showFix(k){const f=flab(k);if(!f)return fail(t('bin'));$('er').innerHTML=esc(t('fixh'))+' <b>'+esc(f[1])+'</b> '+esc(t('fixr'))+' <button class="btn s" id="fx" type="button">'+esc(t('fixb'))+'</button>';$('fx').onclick=()=>{step=f[0];render();if(f[2]){const e=document.querySelector(f[2]);if(e){e.style.borderColor='#ff8a80';e.scrollIntoView({block:'center'});if(e.focus)e.focus()}}}}
 function reject(k){done=true;$('pb').style.width='100%';$('app').innerHTML=`<div class="card big"><div class="i">🙏</div><p>${t(k)}</p></div>`}
 async function advance(){collect();const s=STEPS[step];if(!valid())return fail(t('fillall'));
  if(s==='st'){if(D.nat==='other')return reject('rej_other');if(D.nat==='resident'&&D.res_exp<new Date().toISOString().slice(0,10))return reject('rej_card')}
@@ -126,7 +130,7 @@ async function advance(){collect();const s=STEPS[step];if(!valid())return fail(t
  $('nx').disabled=true;
  const p={...D,lang_ui:L,website:$('website').value,kpi:D.nosales?{}:D.kpi,nosales:!!D.nosales};
  try{const r=await rpc('atg_hiring_submit1',{p});done=true;$('pb').style.width='100%';$('app').innerHTML=`<div class="card big"><div class="i">✅</div><h2>${t('ok_h')}</h2><p>${t('ok_t')} <b dir="ltr">${esc(r.ref)}</b></p></div>`}
- catch(e){$('nx').disabled=false;const m=String(e.message);if(/duplicate/.test(m))return reject('rej_dup');if(/condition_declined/.test(m))return reject('rej_cond');if(/not_eligible/.test(m))return reject('rej_other');if(/card_expired/.test(m))return reject('rej_card');if(/bad_phone/.test(m))return fail(t('bphone'));if(/bad_/.test(m))return fail(t('bin'));fail(t('net'))}}
+ catch(e){$('nx').disabled=false;const m=String(e.message);if(/duplicate/.test(m))return reject('rej_dup');if(/condition_declined/.test(m))return reject('rej_cond');if(/not_eligible/.test(m))return reject('rej_other');if(/card_expired/.test(m))return reject('rej_card');if(/bad_phone/.test(m))return fail(t('bphone'));const bm=m.match(/bad_input:(\w+)/);if(bm)return showFix(bm[1]);if(/bad_/.test(m))return fail(t('bin'));fail(t('net'))}}
 // ---------- stage 2 ----------
 let S2={};
 async function renderS2(){$('pb').style.width='100%';
