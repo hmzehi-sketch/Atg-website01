@@ -37,8 +37,8 @@ article{top:10.8%}
 article h1{font:normal min(2.65vw,3.6vh)/1.14 Georgia;letter-spacing:-.025em;margin:.75vh auto}
 article h1 em{color:#b64b12;display:inline}
 article p{font-size:clamp(14px,1.83vh,18px);line-height:1.35}
-#brands{position:relative;scroll-margin-top:23vh;padding-top:calc(7vh + clamp(48px,5.6vw,86px));box-shadow:0 -2px #c39236}
-#tagline{position:absolute;z-index:6;top:0;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:94vw;display:flex;align-items:center;justify-content:center;gap:2vw;padding:clamp(14px,1.6vw,28px) 3.2vw;background:#03183c;color:#fffaf0;border:2px solid #d4aa55;border-radius:18px;box-shadow:0 12px 28px #03183c26;font:normal clamp(24px,3.35vw,64px)/1.1 Georgia;letter-spacing:-.03em;opacity:0}
+#brands{position:relative;scroll-margin-top:0;padding-top:0;box-shadow:0 -2px #c39236}
+#hold{height:52vh;display:flex;justify-content:center;align-items:flex-start;margin-bottom:6vh}#tagline{position:sticky;z-index:6;top:40vh;width:max-content;max-width:94vw;display:flex;align-items:center;justify-content:center;gap:2vw;padding:clamp(14px,1.6vw,28px) 3.2vw;background:#03183c;color:#fffaf0;border:2px solid #d4aa55;border-radius:18px;box-shadow:0 12px 28px #03183c26;font:normal clamp(24px,3.35vw,64px)/1.1 Georgia;letter-spacing:-.03em;opacity:0}
 #tagline strong{color:#f8cb72;font-weight:normal;font-style:italic}
 #sign{width:clamp(84px,10vw,175px);height:auto}
 @media(max-aspect-ratio:1/1){article{top:13%}#label{font-size:min(8vw,5.7vh)}article h1{font-size:min(5.4vw,3.8vh);margin:1vh auto}article p{font-size:clamp(12px,1.7vh,16px);padding:0 5%;max-width:48ch}}
@@ -86,7 +86,7 @@ article p{font-size:clamp(14px,1.83vh,18px);line-height:1.35}
 <header><div class="idb"><img class="brand" width="120" height="60" alt="ATG"><small>ADVANCED TRADING GATEWAYS</small></div><div class="hr"><div class="hm"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel"><span aria-hidden="true">☰</span><span class="t"> Menu</span></button><div id="menuPanel" hidden><a href="card.html" target="_blank" rel="noopener">💳 Business cards</a><a href="hiring.html" target="_blank" rel="noopener">🤝 Careers</a><a href="raffle.html" target="_blank" rel="noopener">🎁 Monthly Draw</a></div></div><a class="mem" href="index.html?login=1" aria-label="Member login">🔒<span class="t"> Member login</span></a><button id="play">▶　Play journey</button></div></header>
 <article><small id="label">From Factory to Family</small><h1></h1><p></p></article>
 <footer><button id="prev" aria-label="Previous stop">←</button><nav></nav><button id="next" aria-label="Next stop">→</button></footer></main></div>
-<section id="brands"><aside id="tagline"><img id="sign" alt="ATG"><span>The partner who helps you <strong>profit.</strong></span></aside>
+<section id="brands"><div id="hold"><aside id="tagline"><img id="sign" alt="ATG"><span>The partner who brings you <strong>profit.</strong></span></aside></div>
 <div class="network">
 <div class="reach"><small>OUR CUSTOMERS</small><h2>Who we <i>serve.</i></h2>
 <dl id="outlets"></dl><div id="total" hidden></div></div>
@@ -318,7 +318,7 @@ let pos=Math.min(8,v),i=Math.round(pos)
 const beyond=Math.max(0,scrollY-max())
 const reveal=ease(beyond/Math.min(100,innerHeight*.12))
 $('#tagline').style.opacity=reveal
-$('#tagline').style.transform='translate(-50%,-50%) scale('+(.92+.08*reveal)+')'
+$('#tagline').style.transform='scale('+(.92+.08*reveal)+')'
 $('footer').style.opacity=1-ease(beyond/32)
 $('footer').style.pointerEvents=beyond>24?'none':'auto'
 if(i!==idx){
