@@ -76,6 +76,19 @@ article p{font-size:clamp(14px,1.83vh,18px);line-height:1.35}
 .mapcard{display:block;max-width:1040px;margin:0 auto 2.2em;border:1px solid #ba903d77;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;background:#0b2552}
 .mapcard iframe{width:100%;height:230px;border:0;display:block;pointer-events:none}
 .mapcard span{display:flex;align-items:center;gap:8px;padding:12px 16px;font:14px Arial;justify-content:center;color:#efbd60}
+html[lang=ar] body,html[lang=ar] button,html[lang=ar] a,html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] #label,html[lang=ar] #tagline,html[lang=ar] .brandrow b,html[lang=ar] .network dd{font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif}
+html[lang=ar] *{letter-spacing:0!important}
+html[lang=ar] i,html[lang=ar] em,html[lang=ar] strong{font-style:normal}
+html[lang=ar] #label,html[lang=ar] article h1{line-height:1.3}
+html[lang=ar] header,html[lang=ar] article,html[lang=ar] #tagline,html[lang=ar] #contact{direction:rtl}
+html[lang=ar] footer{direction:ltr}
+html[lang=ar] #menuPanel{right:auto;left:0;direction:rtl;text-align:right}
+html[lang=ar] #tagline{text-align:right}
+html[lang=ar] .network,html[lang=ar] .pair{direction:ltr}
+html[lang=ar] .reach,html[lang=ar] .partners,html[lang=ar] .pair div,html[lang=ar] .linkrow{direction:rtl}
+html[lang=ar] .reach,html[lang=ar] .partners{text-align:right}
+html[lang=ar] .network dd{margin-left:0;margin-right:auto}
+html[lang=ar] a[href^=tel],html[lang=ar] a[href^=mailto]{direction:ltr;unicode-bidi:isolate;display:inline-block}
 </style>
 <div id="story"><main>
 <svg id="art" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="bodywork"><path d="M-121 -18L-114 -96Q-112 -112 -101 -112H26Q45 -112 68 -83L89 -60L113 -52L121 -19H98Q79 14 59 -18H-51Q-72 14 -92 -18Z"/></clipPath>
@@ -83,23 +96,23 @@ article p{font-size:clamp(14px,1.83vh,18px);line-height:1.35}
 <filter id="wet"><feTurbulence type="fractalNoise" baseFrequency=".018 .052" numOctaves="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="19" xChannelSelector="R" yChannelSelector="B"/></filter>
 </defs><g id="sky"></g><g id="terrain"></g><g id="orbit"></g><g id="van"></g></svg>
 <svg class="grain"><filter id="paper"><feTurbulence baseFrequency=".53" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#paper)"/></svg>
-<header><div class="idb"><img class="brand" width="120" height="60" alt="ATG"><small>ADVANCED TRADING GATEWAYS</small></div><div class="hr"><div class="hm"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel"><span aria-hidden="true">☰</span><span class="t"> Menu</span></button><div id="menuPanel" hidden><a href="card.html" target="_blank" rel="noopener">💳 Business cards</a><a href="hiring.html" target="_blank" rel="noopener">🤝 Careers</a><a href="raffle.html" target="_blank" rel="noopener">🎁 Monthly Draw</a></div></div><a class="mem" href="index.html?login=1" aria-label="Member login">🔒<span class="t"> Member login</span></a><button id="play">▶　Play journey</button></div></header>
-<article><small id="label">From Factory to Family</small><h1></h1><p></p></article>
+<header><div class="idb"><img class="brand" width="120" height="60" alt="ATG"><small data-t="co">ADVANCED TRADING GATEWAYS</small></div><div class="hr"><div class="hm"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel"><span aria-hidden="true">☰</span><span class="t" data-t="menu"> Menu</span></button><div id="menuPanel" hidden><a href="card.html" target="_blank" rel="noopener" data-t="m1">💳 Business cards</a><a href="hiring.html" target="_blank" rel="noopener" data-t="m2">🤝 Careers</a><a href="raffle.html" target="_blank" rel="noopener" data-t="m3">🎁 Monthly Draw</a></div></div><a class="mem" id="lang" href="?lang=ar" lang="ar">عربي</a><a class="mem" href="index.html?login=1" aria-label="Member login">🔒<span class="t" data-t="mem"> Member login</span></a><button id="play">▶　Play journey</button></div></header>
+<article><small id="label" data-t="label">From Factory to Family</small><h1></h1><p></p></article>
 <footer><button id="prev" aria-label="Previous stop">←</button><nav></nav><button id="next" aria-label="Next stop">→</button></footer></main></div>
-<section id="brands"><div id="hold"><aside id="tagline"><img id="sign" alt="ATG"><span>The partner who brings you <strong>profit.</strong></span></aside></div>
+<section id="brands"><div id="hold"><aside id="tagline"><img id="sign" alt="ATG"><span data-t="tag">The partner who brings you <strong>profit.</strong></span></aside></div>
 <div class="network">
-<div class="reach"><small>OUR CUSTOMERS</small><h2>Who we <i>serve.</i></h2>
+<div class="reach"><small data-t="c1">OUR CUSTOMERS</small><h2 data-t="c2">Who we <i>serve.</i></h2>
 <dl id="outlets"></dl><div id="total" hidden></div></div>
-<div class="partners"><small>OUR PORTFOLIO</small><h2>Our <i>brand partners.</i></h2>
-<div class="brandrow"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M16 32H57V42Q57 64 36 64T16 42Z" fill="#f5d8aa"/><path d="M57 35C79 28 74 53 55 51M9 68H68M28 24Q32 20 28 16T28 8M41 24Q45 20 41 16T41 8"/></svg><div><b>Nitel</b><p>Instant coffee · Latte &amp; Mocha</p></div></div>
-<div class="brandrow"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 37L22 27H71L58 37ZM8 37V62H58V37L71 27V52L58 62" fill="#f5d8aa"/><path d="M26 32Q30 26 21 13C32 5 39 21 55 12Q47 22 47 32Z" fill="white"/><path d="M25 49Q34 39 43 49T57 49"/></svg><div><b>Fluffy</b><p>Tissue &amp; paper products</p></div></div>
+<div class="partners"><small data-t="p1">OUR PORTFOLIO</small><h2 data-t="p2">Our <i>brand partners.</i></h2>
+<div class="brandrow"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M16 32H57V42Q57 64 36 64T16 42Z" fill="#f5d8aa"/><path d="M57 35C79 28 74 53 55 51M9 68H68M28 24Q32 20 28 16T28 8M41 24Q45 20 41 16T41 8"/></svg><div><b>Nitel</b><p data-t="b1">Instant coffee · Latte &amp; Mocha</p></div></div>
+<div class="brandrow"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 37L22 27H71L58 37ZM8 37V62H58V37L71 27V52L58 62" fill="#f5d8aa"/><path d="M26 32Q30 26 21 13C32 5 39 21 55 12Q47 22 47 32Z" fill="white"/><path d="M25 49Q34 39 43 49T57 49"/></svg><div><b>Fluffy</b><p data-t="b2">Tissue &amp; paper products</p></div></div>
 </div></div></section>
-<section id="contact"><img id="mark" width="125" alt="ATG"><h2>Get in <i>touch.</i></h2>
-<div class="pair"><div><small>SALES & DISTRIBUTION</small><p><a href="tel:+96891340224">+968 9134 0224</a> · <a href="https://wa.me/96891340224">WhatsApp ↗</a><br><a href="tel:+96824006060">+968 2400 6060</a><br><a href="mailto:hesammohammadzehi@atgco.om">hesammohammadzehi@atgco.om</a></p></div>
-<div><small>OUR OFFICE</small><p>Unit 304, 3rd Floor, Julai Building<br>Dama Street, Seeb, Muscat, Oman<br><a href="https://www.instagram.com/atgco_om/">Instagram @atgco_om ↗</a></p></div></div>
-<a class="mapcard" href="https://maps.app.goo.gl/dqhVh1qvZ4pt45fd6" target="_blank" rel="noopener" aria-label="Open ATG office in Google Maps"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox=58.3,23.5,58.7,23.7&amp;layer=mapnik&amp;marker=23.588,58.383" loading="lazy" title="ATG office location"></iframe><span>📍 Open in Google Maps ↗</span></a>
-<button onclick="go(0)">↑　Back to the journey</button>
-<div class="linkrow"><a href="card.html" target="_blank" rel="noopener">Business cards</a><a href="hiring.html" target="_blank" rel="noopener">Careers</a><a href="raffle.html" target="_blank" rel="noopener">Monthly Draw</a><a href="index.html?login=1">Member login</a></div></section>
+<section id="contact"><img id="mark" width="125" alt="ATG"><h2 data-t="g1">Get in <i>touch.</i></h2>
+<div class="pair"><div><small data-t="s1">SALES & DISTRIBUTION</small><p data-t="sp"><a href="tel:+96891340224">+968 9134 0224</a> · <a href="https://wa.me/96891340224">WhatsApp ↗</a><br><a href="tel:+96824006060">+968 2400 6060</a><br><a href="mailto:hesammohammadzehi@atgco.om">hesammohammadzehi@atgco.om</a></p></div>
+<div><small data-t="o1">OUR OFFICE</small><p data-t="op">Unit 304, 3rd Floor, Julai Building<br>Dama Street, Seeb, Muscat, Oman<br><a href="https://www.instagram.com/atgco_om/">Instagram @atgco_om ↗</a></p></div></div>
+<a class="mapcard" href="https://maps.app.goo.gl/dqhVh1qvZ4pt45fd6" target="_blank" rel="noopener" aria-label="Open ATG office in Google Maps"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox=58.3,23.5,58.7,23.7&amp;layer=mapnik&amp;marker=23.588,58.383" loading="lazy" title="ATG office location"></iframe><span data-t="map">📍 Open in Google Maps ↗</span></a>
+<button onclick="go(0)" data-t="back">↑　Back to the journey</button>
+<div class="linkrow"><a href="card.html" target="_blank" rel="noopener" data-t="m1b">Business cards</a><a href="hiring.html" target="_blank" rel="noopener" data-t="m2b">Careers</a><a href="raffle.html" target="_blank" rel="noopener" data-t="m3b">Monthly Draw</a><a href="index.html?login=1" data-t="memb">Member login</a></div></section>
 
 <script>
 const networkCounts=[['Grocery stores',null],['Supermarkets',null],['Hypermarkets',null],['Chain store branches',null],['Other customers',null]]
@@ -301,10 +314,10 @@ let progress=0,auto=false,drag=null,idx=-1,v=0,last=0
 const max=()=>$('#story').offsetHeight-$('main').offsetHeight
 function resize(){let h=Math.max(800,innerHeight/innerWidth*570),w=h*innerWidth/innerHeight;$('#art').setAttribute('viewBox',[700-w/2,innerWidth<innerHeight?530-h*.68:0,w,h].join(' '))}
 onresize=resize;resize()
-function pause(){auto=false;$('#play').textContent='▶　Play journey'}
+function pause(){auto=false;$('#play').textContent=tr('play')}
 function go(i){pause();scrollTo({top:max()*stopsAt[i]/8,behavior:'smooth'})}
 $('#prev').onclick=()=>go(idx?idx-1:8);$('#next').onclick=()=>idx===8?(pause(),$('#brands').scrollIntoView({behavior:'smooth'})):go(idx+1)
-$('#play').onclick=()=>{if(auto)return pause();if(v>7.95)scrollTo(0,0);progress=v>7.95?0:scrollY;auto=true;$('#play').textContent='Ⅱ　Pause'}
+$('#play').onclick=()=>{if(auto)return pause();if(v>7.95)scrollTo(0,0);progress=v>7.95?0:scrollY;auto=true;$('#play').textContent=tr('pause')}
 ontouchstart=onwheel=pause;onkeydown=e=>{pause();if(scrollY>max())return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()}
 onpointerdown=e=>{if(e.target.closest('main')&&!e.target.closest('button,.hm,.mem')&&e.pointerType!=='touch'){pause();drag=[e.clientX,e.clientY,scrollY]}}
 onpointermove=e=>{if(drag)scrollTo(0,drag[2]+(drag[0]-e.clientX+drag[1]-e.clientY)*max()/Math.min(3600,innerWidth*7))}
@@ -444,4 +457,55 @@ frame(0)
  window.addEventListener('resize',measure)
 })()
 
-</script></html>
+</script>
+<script>
+;(()=>{
+const CH_AR=[
+["التوريد","بداية موثوقة","لرحلتكم.","نختار المصنّعين الموثوقين وندير عمليات التوريد والاستيراد والتخليص الجمركي لنوصل منتجاتكم إلى السوق."],
+["التخزين","حفاظًا على","الجودة.","منذ لحظة وصول بضاعتكم نفحص كل شحنة ونخزّنها بعناية للحفاظ على جودة المنتج."],
+["المبيعات","نبض","السوق.","نصغي إلى تجّار التجزئة في متاجرهم، ونتعرّف على احتياجات عملائهم، ونبني علاقات دائمة لعلامتكم التجارية."],
+["الطلبات","كل طلب","وعدٌ نلتزم به.","نسجّل كل طلب ونعالجه بعناية، فالثقة تبدأ من إتقان التفاصيل."],
+["التحميل","جاهزون","للانطلاق.","ننتقي منتجاتكم ونجهّزها ونحمّلها بعناية ليصل كل طلب كاملًا وفي موعده."],
+["التوزيع","نصل إلى مساحة أكبر","من السوق.","يساعدنا التخطيط الذكي للمسارات على الوصول إلى متاجر أكثر ووضع منتجاتكم في متناول عدد أكبر من العملاء."],
+["التسليم","نبني الثقة","مع كل عملية تسليم.","كل تسليم فرصة لنفي بوعدنا وبناء شراكة دائمة مع تاجر التجزئة."],
+["الاختيار","يُرى على الرف.","ويختاره المتسوّق.","نضع منتجاتكم حيث يراها المتسوّقون بسهولة ويمدّون أيديهم إليها ويختارونها."],
+["الدفع","إلى سلّة","تسوّق العائلة.","ندخل منتجاتكم إلى سلال تسوّق العائلات ونجعلها جزءًا من الحياة اليومية."]]
+const CH_EN=chapters.map(c=>c.slice())
+const OUT_EN=networkCounts.map(r=>r[0]),OUT_AR=['البقالات','السوبرماركت','الهايبرماركت','فروع السلاسل التجارية','عملاء آخرون']
+const AR={co:'بوابات التجارة المتقدمة',menu:' القائمة',m1:'💳 بطاقات الأعمال',m2:'🤝 الوظائف',m3:'🎁 السحب الشهري',mem:' تسجيل دخول الأعضاء',
+label:'من المصنع إلى العائلة',tag:'الشريك الذي يجلب لك <strong>الربح.</strong>',
+c1:'عملاؤنا',c2:'من <i>نخدم.</i>',p1:'محفظتنا',p2:'شركاؤنا من <i>العلامات التجارية.</i>',
+b1:'قهوة سريعة التحضير · لاتيه وموكا',b2:'المناديل والمنتجات الورقية',
+g1:'تواصل <i>معنا.</i>',s1:'المبيعات والتوزيع',o1:'مكتبنا',
+sp:'<a href="tel:+96891340224">+968 9134 0224</a> · <a href="https://wa.me/96891340224">واتساب ↗</a><br><a href="tel:+96824006060">+968 2400 6060</a><br><a href="mailto:hesammohammadzehi@atgco.om">hesammohammadzehi@atgco.om</a>',
+op:'وحدة 304، الطابق الثالث، بناية جولاي<br>شارع دما، السيب، مسقط، سلطنة عُمان<br><a href="https://www.instagram.com/atgco_om/">إنستغرام @atgco_om ↗</a>',
+map:'📍 افتح في خرائط جوجل ↗',back:'↑　العودة إلى الرحلة',m1b:'بطاقات الأعمال',m2b:'الوظائف',m3b:'السحب الشهري',memb:'تسجيل دخول الأعضاء'}
+const PL={en:{play:'▶　Play journey',pause:'Ⅱ　Pause'},ar:{play:'▶　شغّل الرحلة',pause:'Ⅱ　إيقاف مؤقت'}}
+const META={en:['ATG · From Factory to Family',document.querySelector('meta[name=description]').content],ar:['بوابات التجارة المتقدمة · من المصنع إلى العائلة','بوابات التجارة المتقدمة — بيع وتوزيع السلع الاستهلاكية سريعة الحركة في سلطنة عُمان: من التوريد والتخزين إلى كل رف.']}
+let cur='en'
+window.tr=k=>PL[cur][k]
+function setLang(l){
+ cur=l;document.documentElement.lang=l
+ document.querySelectorAll('[data-t]').forEach(el=>{if(!('en' in el.dataset))el.dataset.en=el.innerHTML;el.innerHTML=l==='ar'?AR[el.dataset.t]:el.dataset.en})
+ chapters.forEach((c,i)=>c.splice(0,4,...(l==='ar'?CH_AR:CH_EN)[i]))
+ document.querySelectorAll('nav button').forEach((b,i)=>{b.title=chapters[i][0];b.setAttribute('aria-label',chapters[i][0])})
+ idx=-1
+ networkCounts.forEach((r,i)=>r[0]=(l==='ar'?OUT_AR:OUT_EN)[i])
+ document.getElementById('outlets').innerHTML=networkCounts.map(([label,n])=>'<div><dt>'+label+'</dt><dd'+(n==null?' class="unknown">—':'>'+fmt.format(n))+'</dd></div>').join('')
+ document.getElementById('play').textContent=auto?tr('pause'):tr('play')
+ document.title=META[l][0];document.querySelector('meta[name=description]').content=META[l][1]
+ document.getElementById('prev').setAttribute('aria-label',l==='ar'?'المحطة السابقة':'Previous stop')
+ document.getElementById('next').setAttribute('aria-label',l==='ar'?'المحطة التالية':'Next stop')
+ const b=document.getElementById('lang');b.textContent=l==='ar'?'EN':'عربي';b.lang=l==='ar'?'en':'ar';b.href='?lang='+(l==='ar'?'en':'ar')
+ if(l==='ar'&&!document.getElementById('arfont')){const k=document.createElement('link');k.id='arfont';k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap';document.head.append(k)}
+ try{localStorage.setItem('atg_lang',l)}catch(e){}
+}
+document.getElementById('lang').onclick=e=>{e.preventDefault();setLang(cur==='ar'?'en':'ar')}
+let q=new URLSearchParams(location.search).get('lang'),saved=null
+try{saved=localStorage.getItem('atg_lang')}catch(e){}
+document.querySelectorAll('[data-t]').forEach(el=>el.dataset.en=el.innerHTML)
+const start=q==='ar'||q==='en'?q:(saved==='ar'?'ar':'en')
+if(start==='ar')setLang('ar')
+})()
+</script>
+</html>
