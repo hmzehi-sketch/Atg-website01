@@ -4,20 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>
-    /* Everyone lands on the new story homepage (home.html). Only staff coming back from one of the app pages (with a saved session),
-       or links with ?login / ?portal, stay on this page, which holds the sign-in and the app menu. */
+    /* The old public page is retired: everyone lands on the new story homepage (home.html).
+       This page is only the sign-in / app-menu layer, reached via home.html -> "Member login" (index.html?login=1). */
     (function(){try{
-      if(/[?&](login|portal|nohome)(=|&|$)/.test(location.search))return;
-      var has=false;
-      try{ if(sessionStorage.getItem('atg_session'))has=true;
-           var x=JSON.parse(localStorage.getItem('atg_session_x')||'null'); if(x&&x.token&&x.exp>Date.now())has=true; }catch(e){}
-      var fromApp=false;
-      try{ var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
-           if(nav&&nav.type==='back_forward')fromApp=true;
-           if(document.referrer){var u=new URL(document.referrer); if(u.origin===location.origin&&!/\/(index\.html|home\.html)?$/.test(u.pathname))fromApp=true;} }catch(e){}
-      if(has&&fromApp)return;
+      var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      var back=nav&&nav.type==='back_forward';
+      if(!back&&/[?&](login|portal|nohome)(=|&|$)/.test(location.search))return;
       location.replace('home.html');
-    }catch(e){}})();
+    }catch(e){location.replace('home.html');}})();
   </script>
   <title>Advanced Trading Gateways | بوابات التجاره المتقدمه</title>
   <meta name="description" content="Advanced Trading Gateways — FMCG Distribution, Sultanate of Oman" />
@@ -734,6 +728,11 @@
       .role-sel{margin-top:6px;background:rgba(255,255,255,.05);color:var(--gold);border:1px solid rgba(200,150,10,.35);border-radius:6px;padding:4px 6px;font-size:11px;max-width:210px}
     .role-sel option{background:#0b1220;color:#e8e0c8}
   </style>
+  <style>
+    /* index.html is now only the sign-in / app-menu layer: no public content, same look as the homepage */
+    body{background:radial-gradient(ellipse at 50% 70%,#ffefd8,#fffdf6 76%) fixed,#fff6e3 !important}
+    body>nav,#hs-wrap,section.hero,.stats,#products,#about,#services,.categories-bg,#contact,footer{display:none !important}
+  </style>
 </head>
 <body id="body">
 
@@ -772,7 +771,7 @@
 <!-- LOGIN MODAL -->
 <div class="modal-overlay" id="login-modal">
   <div class="modal-box">
-    <button class="modal-close" onclick="closeLogin()">&#10005;</button>
+    <button class="modal-close" onclick="closeLogin(true)">&#10005;</button>
     <div class="modal-logo">
       <div class="modal-logo-icon">ATG</div>
       <div>
@@ -797,7 +796,7 @@
 <!-- APP SELECTION MENU -->
 <div class="app-menu-overlay" id="app-menu">
   <div class="app-menu-box">
-    <button class="app-menu-close" onclick="closeAppMenu()">&#10005;</button>
+    <button class="app-menu-close" onclick="closeAppMenu(true)">&#10005;</button>
     <div class="app-menu-user">
       <div class="app-menu-avatar" id="am-avatar">U</div>
       <div>
@@ -1408,17 +1407,18 @@
     document.getElementById('login-modal').classList.add('open');
     document.getElementById('login-user').focus();
   }
-  function closeLogin() {
+  function closeLogin(goHome) {
     document.getElementById('login-modal').classList.remove('open');
     document.getElementById('login-err').classList.remove('show');
     document.getElementById('login-user').value = '';
     document.getElementById('login-pass').value = '';
+    if (goHome === true) location.href = 'home.html';
   }
   document.getElementById('login-modal').addEventListener('click', function(e) {
-    if (e.target === this) closeLogin();
+    if (e.target === this) closeLogin(true);
   });
   document.getElementById('app-menu').addEventListener('click', function(e) {
-    if (e.target === this) closeAppMenu();
+    if (e.target === this) closeAppMenu(true);
   });
 
   // LOGIN
@@ -1552,14 +1552,15 @@
     }
   }
 
-  function closeAppMenu() {
+  function closeAppMenu(goHome) {
     document.getElementById('app-menu').classList.remove('open');
+    if (goHome === true) location.href = 'home.html';
   }
 
   function doLogout() {
     try { const t = tok(); if (t) rpc('atg_logout', { p_token: t }).catch(() => {}); } catch(e) {}
     try { sessionStorage.removeItem('atg_session'); } catch(e) {} try { localStorage.removeItem('atg_session_x'); } catch(e) {}
-    closeAppMenu();
+    closeAppMenu(true);
   }
 
   // ADMIN PANEL
@@ -1904,7 +1905,7 @@
       openAppMenu(s);
     } catch(e) {}
   }
-  window.addEventListener('pageshow', function(e){ if (e.persisted) autoRestore(); });
+  window.addEventListener('pageshow', function(e){ if (e.persisted) location.replace('home.html'); });
   if (document.readyState !== 'loading') autoRestore(); else document.addEventListener('DOMContentLoaded', autoRestore);
   // Coming from the new homepage's "Member login" link (index.html?login=1): open the sign-in (or the app menu if already signed in)
   if (/[?&]login(=|&|$)/.test(location.search)) { setTimeout(function(){ try { openLogin(); } catch(e) {} }, 60); }
