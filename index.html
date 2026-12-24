@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    /* Public visitors land on the new story homepage (home.html). Signed-in staff, and links with ?login / ?portal, stay here. */
+    (function(){try{
+      if(/[?&](login|portal|nohome)(=|&|$)/.test(location.search))return;
+      if(sessionStorage.getItem('atg_session'))return;
+      var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.token&&x.exp>Date.now())return;
+      location.replace('home.html');
+    }catch(e){}})();
+  </script>
   <title>Advanced Trading Gateways | بوابات التجاره المتقدمه</title>
   <meta name="description" content="Advanced Trading Gateways — FMCG Distribution, Sultanate of Oman" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -691,6 +700,21 @@
 
     /* RESPONSIVE */
     @media (max-width: 480px) { .logo-text { display: none; } }
+    @media (max-width: 1100px) {
+      nav { padding: 0 16px; }
+      .nav-right { gap: 8px; }
+      .logo-sub { display: none; }
+      .btn-nav { display: none; }
+      .burger { display: inline-flex; }
+      .btn-login { padding: 8px 12px; font-size: 12px; white-space: nowrap; min-height: 40px; }
+      .lang-btn button { min-height: 36px; }
+      .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; background: rgba(10,10,10,.98); border-bottom: 1px solid var(--gold); padding: 6px 16px 12px; max-height: calc(100vh - 64px); overflow-y: auto; }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 14px 4px; font-size: 15px; border-bottom: 0.5px solid var(--black-4); min-height: 44px; display: flex; align-items: center; }
+      .nav-links a.mob-only { display: flex; }
+    }
+    @media (max-width: 480px) { nav { padding: 0 10px; } .nav-right { gap: 6px; } .btn-login { padding: 8px 9px; font-size: 11px; } .lang-btn button { padding-left: 9px; padding-right: 9px; } }
+    @media (max-width: 360px) { .btn-login { letter-spacing: 0; padding: 8px 7px; } .lang-btn button { padding-left: 7px; padding-right: 7px; font-size: 11px; } .logo-icon { width: 34px; height: 34px; } }
     @media (max-width: 768px) {
       .hero h1 { font-size: 28px; }
       .stats { grid-template-columns: repeat(2, 1fr); }
@@ -699,17 +723,6 @@
       .about-visual { display: none; }
       .services-grid { grid-template-columns: 1fr; }
       .contact-inner { grid-template-columns: 1fr; }
-      nav { padding: 0 12px; }
-      .nav-right { gap: 8px; }
-      .logo-sub { display: none; }
-      .btn-nav { display: none; }
-      .burger { display: inline-flex; }
-      .btn-login { padding: 8px 10px; font-size: 12px; white-space: nowrap; min-height: 40px; }
-      .lang-btn button { min-height: 36px; }
-      .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; background: rgba(10,10,10,.98); border-bottom: 1px solid var(--gold); padding: 6px 16px 12px; max-height: calc(100vh - 64px); overflow-y: auto; }
-      .nav-links.open { display: flex; }
-      .nav-links a { padding: 14px 4px; font-size: 15px; border-bottom: 0.5px solid var(--black-4); min-height: 44px; display: flex; align-items: center; }
-      .nav-links a.mob-only { display: flex; }
     }
       .role-sel{margin-top:6px;background:rgba(255,255,255,.05);color:var(--gold);border:1px solid rgba(200,150,10,.35);border-radius:6px;padding:4px 6px;font-size:11px;max-width:210px}
     .role-sel option{background:#0b1220;color:#e8e0c8}
@@ -1886,6 +1899,8 @@
   }
   window.addEventListener('pageshow', function(e){ if (e.persisted) autoRestore(); });
   if (document.readyState !== 'loading') autoRestore(); else document.addEventListener('DOMContentLoaded', autoRestore);
+  // Coming from the new homepage's "Member login" link (index.html?login=1): open the sign-in (or the app menu if already signed in)
+  if (/[?&]login(=|&|$)/.test(location.search)) { setTimeout(function(){ try { openLogin(); } catch(e) {} }, 60); }
 </script>
 </body>
 </html>
