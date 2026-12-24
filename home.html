@@ -83,7 +83,7 @@ article p{font-size:clamp(14px,1.83vh,18px);line-height:1.35}
 <filter id="wet"><feTurbulence type="fractalNoise" baseFrequency=".018 .052" numOctaves="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="19" xChannelSelector="R" yChannelSelector="B"/></filter>
 </defs><g id="sky"></g><g id="terrain"></g><g id="orbit"></g><g id="van"></g></svg>
 <svg class="grain"><filter id="paper"><feTurbulence baseFrequency=".53" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#paper)"/></svg>
-<header><div class="idb"><img class="brand" width="120" height="60" alt="ATG"><small>ADVANCED TRADING GATEWAYS</small></div><div class="hr"><div class="hm"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel"><span aria-hidden="true">☰</span><span class="t"> Menu</span></button><div id="menuPanel" hidden><a href="card.html">💳 Business cards</a><a href="hiring.html">🤝 Careers</a><a href="raffle.html">🎁 Monthly Draw</a></div></div><a class="mem" href="index.html?login=1" aria-label="Member login">🔒<span class="t"> Member login</span></a><button id="play">▶　Play journey</button></div></header>
+<header><div class="idb"><img class="brand" width="120" height="60" alt="ATG"><small>ADVANCED TRADING GATEWAYS</small></div><div class="hr"><div class="hm"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel"><span aria-hidden="true">☰</span><span class="t"> Menu</span></button><div id="menuPanel" hidden><a href="card.html" target="_blank" rel="noopener">💳 Business cards</a><a href="hiring.html" target="_blank" rel="noopener">🤝 Careers</a><a href="raffle.html" target="_blank" rel="noopener">🎁 Monthly Draw</a></div></div><a class="mem" href="index.html?login=1" aria-label="Member login">🔒<span class="t"> Member login</span></a><button id="play">▶　Play journey</button></div></header>
 <article><small id="label">From Factory to Family</small><h1></h1><p></p></article>
 <footer><button id="prev" aria-label="Previous stop">←</button><nav></nav><button id="next" aria-label="Next stop">→</button></footer></main></div>
 <section id="brands"><aside id="tagline"><img id="sign" alt="ATG"><span>The partner who helps you <strong>profit.</strong></span></aside>
@@ -99,7 +99,7 @@ article p{font-size:clamp(14px,1.83vh,18px);line-height:1.35}
 <div><small>OUR OFFICE</small><p>Unit 304, 3rd Floor, Julai Building<br>Dama Street, Seeb, Muscat, Oman<br><a href="https://www.instagram.com/atgco_om/">Instagram @atgco_om ↗</a></p></div></div>
 <a class="mapcard" href="https://maps.app.goo.gl/dqhVh1qvZ4pt45fd6" target="_blank" rel="noopener" aria-label="Open ATG office in Google Maps"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox=58.3,23.5,58.7,23.7&amp;layer=mapnik&amp;marker=23.588,58.383" loading="lazy" title="ATG office location"></iframe><span>📍 Open in Google Maps ↗</span></a>
 <button onclick="go(0)">↑　Back to the journey</button>
-<div class="linkrow"><a href="card.html">Business cards</a><a href="hiring.html">Careers</a><a href="raffle.html">Monthly Draw</a><a href="index.html?login=1">Member login</a></div></section>
+<div class="linkrow"><a href="card.html" target="_blank" rel="noopener">Business cards</a><a href="hiring.html" target="_blank" rel="noopener">Careers</a><a href="raffle.html" target="_blank" rel="noopener">Monthly Draw</a><a href="index.html?login=1">Member login</a></div></section>
 
 <script>
 const networkCounts=[['Grocery stores',null],['Supermarkets',null],['Hypermarkets',null],['Chain store branches',null],['Other customers',null]]
@@ -360,7 +360,7 @@ frame(0)
  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none'
  panel.style.position='relative'
  panel.append(layer)
- let lines=[],prev=null,raf=0,spd=0,lastT=0
+ let lines=[],prev=null,raf=0
  function measure(){
   layer.replaceChildren();lines=[];prev=null
   const box=panel.getBoundingClientRect()
@@ -375,13 +375,14 @@ frame(0)
    line.setAttribute('stroke-width',weight)
    line.setAttribute('fill','none')
    layer.append(line)
-   const l={line,base,vertical,x:(vertical?b.right-weight/2:b.left)-box.left,y:b.top-box.top+(vertical?0:weight/2),len:vertical?b.height:b.width,anchor:0,phase:0,armed:true,dur:460,big:false,room:vertical?40:Math.max(30,Math.min(84,b.height*.75))}
+   const l={line,base,vertical,x:(vertical?b.right-weight/2:b.left)-box.left,y:b.top-box.top+(vertical?0:weight/2),len:vertical?b.height:b.width,anchor:0,phase:0,armed:true,dur:460,big:false,room:vertical?36:Math.max(22,Math.min(60,b.height/2))}
    lines.push(l);draw(l,0)
   }
   panel.querySelectorAll('#outlets>div,.brandrow,#total:not([hidden])').forEach(el=>add(el,false))
   add(panel.querySelector('.reach'),true)
  }
  function draw(l,bend){
+  l.curBend=bend
   const pt=(a,d)=>l.vertical?(l.x+d)+' '+(l.y+a):(l.x+a)+' '+(l.y+d)
   const n=l.len,p=l.anchor
   const d='M'+pt(0,0)+(bend?' Q'+pt(p*.6,0)+' '+pt(p,bend)+' Q'+pt(p+(n-p)*.4,0)+' ':' L')+pt(n,0)
@@ -391,22 +392,19 @@ frame(0)
  function animate(t){
   raf=0
   for(const l of lines){
-   if(!l.phase)continue
+   if(l.phase!==1)continue
    const age=Math.max(0,t-l.start)
-   if(reduced.matches){draw(l,0);l.phase=0;continue}
-   if(l.phase===2){
-    // slow pass: the line is pulled out to half the row, then let go
-    const k=Math.min(1,age/190)
-    draw(l,l.amp*(1-Math.pow(1-k,3)))
-    if(k>=1){l.phase=1;l.start=t-82}
-    if(!raf)raf=requestAnimationFrame(animate)
-    continue
-   }
-   if(age>=l.dur){draw(l,0);l.phase=0;l.big=false;continue}
+   if(reduced.matches||age>=l.dur){draw(l,0);l.phase=0;continue}
+   // released: the stretched line snaps back and wobbles
    const dt=Math.max(0,age-82)
-   draw(l,l.amp*(age<82?Math.sin(age/82*Math.PI/2):Math.exp(-dt/(l.big?150:85))*Math.cos(dt*(l.big?.034:.048))))
+   draw(l,l.amp*(age<82?1:Math.exp(-dt/130)*Math.cos(dt*.04)))
    if(!raf)raf=requestAnimationFrame(animate)
   }
+ }
+ // let go of a held line: it springs back from the point where it was stretched to
+ function release(l,now,bend){
+  l.hold=false;l.amp=bend;l.start=now-82;l.dur=760;l.phase=1;l.armed=false
+  if(!raf)raf=requestAnimationFrame(animate)
  }
  panel.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'||reduced.matches)return
@@ -414,29 +412,31 @@ frame(0)
   const q=[e.clientX-box.left,e.clientY-box.top]
   const old=prev||[q[0]-e.movementX,q[1]-e.movementY]
   prev=q
-  const inst=Math.hypot(q[0]-old[0],q[1]-old[1])/Math.max(1,now-lastT);lastT=now;spd=spd*.5+Math.min(inst,4)*.5
   for(const l of lines){
    const j=l.vertical?0:1,o=l.vertical?l.x:l.y
    const dist=q[j]-o,before=old[j]-o,delta=dist-before
-   const cross=before*dist<=0&&delta!==0
    const a=q[1-j]-(l.vertical?l.y:l.x)
-   if(!l.armed&&Math.abs(dist)>22)l.armed=true
-   if(l.phase===2||(l.big&&l.phase))continue
-   if(l.phase&&now-l.start<82){
-    l.amp=l.dir*Math.min(26,12+Math.max(0,dist*l.dir)*.72)
+   if(!l.armed&&Math.abs(dist)>l.room+6)l.armed=true
+   if(l.hold){
+    // the line follows the mouse; at half the row (or if the mouse turns back / leaves the line) it is let go
+    const d=dist*l.dir
+    if(d<=1||a<0||a>l.len){release(l,now,0);continue}
+    if(d>=l.room){release(l,now,l.dir*l.room);continue}
+    l.anchor=Math.max(6,Math.min(l.len-6,a))
+    draw(l,l.dir*d)
     continue
    }
-   if(!l.armed||(!cross&&Math.abs(dist)>6)||now-l.start<170)continue
-   const hit=cross?a-(q[1-j]-old[1-j])*dist/delta:a
+   if(l.phase)continue
+   const cross=before*dist<=0&&delta!==0
+   if(!l.armed||!cross)continue
+   const hit=a-(q[1-j]-old[1-j])*dist/delta
    if(hit<0||hit>l.len)continue
-   l.anchor=Math.max(6,Math.min(l.len-6,hit))
-   l.dir=Math.sign(delta)||1;l.amp=l.dir*Math.min(26,14+Math.abs(delta)*.48)
-   if(spd<.5){l.big=true;l.dur=820;l.amp=l.dir*l.room;l.phase=2}else{l.big=false;l.dur=460;l.phase=1}
-   l.start=now;l.armed=false
-   if(!raf)raf=requestAnimationFrame(animate)
+   l.dir=Math.sign(delta)||1;l.anchor=Math.max(6,Math.min(l.len-6,hit));l.hold=true
+   const d=dist*l.dir
+   if(d>=l.room){release(l,now,l.dir*l.room)}else draw(l,l.dir*Math.max(d,0))
   }
  },{passive:true})
- panel.addEventListener('pointerleave',()=>{prev=null;lines.forEach(l=>l.armed=true)})
+ panel.addEventListener('pointerleave',()=>{const now=performance.now();prev=null;lines.forEach(l=>{if(l.hold)release(l,now,l.curBend||0);l.armed=true})})
  measure()
  const observer=new ResizeObserver(measure)
  observer.observe(panel)
