@@ -4,11 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>
-    /* Public visitors land on the new story homepage (home.html). Signed-in staff, and links with ?login / ?portal, stay here. */
+    /* Everyone lands on the new story homepage (home.html). Only staff coming back from one of the app pages (with a saved session),
+       or links with ?login / ?portal, stay on this page, which holds the sign-in and the app menu. */
     (function(){try{
       if(/[?&](login|portal|nohome)(=|&|$)/.test(location.search))return;
-      if(sessionStorage.getItem('atg_session'))return;
-      var x=JSON.parse(localStorage.getItem('atg_session_x')||'null');if(x&&x.token&&x.exp>Date.now())return;
+      var has=false;
+      try{ if(sessionStorage.getItem('atg_session'))has=true;
+           var x=JSON.parse(localStorage.getItem('atg_session_x')||'null'); if(x&&x.token&&x.exp>Date.now())has=true; }catch(e){}
+      var fromApp=false;
+      try{ var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+           if(nav&&nav.type==='back_forward')fromApp=true;
+           if(document.referrer){var u=new URL(document.referrer); if(u.origin===location.origin&&!/\/(index\.html|home\.html)?$/.test(u.pathname))fromApp=true;} }catch(e){}
+      if(has&&fromApp)return;
       location.replace('home.html');
     }catch(e){}})();
   </script>
